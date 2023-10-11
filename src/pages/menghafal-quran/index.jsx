@@ -1,0 +1,370 @@
+import React, { useEffect, useRef, useState } from "react";
+import Footer from "../../components/Footer";
+import Navbar from "../../components/Navbar";
+import { selectedDataVar } from "../../selectedDataState";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import SpeechRecognition, {
+    useSpeechRecognition,
+} from "react-speech-recognition";
+
+// LOCAL ASSETS
+import quranMain from "../../L_quran.json";
+import juzLists from "../../L_juzList.json";
+
+export default function MenghafalQuran() {
+    const [surahData, setSurahData] = useState([]);
+    const [visibleSurahCount, setVisibleSurahCount] = useState(12);
+    const [tabBy, setTabBy] = useState("juz");
+    const [isLoading, setIsLoading] = useState(true);
+
+    const navigate = useNavigate();
+    const formRef = useRef();
+
+    useEffect(() => {
+        document.title = "Menghafal Qur'an | QuraLearn";
+
+        setSurahData(quranMain.data);
+        if (surahData) {
+            setIsLoading(false);
+        }
+    }, []);
+
+    const showMoreSurahs = () => {
+        // Tambah 15 surah pada setiap klik "Lihat Lainnya"
+        setVisibleSurahCount((prevCount) => prevCount + 12);
+    };
+
+    const tabChangeHandler = (tab = "surah") => {
+        if (tab == "juz") {
+            setTabBy("surah");
+        } else {
+            setTabBy("juz");
+        }
+
+        setVisibleSurahCount(12);
+        handleReset();
+    };
+
+    const getJuzDataById = (juzId) => {
+        return juzLists.find((juz) => juz.id === juzId);
+    };
+
+    const getSurahDataById = (surahId) => {
+        return surahData.find((surah) => surah.number === surahId);
+    };
+
+    const getMaxDisplayItems = (type) => {
+        return type == "surah" ? 4 : 8;
+    };
+
+    const truncateAndJoin = (data, maxItems) => {
+        if (data.length <= maxItems) {
+            if (tabBy == "juz") {
+                return data.map((item) => "Juz " + item.id).join(", ");
+            }
+            return data.map((item) => item.nama).join(", ");
+        } else {
+            let truncatedNames;
+            const truncatedData = data.slice(0, maxItems);
+            if (tabBy == "juz") {
+                truncatedNames = truncatedData
+                    .map((item) => item.id)
+                    .join(", ");
+            } else {
+                truncatedNames = truncatedData
+                    .map((item) => item.nama)
+                    .join(", ");
+            }
+            return truncatedNames + " ...";
+        }
+    };
+
+    const handleStart = (e) => {
+        e.preventDefault();
+
+        // Dapatkan semua checkbox yang dicentang
+        const checkedCheckboxes = Array.from(
+            formRef.current.querySelectorAll('input[type="checkbox"]:checked')
+        );
+
+        const dataSelected = checkedCheckboxes.map((checkbox) => {
+            const checkboxId = checkbox.id;
+
+            if (tabBy == "juz") {
+                const juzId = parseInt(checkboxId, 10);
+                const juzData = getJuzDataById(juzId);
+
+                return {
+                    id: juzId,
+                    surahCount: juzData.surahCount,
+                    surahStart: juzData.surahStart,
+                    ayatStart: juzData.ayatStart,
+                    surahEnd: juzData.surahEnd,
+                    ayatEnd: juzData.ayatEnd,
+                    finished: false,
+                };
+            } else if (tabBy == "surah") {
+                const surahId = parseInt(checkboxId, 10);
+                const surahData = getSurahDataById(surahId);
+
+                return {
+                    id: surahId,
+                    surahStart: surahData.number,
+                    ayatStart: 1,
+                    ayatEnd: surahData.numberOfVerses,
+                    tempatTurun: surahData.revelation.id,
+                    nama: surahData.name.transliteration.id,
+                    finished: false,
+                };
+            }
+        });
+
+        const optionText =
+            dataSelected.length > 0
+                ? tabBy == "surah"
+                    ? truncateAndJoin(
+                          dataSelected,
+                          getMaxDisplayItems(tabBy),
+                          tabBy
+                      )
+                    : tabBy == "juz"
+                    ? truncateAndJoin(
+                          dataSelected,
+                          getMaxDisplayItems(tabBy),
+                          tabBy
+                      )
+                    : "Belum memilih"
+                : "Belum memilih";
+
+        const optionData = {
+            type: tabBy == "surah" ? "surah" : "juz",
+            data: dataSelected,
+        };
+
+        if (dataSelected.length > 0) {
+            localStorage.setItem("selectedData", JSON.stringify(optionData));
+            selectedDataVar(optionData);
+
+            navigate("/menghafal-quran/mulai");
+        }
+
+        showToast(optionText);
+    };
+
+    const handleReset = () => {
+        // Menggunakan current untuk mengakses elemen form
+        formRef.current.reset();
+    };
+
+    const showToast = (options = "tidak ada") => {
+        toast("Anda memilih", {
+            description: options,
+            duration: 2500,
+        });
+    };
+
+    const {
+        transcript,
+        listening,
+        resetTranscript,
+        browserSupportsSpeechRecognition,
+    } = useSpeechRecognition();
+
+    const listeningNow = () => {
+        SpeechRecognition.startListening({ language: "ar-MA" });
+    };
+
+    return (
+        <>
+            <Navbar />
+
+            <section className="container mx-auto mb-5 mt-14 p-2 sm:p-0">
+                <div className="text-center flex flex-col items-center mb-5">
+                    <p className="font-poppins font-semibold mb-2 text-2xl md:text-4xl">
+                        Menghafal qur&apos;an
+                    </p>
+                    <div className="tabs tabs-boxed">
+                        <a
+                            className={`tab${
+                                tabBy == "juz" ? " tab-active" : ""
+                            }`}
+                            onClick={() => tabChangeHandler()}
+                        >
+                            Per-Juz
+                        </a>
+                        <a
+                            className={`tab${
+                                tabBy == "surah" ? " tab-active" : ""
+                            }`}
+                            onClick={() => tabChangeHandler("juz")}
+                        >
+                            Per-Surah
+                        </a>
+                    </div>
+                </div>
+
+                <form ref={formRef} onSubmit={handleStart}>
+                    {tabBy == "juz" ? (
+                        <>
+                            <p className="font-poppins font-semibold text-lg mb-3">
+                                Pilih juz
+                            </p>
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mb-5">
+                                {juzLists
+                                    .slice(0, visibleSurahCount)
+                                    .map((juz) => (
+                                        <div key={juz.id}>
+                                            <input
+                                                type="checkbox"
+                                                id={juz.id}
+                                                className="hidden peer"
+                                            />
+                                            <label
+                                                htmlFor={juz.id}
+                                                className="group border cursor-pointer border-gray-300 px-3 py-4 rounded-md flex justify-between transition-all ease-in-out hover:border-primary-green peer-checked:border-primary-dgreen peer-checked:text-primary-green dark:border-gray-500 dark:hover:border-green-400 dark:peer-checked:border-green-300 dark:peer-checked:text-green-400"
+                                            >
+                                                <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
+                                                    {juz.name}
+                                                </p>
+                                                <p className="text-sm sm:text-base">
+                                                    {juz.surahCount} surah
+                                                </p>
+                                            </label>
+                                        </div>
+                                    ))}
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <p className="font-poppins font-semibold text-lg mb-3">
+                                Pilih surah
+                            </p>
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mb-5">
+                                {surahData
+                                    .slice(0, visibleSurahCount)
+                                    .map((surah) => (
+                                        <div key={surah.number}>
+                                            <input
+                                                type="checkbox"
+                                                id={surah.number}
+                                                className="hidden peer"
+                                            />
+                                            <label
+                                                htmlFor={surah.number}
+                                                className="group border cursor-pointer border-gray-300 px-3 py-4 rounded-md flex justify-between transition-all ease-in-out hover:border-primary-green peer-checked:border-primary-dgreen peer-checked:text-primary-green dark:border-gray-500 dark:hover:border-green-400 dark:peer-checked:border-green-300 dark:peer-checked:text-green-400"
+                                            >
+                                                <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
+                                                    {
+                                                        surah.name
+                                                            .transliteration.id
+                                                    }
+                                                </p>
+                                                <p className="text-sm sm:text-base">
+                                                    {surah.numberOfVerses} ayat
+                                                </p>
+                                            </label>
+                                        </div>
+                                    ))}
+                            </div>
+                        </>
+                    )}
+                    <div className="flex justify-center gap-2">
+                        {((tabBy == "surah" && visibleSurahCount <= 114) ||
+                            (tabBy == "juz" && visibleSurahCount <= 30)) && (
+                            <button
+                                className="btn bg-primary-ulgreen text-primary py-2 px-3 text-sm h-fit min-h-fit hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
+                                onClick={showMoreSurahs}
+                                type="button"
+                                disabled={isLoading || !surahData}
+                            >
+                                Tampilkan lebih
+                            </button>
+                        )}
+
+                        <button
+                            disabled={isLoading || !surahData}
+                            className={`btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit ${
+                                isLoading || !surahData
+                                    ? "cursor-not-allowed"
+                                    : ""
+                            }`}
+                        >
+                            Mulai
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <div className="container mx-auto my-5 flex justify-center">
+                <div>
+                    <p>Microphone: {listening ? "on" : "off"}</p>
+                    <button
+                        onClick={listeningNow}
+                        className="btn btn-primary me-1"
+                    >
+                        Start
+                    </button>
+                    <button
+                        onClick={SpeechRecognition.stopListening}
+                        className="btn btn-primary me-1"
+                    >
+                        Stop
+                    </button>
+                    <button
+                        onClick={resetTranscript}
+                        className="btn btn-primary me-1"
+                    >
+                        Reset
+                    </button>
+                    <p>{transcript}</p>
+                </div>
+
+                {!browserSupportsSpeechRecognition && (
+                    <span>
+                        Browser doesn&apos;t support speech recognition.
+                    </span>
+                )}
+            </div>
+
+            <section className="container mx-auto mb-20 mt-10 p-2 sm:p-0">
+                <p className="font-poppins font-semibold mb-2 text-lg md:text-2xl">
+                    Riwayat menghafal
+                </p>
+                <div className="border border-gray-300 rounded-md px-6 py-4 dark:border-gray-500">
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <p className="text-xs sm:text-sm">Akwan Cakra</p>
+                            <p className="font-semibold font-poppins text-sm sm:text-lg">
+                                Al-Baqarah, Ali-&apos;Imran, An-Nisa&apos; &amp;
+                                Al-Ma&apos;idah
+                            </p>
+                        </div>
+                        <div className="min-w-fit">
+                            <p className="text-xs sm:text-sm text-end">
+                                27 Februari
+                            </p>
+                            <p className="font-semibold font-poppins text-sm sm:text-lg text-end">
+                                4 Surah
+                            </p>
+                        </div>
+                    </div>
+                    <div className="divider" />
+                    <div>
+                        <p>Rangkuman</p>
+                        <div className="sm:flex justify-center items-center mb-3">
+                            <div className="text-center my-5 sm:my-0">
+                                <p className="text-sm">Durasi</p>
+                                <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                                    2 Jam 45 Menit
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <Footer />
+        </>
+    );
+}

@@ -1,0 +1,22 @@
+import { ApolloClient, InMemoryCache} from '@apollo/client';
+import { checkAuthVar } from './authState';
+
+const client = new ApolloClient({
+    cache: new InMemoryCache({
+        typePolicies: {
+            Query: {
+                fields: {
+                    authData: {
+                        read() {
+                            return checkAuthVar();
+                        },
+                    },
+                },
+            },
+        },
+    }),
+    uri: 'http://localhost:4000/',
+    credentials: 'include'
+});
+
+export { client };

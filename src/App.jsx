@@ -1,0 +1,147 @@
+import { useReactiveVar } from "@apollo/client";
+import { Suspense, useEffect } from "react";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+// import * as Middleware from "./middleware/App";
+// import { useReactiveVar } from "@apollo/client";
+import { themeVar } from "./themeState";
+import { Toaster } from "sonner";
+import "regenerator-runtime/runtime";
+
+// LOCAL PAGES
+import LandingPage from "./pages";
+import SambungAyat from "./pages/sambung-ayat";
+import MenghafalQuran from "./pages/menghafal-quran";
+import TebakSurah from "./pages/tebak-surah";
+import FunFacts from "./pages/fun-facts";
+import Qotd from "./pages/qotd";
+import SambungAyatMulai from "./pages/sambung-ayat/mulai";
+import SambungAyatHasil from "./pages/sambung-ayat/hasil";
+import MenghafalQuranMulai from "./pages/menghafal-quran/mulai";
+import MenghafalQuranHasil from "./pages/menghafal-quran/hasil";
+import TebakSurahMulai from "./pages/tebak-surah/mulai";
+import TebakSurahHasil from "./pages/tebak-surah/hasil";
+import FunFactsDetil from "./pages/fun-facts/[id]";
+import QotdDetil from "./pages/qotd/[id]";
+import QotdCreate from "./pages/qotd/create";
+import Login from "./pages/login";
+import Register from "./pages/register";
+
+// const pages = import.meta.glob("./pages/**/*.jsx", { eager: true });
+
+// const routes = [];
+// for (const path of Object.keys(pages)) {
+//     const fileName = path.match(/\.\/pages\/(.*)\.jsx$/)?.[1];
+//     if (!fileName) {
+//         continue;
+//     }
+
+//     const normalizedPathName = fileName.includes("$")
+//         ? fileName.replace("$", ":")
+//         : fileName.replace(/\/index/, "");
+
+//     routes.push({
+//         path:
+//             fileName === "index" ? "/" : `/${normalizedPathName.toLowerCase()}`,
+//         Element: pages[path].default,
+//         loader: pages[path]?.loader,
+//         action: pages[path]?.action,
+//         ErrorBoundary: pages[path]?.ErrorBoundary,
+//     });
+// }
+
+// const router = createBrowserRouter(
+//     routes.map(({ Element, ErrorBoundary, ...rest }) => ({
+//         ...rest,
+//         element: (
+//             <>
+//                 <Toaster closeButton />
+//                 <Element />
+//             </>
+//         ),
+//         ...(ErrorBoundary && { errorElement: <ErrorBoundary /> }),
+//     }))
+// );
+
+const App = () => {
+    // const theme = useReactiveVar(themeVar);
+    const theme = useReactiveVar(themeVar);
+
+    useEffect(() => {
+        const prefersDarkTheme =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const systemTheme = prefersDarkTheme ? "dark" : "light";
+
+        document
+            .querySelector("html")
+            .setAttribute(
+                "data-theme",
+                theme === "system" ? systemTheme : theme
+            );
+
+        const htmlElement = document.querySelector("html");
+        htmlElement.classList.remove("dark", "light");
+        htmlElement.classList.add(theme === "system" ? systemTheme : theme);
+    }, [theme]);
+
+    return (
+        <div className="App">
+            <Toaster closeButton />
+            <Router>
+                {/* <Suspense fallback={<div>Loading...</div>}> */}
+                <Routes>
+                    <Route path="/" element={<LandingPage />}></Route>
+                    <Route
+                        path="/sambung-ayat"
+                        element={<SambungAyat />}
+                    ></Route>
+                    <Route
+                        path="/sambung-ayat/mulai"
+                        element={<SambungAyatMulai />}
+                    ></Route>
+                    <Route
+                        path="/sambung-ayat/hasil"
+                        element={<SambungAyatHasil />}
+                    ></Route>
+                    <Route
+                        path="/menghafal-quran"
+                        element={<MenghafalQuran />}
+                    ></Route>
+                    <Route
+                        path="/menghafal-quran/mulai"
+                        element={<MenghafalQuranMulai />}
+                    ></Route>
+                    <Route
+                        path="/menghafal-quran/hasil"
+                        element={<MenghafalQuranHasil />}
+                    ></Route>
+                    <Route path="/tebak-surah" element={<TebakSurah />}></Route>
+                    <Route
+                        path="/tebak-surah/mulai"
+                        element={<TebakSurahMulai />}
+                    ></Route>
+                    <Route
+                        path="/tebak-surah/hasil"
+                        element={<TebakSurahHasil />}
+                    ></Route>
+                    <Route path="/fun-facts" element={<FunFacts />}></Route>
+                    <Route
+                        path="/fun-facts/:id"
+                        element={<FunFactsDetil />}
+                    ></Route>
+                    <Route path="/qotd" element={<Qotd />}></Route>
+                    <Route path="/qotd/:id" element={<QotdDetil />}></Route>
+                    <Route path="/qotd/create" element={<QotdCreate />}></Route>
+                    <Route path="/login" element={<Login />}></Route>
+                    <Route path="/register" element={<Register />}></Route>
+                </Routes>
+                {/* </Suspense> */}
+            </Router>
+        </div>
+    );
+};
+
+{
+    /* <RouterProvider router={router} />; */
+}
+export default App;

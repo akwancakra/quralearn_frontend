@@ -1,0 +1,124 @@
+import React, { useEffect } from "react";
+
+// ASSETS
+import backgroundCta from "../assets/images/aesthetic_bg.jpg";
+import { Link } from "react-router-dom";
+
+export default function Login() {
+    useEffect(() => {
+        document.title = "Masuk | QuraLearn";
+    }, []);
+
+    return (
+        <>
+            <div className="w-full min-h-screen sm:h-screen flex sm:overflow-y-hidden">
+                <div className="w-1/2 h-full relative hidden sm:block">
+                    <span className="h-full w-full bg-black opacity-30 absolute" />
+                    <img
+                        src={backgroundCta}
+                        alt="Gambar login"
+                        className="object-cover h-full"
+                    />
+                </div>
+                <div className="w-full sm:w-1/2 bg-base-100 flex items-center justify-center">
+                    <div className="w-10/12 sm:w-10/12 lg:w-1/2">
+                        <div className="flex flex-col border-opacity-50">
+                            <div>
+                                <div className="mb-3">
+                                    <p className="font-semibold text-2xl font-poppins">
+                                        Masuk
+                                    </p>
+                                    <p>Selamat datang, silakan masuk</p>
+                                </div>
+                                <div className="mb-3">
+                                    <div className="relative">
+                                        <div className="w-8 h-8 bg-primary-lgreen rounded-lg absolute top-2 left-2 flex items-center justify-center text-primary-green">
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth="1.5"
+                                                stroke="currentColor"
+                                                className="w-6 h-6"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z"
+                                                />
+                                            </svg>
+                                        </div>
+                                        <input
+                                            type="text"
+                                            placeholder="Username..."
+                                            className="input input-bordered w-full h-12 mb-3 rounded-lg ps-12 border-primary-green transition ease-in-out duration-150"
+                                        />
+                                    </div>
+                                    <div className="relative">
+                                        <div className="w-8 h-8 bg-primary-lgreen rounded-lg absolute top-2 left-2 flex items-center justify-center text-primary-green">
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth="1.5"
+                                                stroke="currentColor"
+                                                className="w-6 h-6"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"
+                                                />
+                                            </svg>
+                                        </div>
+                                        <input
+                                            type="password"
+                                            placeholder="Password..."
+                                            className="input input-bordered w-full h-12 ps-12 rounded-lg border-primary-green transition ease-in-out duration-150"
+                                        />
+                                    </div>
+                                </div>
+                                {/* <div class="flex justify-end mb-3">
+                          <a href="#" class="text-sm text-primary-700">
+                              Lupa password?
+                          </a>
+                      </div> */}
+                                <button className="btn btn-primary text-white text-sm font-semibold px-3 py-2 min-h-fit h-10 font-poppins w-full mb-3">
+                                    Masuk
+                                </button>
+                            </div>
+                            <div className="divider text-sm">ATAU</div>
+                            <div>
+                                <div className="mb-3">
+                                    <button className="btn btn-outline w-full border-gray-500 text-gray-500 px-3 py-2 min-h-[2.5rem] h-10 hover:bg-transparent hover:text-gray-700">
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width={24}
+                                            height={24}
+                                            viewBox="0 0 24 24"
+                                            className="fill-gray-500 hover:fill-gray-700 me-1"
+                                        >
+                                            <path d="M20.283 10.356h-8.327v3.451h4.792c-.446 2.193-2.313 3.453-4.792 3.453a5.27 5.27 0 0 1-5.279-5.28 5.27 5.27 0 0 1 5.279-5.279c1.259 0 2.397.447 3.29 1.178l2.6-2.599c-1.584-1.381-3.615-2.233-5.89-2.233a8.908 8.908 0 0 0-8.934 8.934 8.907 8.907 0 0 0 8.934 8.934c4.467 0 8.529-3.249 8.529-8.934 0-.528-.081-1.097-.202-1.625z" />
+                                        </svg>
+                                        Google
+                                    </button>
+                                </div>
+                                <div className="text-center mb-3">
+                                    <p className="text-sm">
+                                        Belum memiliki akun?
+                                        <Link
+                                            to="/register"
+                                            className="text-primary-green"
+                                        >
+                                            Buat akun
+                                        </Link>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}
