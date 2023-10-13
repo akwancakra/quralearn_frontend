@@ -31,7 +31,7 @@ export default function FunFactsDetil() {
     return (
         <>
             <div className="bg-primary-dgreen min-h-screen z-0 overflow-hidden relative">
-                <Navbar classAdds="bg-white" />
+                <Navbar classAdds="bg-base-100" />
 
                 <div className="absolute right-16 -top-8 -z-10">
                     <img
@@ -45,7 +45,7 @@ export default function FunFactsDetil() {
                     <div className="flex justify-between items-center text-center text-white my-5">
                         <Link
                             to="/fun-facts"
-                            className="btn bg-primary-ulgreen justify-center text-primary py-2 px-2 text-sm h-fit min-h-fit me-2 hover:bg-primary-lgreen"
+                            className="btn bg-primary-ulgreen justify-center text-primary py-2 px-2 text-sm h-fit min-h-fit me-2 hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
                         >
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -53,7 +53,7 @@ export default function FunFactsDetil() {
                                 viewBox="0 0 24 24"
                                 strokeWidth="1.5"
                                 stroke="currentColor"
-                                className="w-4 h-4 text-primary-green"
+                                className="w-4 h-4 text-primary-green dark:text-gray-300"
                             >
                                 <path
                                     strokeLinecap="round"
@@ -69,7 +69,7 @@ export default function FunFactsDetil() {
                             <p className="font-semibold">Bagikan</p>
                             <button
                                 onClick={showModal}
-                                className="btn bg-primary-ulgreen text-primary py-2 px-2 text-sm h-fit min-h-fit hover:bg-primary-lgreen"
+                                className="btn bg-primary-ulgreen text-primary py-2 px-2 text-sm h-fit min-h-fit hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
                             >
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -77,7 +77,7 @@ export default function FunFactsDetil() {
                                     viewBox="0 0 24 24"
                                     strokeWidth="1.5"
                                     stroke="currentColor"
-                                    className="w-4 h-4 text-primary-green"
+                                    className="w-4 h-4 text-primary-green dark:text-gray-300"
                                 >
                                     <path
                                         strokeLinecap="round"

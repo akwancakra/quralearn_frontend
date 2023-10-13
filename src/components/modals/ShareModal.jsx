@@ -1,7 +1,7 @@
 export default function ShareModal({ hideModal }) {
     return (
         <dialog className="modal modal-bottom modal-open sm:modal-middle">
-            <div className="modal-box sm:w-fit">
+            <form method="dialog" className="modal-box sm:w-fit">
                 <h3 className="font-semibold text-lg font-poppins mb-5">
                     Bagikan
                 </h3>
@@ -57,9 +57,13 @@ export default function ShareModal({ hideModal }) {
                         <p>Unduh</p>
                     </div>
                 </div>
-            </div>
-            <form method="dialog" className="modal-backdrop">
-                <button onClick={hideModal}>close</button>
+            </form>
+            <form
+                method="dialog"
+                className="modal-backdrop"
+                onClick={hideModal}
+            >
+                <button>close</button>
             </form>
         </dialog>
     );

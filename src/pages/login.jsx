@@ -105,7 +105,7 @@ export default function Login() {
                                 </div>
                                 <div className="text-center mb-3">
                                     <p className="text-sm">
-                                        Belum memiliki akun?
+                                        Belum memiliki akun?{" "}
                                         <Link
                                             to="/register"
                                             className="text-primary-green"

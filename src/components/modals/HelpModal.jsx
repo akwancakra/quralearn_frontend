@@ -1,7 +1,24 @@
+// LOCAL ASSETS
+// import { useEffect } from "react";
+// import bgShare from "../../assets/images/assets/bg-shareable (1).png";
+
 export default function HelpModal({ hideModal }) {
+    // useEffect(() => {
+    //     // Perbarui gambar latar belakang menggunakan CSS saat backgroundImageUrl berubah
+    //     resultRef.current.style.backgroundImage = `url('${bgShare}')`;
+    // }, []);
+
+    // <div
+    //     ref={resultRef}
+    //     className="share-container bg-cover bg-center w-full h-full text-white text-center p-20"
+    // >
+    //     {/* <img src={bgShare} /> */}
+    //     <p>Text here</p>
+    // </div>;
+
     return (
         <dialog className="modal modal-bottom modal-open sm:modal-middle">
-            <div className="modal-box">
+            <form method="dialog" className="modal-box">
                 <div className="flex justify-start gap-3">
                     <div className="font-poppins font-semibold p-3 h-fit flex justify-center items-center bg-primary mb-3 text-white rounded-md">
                         <svg
@@ -44,17 +61,22 @@ export default function HelpModal({ hideModal }) {
                     </div>
                 </div>
                 <div className="modal-action">
-                    <form method="dialog">
-                        {/* if there is a button in form, it will close the modal */}
-                        <button
-                            className="btn btn-primary py-2 px-3 text-sm h-fit min-h-fit"
-                            onClick={hideModal}
-                        >
-                            Tutup
-                        </button>
-                    </form>
+                    {/* if there is a button in form, it will close the modal */}
+                    <button
+                        className="btn btn-primary py-2 px-3 text-sm h-fit min-h-fit"
+                        onClick={hideModal}
+                    >
+                        Tutup
+                    </button>
                 </div>
-            </div>
+            </form>
+            <form
+                method="dialog"
+                className="modal-backdrop"
+                onClick={hideModal}
+            >
+                <button>close</button>
+            </form>
         </dialog>
     );
 }

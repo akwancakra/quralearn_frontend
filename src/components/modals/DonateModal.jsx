@@ -4,7 +4,7 @@ import gopay from "../assets/images/assets/payment (2).png";
 export default function DonateModal({ hideModal }) {
     return (
         <dialog className="modal modal-bottom modal-open sm:modal-middle">
-            <div className="modal-box">
+            <form method="dialog" className="modal-box">
                 <div className="flex justify-start gap-3">
                     <div className="font-poppins font-semibold p-3 h-fit flex justify-center items-center bg-primary mb-3 text-white rounded-md">
                         <svg
@@ -59,7 +59,14 @@ export default function DonateModal({ hideModal }) {
                         </button>
                     </form>
                 </div>
-            </div>
+            </form>
+            <form
+                method="dialog"
+                className="modal-backdrop"
+                onClick={hideModal}
+            >
+                <button>close</button>
+            </form>
         </dialog>
     );
 }

@@ -86,7 +86,13 @@ const App = () => {
 
     return (
         <div className="App">
-            <Toaster closeButton />
+            <Toaster
+                closeButton
+                toastOptions={{
+                    className: "bg-base-100",
+                }}
+            />
+
             <Router>
                 {/* <Suspense fallback={<div>Loading...</div>}> */}
                 <Routes>

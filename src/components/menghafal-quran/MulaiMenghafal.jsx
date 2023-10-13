@@ -192,20 +192,13 @@ export default function MulaiMenghafal({
         audio.play();
     };
 
-    const playTRexRoar = (repeatTimes = 1) => {
+    const playingSound = (repeatTimes = 1) => {
         // const audio = new Audio(audioUrl);
         const audio = document.getElementById("audioPlayer");
         console.log(audio);
 
         playSound(audio, repeatTimes);
     };
-
-    const {
-        transcript,
-        listening,
-        resetTranscript,
-        browserSupportsSpeechRecognition,
-    } = useSpeechRecognition();
 
     return (
         <section className="container mx-auto my-10 p-2 sm:p-0">
@@ -294,7 +287,7 @@ export default function MulaiMenghafal({
                                 : "btn-primary text-white"
                         } py-4 px-4 mx-2 text-md h-fit min-h-fit rounded-lg`}
                         type="button"
-                        onClick={() => playTRexRoar()}
+                        onClick={() => playingSound()}
                         disabled={loadingButton || isLoading || isPlaying}
                     >
                         {loadingButton || isLoading || isPlaying ? (

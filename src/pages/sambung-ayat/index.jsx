@@ -44,31 +44,31 @@ export default function SambungAyat() {
     ) => {
         // Menghitung minAyatCount dan maxAyatCount berdasarkan maxEndAyat
         let minAyatCount, maxAyatCount;
-        if (maxEndAyat <= 4) {
+        if (maxEndAyat - minStartAyat <= 4) {
             minAyatCount = 1;
             maxAyatCount = 1;
-        } else if (maxEndAyat <= 10) {
+        } else if (maxEndAyat - minStartAyat <= 10) {
             minAyatCount = 2;
             maxAyatCount = 3;
-        } else if (maxEndAyat <= 20) {
+        } else if (maxEndAyat - minStartAyat <= 20) {
             minAyatCount = 4;
             maxAyatCount = 5;
-        } else if (maxEndAyat <= 30) {
+        } else if (maxEndAyat - minStartAyat <= 30) {
             minAyatCount = 6;
             maxAyatCount = 8;
-        } else if (maxEndAyat <= 50) {
+        } else if (maxEndAyat - minStartAyat <= 50) {
             minAyatCount = 10;
             maxAyatCount = 15;
-        } else if (maxEndAyat <= 100) {
+        } else if (maxEndAyat - minStartAyat <= 100) {
             minAyatCount = 20;
             maxAyatCount = 30;
-        } else if (maxEndAyat <= 150) {
+        } else if (maxEndAyat - minStartAyat <= 150) {
             minAyatCount = 30;
             maxAyatCount = 45;
-        } else if (maxEndAyat <= 200) {
+        } else if (maxEndAyat - minStartAyat <= 200) {
             minAyatCount = 40;
             maxAyatCount = 60;
-        } else if (maxEndAyat <= 250) {
+        } else if (maxEndAyat - minStartAyat <= 250) {
             minAyatCount = 50;
             maxAyatCount = 75;
         } else {
@@ -326,6 +326,7 @@ export default function SambungAyat() {
         const optionData = {
             type: tabBy == "surah" ? "surah" : "juz",
             data: dataSelected,
+            page: "sambung-ayat",
         };
 
         if (dataSelected.length > 0) {

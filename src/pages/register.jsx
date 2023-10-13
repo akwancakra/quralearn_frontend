@@ -153,7 +153,7 @@ export default function Register() {
                                 </div>
                                 <div className="text-center mb-3">
                                     <p className="text-sm">
-                                        Sudah memiliki akun?
+                                        Sudah memiliki akun?{" "}
                                         <Link
                                             to="/login"
                                             className="text-primary-green"

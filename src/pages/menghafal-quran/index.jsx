@@ -140,6 +140,7 @@ export default function MenghafalQuran() {
         const optionData = {
             type: tabBy == "surah" ? "surah" : "juz",
             data: dataSelected,
+            page: "menghafal-quran",
         };
 
         if (dataSelected.length > 0) {
@@ -172,7 +173,7 @@ export default function MenghafalQuran() {
     } = useSpeechRecognition();
 
     const listeningNow = () => {
-        SpeechRecognition.startListening({ language: "ar-MA" });
+        SpeechRecognition.startListening({ language: "id" });
     };
 
     return (

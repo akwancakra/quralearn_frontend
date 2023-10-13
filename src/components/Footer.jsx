@@ -45,12 +45,12 @@ export default function Footer() {
                                     <input
                                         type="text"
                                         placeholder="your@mail.com"
-                                        className="input bg-base-100 input-bordered w-full py-2 px-3 text-sm h-fit text-gray-500 dark:text-gray-300"
+                                        className="input bg-white input-bordered w-full py-2 px-3 text-sm h-fit text-gray-500 dark:bg-gray-700 dark:text-gray-300"
                                     />
                                 </div>
                                 <button
                                     type="submit"
-                                    className="btn btn-primary py-2 px-3 text-sm h-fit min-h-fit"
+                                    className="btn btn-primary py-2 px-3 text-sm h-fit min-h-fit dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
                                 >
                                     Ikuti
                                 </button>
