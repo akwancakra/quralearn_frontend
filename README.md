@@ -44,7 +44,7 @@ git clone https://github.com/akwancakra/quralearn_frontend.git
 <p>2. Pergi ke direktori anda</p>
 
 ```bash
-  cd my-project
+cd my-project
 ```
 
 <p>3. Instal packages yang dibutuhkan</p>
@@ -67,6 +67,6 @@ Teknologi yang digunakan:
 -   Tailwind
 -   Vite Js
 
-## Dukungan
+<h2>🎁 Dukungan</h2>
 
 <p>Untuk dukungan, saran, atau laporan, kirim email ke wanprojects20@gmail.com.</p>
