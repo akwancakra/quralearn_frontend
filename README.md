@@ -34,7 +34,6 @@ npm install
 npm run dev
 ```
 
-<br>
 <h2>💻 Dibuat dengan</h2>
 
 Teknologi yang digunakan:
