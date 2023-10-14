@@ -1,4 +1,4 @@
-export default function ShareModal({ hideModal }) {
+export default function ShareModal({ hideModal, handleDownloadClick }) {
     return (
         <dialog className="modal modal-bottom modal-open sm:modal-middle">
             <form method="dialog" className="modal-box sm:w-fit">
@@ -6,7 +6,7 @@ export default function ShareModal({ hideModal }) {
                     Bagikan
                 </h3>
                 <div className="grid grid-cols-2 justify-center gap-3 sm:grid-cols-4">
-                    <div className="group flex flex-col items-center">
+                    <div className="group flex flex-col items-center cursor-pointer">
                         <div className="p-3 w-fit h-fit bg-gray-200 rounded-full sm:p-4">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -19,7 +19,7 @@ export default function ShareModal({ hideModal }) {
                         </div>
                         <p>Whatsapp</p>
                     </div>
-                    <div className="group flex flex-col items-center">
+                    <div className="group flex flex-col items-center cursor-pointer">
                         <div className="p-3 w-fit h-fit bg-gray-200 rounded-full sm:p-4">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -31,7 +31,7 @@ export default function ShareModal({ hideModal }) {
                         </div>
                         <p>Facebook</p>
                     </div>
-                    <div className="group flex flex-col items-center">
+                    <div className="group flex flex-col items-center cursor-pointer">
                         <div className="p-3 w-fit h-fit bg-gray-200 rounded-full sm:p-4">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -43,7 +43,10 @@ export default function ShareModal({ hideModal }) {
                         </div>
                         <p>X</p>
                     </div>
-                    <div className="group flex flex-col items-center">
+                    <div
+                        className="group flex flex-col items-center cursor-pointer"
+                        onClick={handleDownloadClick}
+                    >
                         <div className="p-3 w-fit h-fit bg-gray-200 rounded-full sm:p-4">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"

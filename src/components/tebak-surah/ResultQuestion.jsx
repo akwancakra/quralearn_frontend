@@ -32,42 +32,25 @@ export default function ResultQuestion({
 
     return (
         <>
-            {!result && (
-                <div className="mb-3">
-                    <p>Jawaban</p>
-                    <div className="flex items-center gap-2">
-                        <p className="text-2xl font-semibold font-poppins -mb-1">
-                            {answerData?.name?.transliteration?.id}
-                        </p>
-                    </div>
-                    <p className="text-sm">
-                        {answerData?.numberOfVerses +
-                            " ayat - " +
-                            answerData?.revelation?.id}
-                    </p>
-                    <p className="text-sm">{"Ayat ke-" + ayatIndex}</p>
-                </div>
-            )}
-
             <div
                 className={`${
                     result
                         ? "bg-primary-green text-gray-100 dark:bg-primary-lgreen dark:text-gray-800"
-                        : "bg-error text-gray-100 dark:bg-error-content dark:text-gray-200"
+                        : "bg-error text-gray-100 dark:bg-error dark:text-gray-200"
                 } rounded-lg p-3 flex relative overflow-hidden justify-between items-center mb-3`}
             >
                 <span
                     className={`${
                         result
                             ? "bg-primary-dgreen dark:bg-green-500"
-                            : "bg-red-600 dark:bg-error"
+                            : "bg-red-600 dark:bg-error-content"
                     } absolute w-24 h-24 rounded-full -left-8 -top-14`}
                 ></span>
                 <span
                     className={`${
                         result
                             ? "bg-primary-dgreen dark:bg-green-500"
-                            : "bg-red-600 dark:bg-error"
+                            : "bg-red-600 dark:bg-error-content"
                     } absolute w-24 h-24 rounded-full left-8 -bottom-20`}
                 ></span>
                 <div className="z-10">
@@ -100,7 +83,7 @@ export default function ResultQuestion({
                             ? "btn-accent bg-gray-400 cursor-not-allowed"
                             : result
                             ? "btn-primary bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
-                            : "btn-error bg-error-content text-white hover:bg-red-600 dark:bg-error dark:text-gray-100 dark:hover:bg-red-600"
+                            : "btn-error bg-error-content text-white hover:bg-red-600 dark:bg-error-content dark:text-gray-100 dark:hover:bg-red-600"
                     } py-2 px-2 text-sm h-fit min-h-fit me-2 z-10`}
                     disabled={loadingButton || isLoading || isPlaying}
                     type="button"
@@ -122,6 +105,18 @@ export default function ResultQuestion({
                     </svg>
                 </button>
             </div>
+
+            {!result && (
+                <div className="flex flex-col items-center">
+                    <p>Jawaban yang benar</p>
+                    <div className="flex items-center gap-2">
+                        <p className="font-semibold font-poppins -mb-1">
+                            {answerData?.name?.transliteration?.id}
+                        </p>
+                        <p className="text-sm">{"Ayat ke-" + ayatIndex}</p>
+                    </div>
+                </div>
+            )}
         </>
     );
 }

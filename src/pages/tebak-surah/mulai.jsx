@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Select from "react-select";
 import { selectedDataVar } from "../../selectedDataState";
 import { useReactiveVar } from "@apollo/client";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import html2canvas from "html2canvas";
 import Skeleton from "react-loading-skeleton";
 
 // LOCAL COMPS
@@ -121,14 +120,36 @@ export default function TebakSurahMulai() {
             selectedAyat.sort((a, b) => a - b);
         }
 
-        const selectedAyatObj = selectedAyat.map((number) => ({
-            surahId,
-            number,
-            audio: findSurah.verses[number - 1].audio.primary,
-            finished: false,
-            correct: null,
-            attempts: 0,
-        }));
+        const selectedAyatObj = selectedAyat.map((number) => {
+            const foundJuz = juzLists.find((data) => {
+                if (
+                    (surahId === data.surahStart && number >= data.ayatStart) ||
+                    (surahId === data.surahEnd && number <= data.ayatEnd) ||
+                    (surahId >= data.surahStart &&
+                        surahId <= data.surahEnd &&
+                        surahId != data.surahStart &&
+                        surahId != data.surahEnd)
+                ) {
+                    return data;
+                }
+                // Pindahkan pernyataan pengembalian data di atas keluar dari if statement
+
+                return null; // Jika tidak ada kecocokan, kembalikan null
+            });
+
+            // Mengambil data.id dari objek juz yang sesuai
+            const juzId = foundJuz ? foundJuz.id : null;
+
+            return {
+                juzId, // Menggunakan juzId dari blok .map
+                surahId,
+                number, // Menggunakan number dari blok .map
+                audio: findSurah.verses[number - 1].audio.primary,
+                finished: false,
+                correct: null,
+                attempts: 0,
+            };
+        });
 
         return selectedAyatObj;
     };
@@ -213,35 +234,46 @@ export default function TebakSurahMulai() {
             allAyat.push(...ayatForSurah);
         });
 
-        const maxDataCount =
-            selectedDatas.data.length <= 2 ? 50 : allAyat.length;
+        // Kelompokkan data berdasarkan juzId
+        const groupedData = allAyat.reduce((acc, ayat) => {
+            if (!acc[ayat.juzId]) {
+                acc[ayat.juzId] = [];
+            }
+            acc[ayat.juzId].push(ayat);
+            return acc;
+        }, {});
 
-        const getJuz30Data = shuffleArray(allAyat)
-            .filter((ayat) => ayat.surahId >= 78)
-            .slice(0, 50);
+        // Lakukan pemangkasan dan pengacakan pada setiap grup
+        const trimmedAndShuffledData = Object.values(groupedData).map(
+            (group) => {
+                // Acak data dalam grup
+                const shuffledGroup = shuffleArray(group);
+
+                // Potong data jika lebih dari 12 ayat
+                const trimmedGroup = shuffledGroup.slice(0, 12);
+
+                return trimmedGroup;
+            }
+        );
+
+        // Gabungkan kembali semua grup menjadi satu array
+        const trimmedAndShuffledAyatData = [].concat(...trimmedAndShuffledData);
 
         if (selectedDatas.method === "acak") {
-            return shuffleArray(
-                allAyat.map((ayat) => {
-                    if (ayat.surahId >= 78) {
-                        return getJuz30Data.shift();
-                    }
-                    return ayat;
-                })
-            ).slice(0, maxDataCount);
+            return shuffleArray(trimmedAndShuffledAyatData);
         }
 
-        if (selectedDatas.data.length > 1) {
-            // Filter data yang surahId < 78
-            const filteredData = allAyat.filter((ayat) => ayat.surahId < 78);
-            // Gabungkan data yang surahId >= 78 dan urutkan berdasarkan surahId
-            return filteredData
-                .concat(getJuz30Data)
-                .sort((a, b) => a.surahId - b.surahId);
-        }
+        // if (selectedDatas.data.length > 1) {
+        //     // Filter data yang surahId < 78
+        //     const filteredData = allAyat.filter((ayat) => ayat.surahId < 78);
+        //     // Gabungkan data yang surahId >= 78 dan urutkan berdasarkan surahId
+        //     return filteredData
+        //         .concat(getJuz30Data)
+        //         .sort((a, b) => a.surahId - b.surahId);
+        // }
 
         // Urutkan berdasarkan surahId
-        return allAyat.slice(0, maxDataCount);
+        return trimmedAndShuffledAyatData;
     };
 
     // BUAT BIKIN JUDUL HALAMAN
@@ -336,6 +368,16 @@ export default function TebakSurahMulai() {
         playSound(audio, repeatTimes);
     };
 
+    const stopSound = () => {
+        const audio = document.getElementById("audioPlayer");
+
+        if (audio) {
+            audio.pause();
+            audio.currentTime = 0;
+            setIsPlaying(false);
+        }
+    };
+
     // CHECKING THE ANSWER
     const handleSelectChange = (selected) => {
         // console.log(selected);
@@ -345,40 +387,24 @@ export default function TebakSurahMulai() {
     const checkAnswer = () => {
         if (selectedOption) {
             // Lakukan sesuatu dengan selectedOption
+            const currentDate = new Date();
+            const formattedDate = currentDate.toISOString();
             const isCorrect = currentAyatData.surahId === selectedOption;
 
             console.log(currentAyat);
 
-            if (isCorrect) {
-                currentAyat.map((ayat) => {
-                    if (
-                        ayat.surahId === currentAyatData.surahId &&
-                        ayat.number === currentAyatData.number.inSurah
-                    ) {
-                        // Ubah attempt menjadi 1 dan correct menjadi true
-                        ayat.attempts = 1;
-                        ayat.correct = true;
-                        ayat.finished = true;
-                    }
-                });
-            } else {
-                console.log("Jawaban salah!");
-                currentAyat.map((ayat) => {
-                    if (
-                        ayat.surahId === currentAyatData.surahId &&
-                        ayat.number === currentAyatData.number.inSurah
-                    ) {
-                        // Tambahkan attempt jika sebelumnya sudah ada
-                        ayat.attempts = ayat.attempt ? ayat.attempt + 1 : 1;
-                        ayat.correct = false;
-                        ayat.finished = true;
-                    }
-                });
-            }
+            currentAyat.map((ayat) => {
+                if (
+                    ayat.surahId == currentAyatData.surahId &&
+                    ayat.number == currentAyatData.number.inSurah
+                ) {
+                    ayat.finished = true;
+                    ayat.correct = isCorrect;
+                    ayat.attempts = ayat.attempts ? ayat.attempts + 1 : 1;
+                    ayat.quizEnd = formattedDate;
+                }
+            });
 
-            // reactSelectRef.current.select.clearValue();
-            // setSelectedOption(null);
-            // setCurrentAyat(currentAyat);
             setIsPaused(true);
             console.log(currentAyat);
 
@@ -405,10 +431,23 @@ export default function TebakSurahMulai() {
 
             // LANGSUNG DAPETIN
             if (nextAyat) {
+                const currentDate = new Date();
+                const formattedDate = currentDate.toISOString();
+
                 const currAyat = getDetilAyat(
                     nextAyat?.surahId,
                     nextAyat?.number
                 );
+
+                currentAyat.map((ayat) => {
+                    if (
+                        ayat.surahId === currAyat.surahId &&
+                        ayat.number === currAyat.number.inSurah
+                    ) {
+                        // Ubah attempt menjadi 1 dan correct menjadi true
+                        ayat.quizStart = formattedDate;
+                    }
+                });
 
                 if (currAyat) {
                     setAudioUrl(currAyat.audio.primary);
@@ -421,35 +460,16 @@ export default function TebakSurahMulai() {
             } else {
                 setIsDone(true);
 
+                const currentDate = new Date();
+                const formattedDate = currentDate.toISOString();
+                selectedDatas.quizEnd = formattedDate;
+                selectedDatas.finished = true;
+
                 navigate("/tebak-surah/hasil", {
                     state: { currentAyat, title },
                 });
             }
         }
-    };
-
-    const resultRef = useRef();
-
-    const handleShareClick = () => {
-        html2canvas(resultRef.current).then((canvas) => {
-            // Mengonversi canvas menjadi gambar
-            const dataURL = canvas.toDataURL("image/png");
-
-            // Buat elemen tautan unduhan yang disembunyikan
-            const downloadLink = document.createElement("a");
-            downloadLink.href = dataURL;
-            downloadLink.download = "hasil-menghafal.png"; // Nama file unduhan
-            downloadLink.style.display = "none";
-
-            // Menambahkan elemen tautan ke body
-            document.body.appendChild(downloadLink);
-
-            // Klik tautan unduhan untuk memulai unduhan otomatis
-            downloadLink.click();
-
-            // Hapus elemen tautan setelah selesai
-            document.body.removeChild(downloadLink);
-        });
     };
 
     useEffect(() => {
@@ -465,7 +485,14 @@ export default function TebakSurahMulai() {
             if (allSurahs) {
                 const allRandomAyats = getAyats(allSurahs);
                 setCurrentAyat(allRandomAyats);
-                console.log(allRandomAyats);
+                // console.log(allRandomAyats);
+            }
+
+            // NTAR DIGANTI PAKE LOCAL STATE MANAGEMENT
+            if (selectedDatas?.finished) {
+                navigate("/tebak-surah/hasil", {
+                    state: { currentAyat, title },
+                });
             }
         }
     }, []);
@@ -512,8 +539,8 @@ export default function TebakSurahMulai() {
                 <p className="text-center">Sudah selesai semua coy</p>
             ) : (
                 <section className="container mx-auto my-10 p-2 sm:p-0">
-                    <div className="flex justify-between items-center mb-5">
-                        <button
+                    <div className="flex justify-center items-center mb-5">
+                        {/* <button
                             className={`btn${
                                 loadingButton || isLoading || isPlaying
                                     ? " btn-accent disabled cursor-not-allowed"
@@ -540,11 +567,11 @@ export default function TebakSurahMulai() {
                                 />
                             </svg>
                             Kembali
-                        </button>
+                        </button> */}
                         <p className="font-poppins font-semibold text-sm text-center sm:text-base">
                             Surah apakah dari ayat berikut
                         </p>
-                        <button
+                        {/* <button
                             className={`btn${
                                 loadingButton || isLoading || isPlaying
                                     ? " btn-accent disabled cursor-not-allowed"
@@ -568,7 +595,7 @@ export default function TebakSurahMulai() {
                                     d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"
                                 />
                             </svg>
-                        </button>
+                        </button> */}
                     </div>
                     <div className="flex justify-end items-start mb-5">
                         <div>
@@ -591,33 +618,42 @@ export default function TebakSurahMulai() {
                             Bantuan
                         </button>
                         <button
-                            className={`btn ${
-                                loadingButton || isLoading || isPlaying
-                                    ? "btn-accent bg-gray-400 cursor-not-allowed"
-                                    : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
-                            } py-2 px-2 text-sm h-fit min-h-fit me-2`}
+                            className={`btn bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400 py-2 px-2 text-sm h-fit min-h-fit me-2`}
                             type="button"
-                            disabled={loadingButton || isLoading || isPlaying}
-                            onClick={() => playingSound()}
+                            onClick={() =>
+                                loadingButton || isLoading || isPlaying
+                                    ? stopSound()
+                                    : playingSound()
+                            }
                         >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth="1.5"
-                                stroke="currentColor"
-                                className={`bi bi-repeat w-5 h-5 ${
-                                    loadingButton || isLoading || isPlaying
-                                        ? "text-gray-500"
-                                        : "text-primary-green dark:text-white"
-                                }`}
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"
-                                />
-                            </svg>
+                            {loadingButton || isLoading || isPlaying ? (
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="16"
+                                    height="16"
+                                    fill="currentColor"
+                                    className="bi bi-stop-circle w-5 h-5 text-primary-green dark:text-white"
+                                    viewBox="0 0 16 16"
+                                >
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                                    <path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h3A1.5 1.5 0 0 1 11 6.5v3A1.5 1.5 0 0 1 9.5 11h-3A1.5 1.5 0 0 1 5 9.5v-3z" />
+                                </svg>
+                            ) : (
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    strokeWidth="1.5"
+                                    stroke="currentColor"
+                                    className={`bi bi-repeat w-5 h-5 text-primary-green dark:text-white`}
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"
+                                    />
+                                </svg>
+                            )}
                         </button>
                     </div>
 

@@ -33,7 +33,7 @@ export default function MulaiAwal({
     const [optionsAyat, setOptionsAyat] = useState([]);
 
     // FOR JUZ ONLY
-    const getAllAyatSurahByJuz = (juzId) => {
+    const getAllAyatSurahByJuz = () => {
         // const filteredData = selectedDatas.data.filter(
         //     (item) => item.id === juzId
         // );
@@ -152,8 +152,8 @@ export default function MulaiAwal({
                     currentData.id
                 );
             } else {
+                // BUAT DAPETIN SEMUA AYAT BERDASARKAN JUZ ID
                 getAllAyatSurahByJuz(currentData.id);
-                // SIMPEN KE LOCALSTORAGE DAN LOCAL STATE
             }
 
             setIsReady(true);

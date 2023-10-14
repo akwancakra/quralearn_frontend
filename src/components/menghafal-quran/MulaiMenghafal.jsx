@@ -9,7 +9,6 @@ import SettingsModal from "../modals/SettingsModal";
 
 export default function MulaiMenghafal({
     currentData,
-    getNextAyat,
     nextSurahHandler,
     type,
     setDoneAll,
@@ -104,6 +103,9 @@ export default function MulaiMenghafal({
 
     // BUAT DAPETIN AYAT PADA SURAH TERTENTU
     const getSurahAndAyatById = (surahId, ayatId) => {
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
+
         // Temukan surah dengan surahId yang sesuai
         const surah = quranMain.data.find((item) => item.number === surahId);
 
@@ -115,6 +117,7 @@ export default function MulaiMenghafal({
         const ayat = surah.verses.find(
             (verse) => verse.number.inSurah === ayatId
         );
+        ayat.quizStart = formattedDate;
 
         if (!ayat) {
             return null; // Ayat tidak ditemukan dalam surah
@@ -200,6 +203,16 @@ export default function MulaiMenghafal({
         playSound(audio, repeatTimes);
     };
 
+    const stopSound = () => {
+        const audio = document.getElementById("audioPlayer");
+
+        if (audio) {
+            audio.pause();
+            audio.currentTime = 0;
+            setIsPlaying(false);
+        }
+    };
+
     return (
         <section className="container mx-auto my-10 p-2 sm:p-0">
             {/* NAVIGASI */}
@@ -281,27 +294,33 @@ export default function MulaiMenghafal({
             <div className="flex justify-center items-start">
                 <div className="w-fit">
                     <button
-                        className={`btn ${
-                            loadingButton || isLoading || isPlaying
-                                ? "btn-accent disabled cursor-not-allowed"
-                                : "btn-primary text-white"
-                        } py-4 px-4 mx-2 text-md h-fit min-h-fit rounded-lg`}
+                        className={`btn btn-primary text-white py-4 px-4 mx-2 text-md h-fit min-h-fit rounded-lg`}
                         type="button"
-                        onClick={() => playingSound()}
-                        disabled={loadingButton || isLoading || isPlaying}
+                        onClick={() =>
+                            loadingButton || isLoading || isPlaying
+                                ? stopSound()
+                                : playingSound()
+                        }
+                        // disabled={loadingButton || isLoading || isPlaying}
                     >
                         {loadingButton || isLoading || isPlaying ? (
-                            <span className="loading loading-spinner loading-sm"></span>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                fill="currentColor"
+                                className="bi bi-stop-circle w-6 h-6 text-primary-green dark:text-white"
+                                viewBox="0 0 16 16"
+                            >
+                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                                <path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h3A1.5 1.5 0 0 1 11 6.5v3A1.5 1.5 0 0 1 9.5 11h-3A1.5 1.5 0 0 1 5 9.5v-3z" />
+                            </svg>
                         ) : (
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 24 24"
                                 fill="currentColor"
-                                className={`w-6 h-6 ${
-                                    loadingButton || isLoading || isPlaying
-                                        ? "text-gray-500"
-                                        : "text-white"
-                                }`}
+                                className={`w-6 h-6 text-white`}
                             >
                                 <path
                                     fillRule="evenodd"

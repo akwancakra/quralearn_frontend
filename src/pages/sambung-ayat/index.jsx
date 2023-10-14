@@ -19,6 +19,7 @@ export default function SambungAyat() {
     const [visibleSurahCount, setVisibleSurahCount] = useState(12);
     const [tabBy, setTabBy] = useState("juz");
     const [isLoading, setIsLoading] = useState(true);
+    const [hitories, setHitories] = useState([]);
 
     const navigate = useNavigate();
     const formRef = useRef();
@@ -30,6 +31,11 @@ export default function SambungAyat() {
         if (surahData) {
             setIsLoading(false);
         }
+
+        const sambungHistory =
+            JSON.parse(localStorage.getItem("sambung-ayat")) || [];
+        setHitories(sambungHistory);
+        console.log(hitories);
     }, []);
 
     // ============================================================================
@@ -323,9 +329,13 @@ export default function SambungAyat() {
                     : "Belum memilih"
                 : "Belum memilih";
 
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
+
         const optionData = {
             type: tabBy == "surah" ? "surah" : "juz",
             data: dataSelected,
+            quizStart: formattedDate,
             page: "sambung-ayat",
         };
 
@@ -343,7 +353,9 @@ export default function SambungAyat() {
                 // SELESAI DIOLAH DATA AYAT, SURAH DARI JUZ
                 const optionDataResult = {
                     type: tabBy == "surah" ? "surah" : "juz",
+                    quizStart: formattedDate,
                     data: combinedAyatsByJuz,
+                    page: "sambung-ayat",
                 };
 
                 localStorage.setItem(
@@ -497,57 +509,66 @@ export default function SambungAyat() {
                         >
                             Mulai
                         </button>
-
-                        {/* <Link
-                            to="/sambung-ayat/mulai"
-                            className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit"
-                        >
-                            Mulai
-                        </Link> */}
                     </div>
                 </form>
             </section>
 
+            {/* HISTORY SAMBUNG AYAT */}
             <section className="container mx-auto mb-20 mt-10 p-2 sm:p-0">
                 <p className="font-poppins font-semibold mb-2 text-lg md:text-2xl">
                     Riwayat sambung ayat
                 </p>
-                <div className="border border-gray-300 rounded-md px-6 py-4 dark:border-gray-500">
-                    <div className="flex justify-between items-center">
-                        <div>
-                            <p className="text-xs sm:text-sm">Akwan Cakra</p>
-                            <p className="font-semibold font-poppins text-sm sm:text-lg">
-                                Al-Ma'idah
-                            </p>
-                        </div>
-                        <div>
-                            <p className="text-xs sm:text-sm text-end">
-                                27 Februari
-                            </p>
-                            <p className="font-semibold font-poppins text-sm sm:text-lg text-end">
-                                Ayat 6-100
-                            </p>
-                        </div>
-                    </div>
-                    <div className="divider" />
-                    <div>
-                        <p>Rangkuman</p>
-                        <div className="sm:flex justify-around items-center mb-3">
-                            <div className="text-center my-5 sm:my-0">
-                                <p className="text-sm">Kecepatan</p>
-                                <p className="font-semibold font-poppins text-primary-green text-4xl">
-                                    Baik
-                                </p>
+                {hitories.length >= 1 ? (
+                    hitories.map((data, index) => {
+                        return (
+                            <div
+                                key={index}
+                                className="border border-gray-300 rounded-md px-6 py-4 mb-3 dark:border-gray-500"
+                            >
+                                <div className="flex justify-between items-center">
+                                    <div>
+                                        <p className="text-xs sm:text-sm">
+                                            Pengguna
+                                        </p>
+                                        <p className="font-semibold font-poppins text-sm sm:text-lg">
+                                            {data.title}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p className="text-xs sm:text-sm text-end">
+                                            {data.date}
+                                        </p>
+                                        <p className="font-semibold font-poppins text-sm sm:text-lg text-end">
+                                            {data.rightTitle || "TBD"}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="divider" />
+                                <div>
+                                    <p>Rangkuman</p>
+                                    <div className="sm:flex justify-around items-center mb-3">
+                                        <div className="text-center my-5 sm:my-0">
+                                            <p className="text-sm">Kecepatan</p>
+                                            <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                                                {data.allSpeed}
+                                            </p>
+                                        </div>
+                                        <div className="text-center">
+                                            <p className="text-sm">Ketepatan</p>
+                                            <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                                                {data.description}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="text-center">
-                                <p className="text-sm">Ketepatan</p>
-                                <p className="font-semibold font-poppins text-primary-green text-4xl">
-                                    Cukup Baik
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                        );
+                    })
+                ) : (
+                    <p className="text-lg font-semibold font-poppins text-center">
+                        Belum ada riwayat sambung ayat
+                    </p>
+                )}
             </section>
 
             <Footer />

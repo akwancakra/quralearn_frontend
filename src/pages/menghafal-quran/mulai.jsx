@@ -40,13 +40,17 @@ export default function MenghafalQuranMulai() {
 
     const selectedDatas = useReactiveVar(selectedDataVar);
 
-    const nextSurahHandler = (currentAyatId) => {
-        let surah, ayat;
+    const nextSurahHandler = () => {
+        let surah;
+
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
         const unfinishedSurahIndex = getUnfinishedSurahIndex();
         const unfinishedAyatIndex = getUnfinishedAyatIndex();
 
         console.log(unfinishedSurahIndex, unfinishedAyatIndex);
 
+        // INI BUAT PERBARUI DATA AYATNYA
         if (selectedDatas.type == "juz" && unfinishedAyatIndex !== -1) {
             surah = getNextUnfinishedSurahByJuz();
             // ayat = surah.ayats.find((data) => data.number == currentAyatId);
@@ -55,17 +59,22 @@ export default function MenghafalQuranMulai() {
             currentAyat[unfinishedSurahIndex].ayats[
                 unfinishedAyatIndex
             ].finished = true;
+            currentAyat[unfinishedSurahIndex].ayats[
+                unfinishedAyatIndex
+            ].quizEnd = formattedDate;
 
             // Perbarui state currentAyat
             setCurrentAyat([...currentAyat]);
         } else {
             // Ubah properti finished menjadi true pada ayat yang selesai
             currentAyat[unfinishedAyatIndex].finished = true;
+            currentAyat[unfinishedAyatIndex].quizEnd = formattedDate;
 
             // Perbarui state currentAyat
             setCurrentAyat([...currentAyat]);
         }
 
+        // INI BARU CEK PER-JUZ ATAU PER-SURAH
         const nextUnfinishedAyat = getNextAyat();
         if (!nextUnfinishedAyat && selectedDatas.type == "juz") {
             console.log("=========== JUZ DONE ===========");
@@ -74,12 +83,16 @@ export default function MenghafalQuranMulai() {
                 Array.isArray(juzGroup)
                     ? juzGroup.map((juz) =>
                           juz.surahId == surah.surahId && juz.id == currentJuzId
-                              ? { ...juz, finished: true }
+                              ? {
+                                    ...juz,
+                                    finished: true,
+                                }
                               : juz
                       )
                     : juzGroup
             );
             currentAyat[unfinishedSurahIndex].finished = true;
+            // currentAyat[unfinishedSurahIndex].quizEnd = formattedDate;
             selectedDatas.data = updatedData;
 
             const nextUnfinishedAyat = getNextAyat();
@@ -94,6 +107,7 @@ export default function MenghafalQuranMulai() {
                     setCurrentJuzId(parseInt(nextUnfinishedJuz.juzId));
                 } else {
                     // JIKA GADAPET DATA YANG BELUM SELESAI MAKA
+                    selectedDatas.quizEnd = formattedDate;
                     setIsFinished(true);
                 }
             }
@@ -102,7 +116,7 @@ export default function MenghafalQuranMulai() {
             // Mengubah properti finished menjadi true pada data SURAH yang selesai
             const updatedData = selectedDatas.data.map((surah) => {
                 if (surah.id == currentSurahId) {
-                    return { ...surah, finished: true };
+                    return { ...surah, finished: true, quizEnd: formattedDate };
                 }
                 return surah;
             });
@@ -119,8 +133,24 @@ export default function MenghafalQuranMulai() {
                 setEndAyat(parseInt(unfinishedSurah.ayatEnd));
             } else {
                 // JIKA GADAPET DATA YANG BELUM SELESAI MAKA
+                selectedDatas.quizEnd = formattedDate;
                 setIsFinished(true);
             }
+        } else {
+            const updatedData = selectedDatas.data.map((juzGroup) =>
+                Array.isArray(juzGroup)
+                    ? juzGroup.map((juz) =>
+                          juz.surahId == surah.surahId && juz.id == currentJuzId
+                              ? {
+                                    ...juz,
+                                    quizEnd: formattedDate,
+                                }
+                              : juz
+                      )
+                    : juzGroup
+            );
+
+            selectedDatas.data = updatedData;
         }
 
         console.log("After", selectedDatas);
@@ -223,10 +253,13 @@ export default function MenghafalQuranMulai() {
 
     // Fungsi untuk mendapatkan data JUZ yang belum selesai
     const getNextUnfinishedJuz = () => {
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
+
         const unfinishedJuz = selectedDatas.data.find((juz) => {
             if (Array.isArray(juz)) {
                 // Jika juz berisi surah-surah
-                return juz.some((surah) => !surah.finished);
+                juz.some((surah) => !surah.finished);
             } else {
                 // Jika juz berisi data juz tunggal
                 return !juz.finished;
@@ -239,15 +272,35 @@ export default function MenghafalQuranMulai() {
         //     return selectedDatas.data.find((juz) => !juz.finished) || null;
         // }
 
+        if (unfinishedJuz) {
+            unfinishedJuz.quizStart = formattedDate;
+        }
+
         return unfinishedJuz;
     };
 
     const getNextUnfinishedSurahByJuz = () => {
-        return currentAyat.find((data) => !data.finished);
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
+
+        const nextSurah = currentAyat.find((data) => !data.finished);
+        if (nextSurah) {
+            nextSurah.quizStart = formattedDate;
+        }
+
+        return nextSurah;
     };
 
     const getNextUnfinishedAyat = (ayats) => {
-        return ayats.find((data) => !data.finished);
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
+
+        const nextAyat = ayats.find((data) => !data.finished);
+        if (nextAyat) {
+            nextAyat.quizStart = formattedDate;
+        }
+
+        return nextAyat;
     };
 
     // ===========================
@@ -256,7 +309,15 @@ export default function MenghafalQuranMulai() {
 
     // Fungsi untuk mendapatkan data surah yang belum selesai
     const getNextUnfinishedSurah = () => {
-        return selectedDatas.data.find((data) => !data.finished);
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
+
+        const nextSurah = selectedDatas.data.find((data) => !data.finished);
+        if (nextSurah) {
+            nextSurah.quizStart = formattedDate;
+        }
+
+        return nextSurah;
     };
 
     useEffect(() => {
@@ -391,7 +452,6 @@ export default function MenghafalQuranMulai() {
                 <MulaiMenghafal
                     {...{
                         currentData,
-                        getNextAyat,
                         nextSurahHandler,
                         type: selectedDatas?.type === "juz" ? "juz" : "surah",
                         setDoneAll,

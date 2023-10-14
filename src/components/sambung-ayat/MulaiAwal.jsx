@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import Select from "react-select";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { useReactiveVar } from "@apollo/client";
+import { selectedDataVar } from "../../selectedDataState";
 
 const validationSchema = Yup.object().shape({
     startAyat: Yup.number().required("Pilih ayat mulai"),
@@ -30,6 +32,7 @@ export default function MulaiAwal({
     getNextUnfinishedJuz,
 }) {
     const [optionsAyat, setOptionsAyat] = useState([]);
+    const selectedDatas = useReactiveVar(selectedDataVar);
 
     useEffect(() => {
         if (type == "surah") {
@@ -54,6 +57,9 @@ export default function MulaiAwal({
         },
         validationSchema: type === "surah" ? validationSchema : null,
         onSubmit: (values) => {
+            const currentDate = new Date();
+            const formattedDate = currentDate.toISOString();
+
             if (type == "surah") {
                 setStartAyat(values.startAyat);
                 setEndAyat(values.endAyat);
@@ -64,10 +70,23 @@ export default function MulaiAwal({
                     values.endAyat,
                     currentData.id
                 );
+
+                // Mengupdate quizStart hanya untuk surah yang sesuai
+                selectedDatas.data.forEach((surah) => {
+                    if (surah.id === currentData.id) {
+                        surah.quizStart = formattedDate;
+                    }
+                });
             } else {
                 const nextJuz = getNextUnfinishedJuz();
                 setCurrentRandomAyat(nextJuz.ayats);
-                // console.log(nextJuz);
+
+                // Mengupdate quizStart hanya untuk juz yang sesuai
+                selectedDatas.data.forEach((juz) => {
+                    if (juz.juzId === nextJuz.juzId) {
+                        juz.quizStart = formattedDate;
+                    }
+                });
             }
 
             setIsReady(true);

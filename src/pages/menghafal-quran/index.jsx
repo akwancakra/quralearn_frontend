@@ -137,9 +137,12 @@ export default function MenghafalQuran() {
                     : "Belum memilih"
                 : "Belum memilih";
 
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
         const optionData = {
             type: tabBy == "surah" ? "surah" : "juz",
             data: dataSelected,
+            quizStart: formattedDate,
             page: "menghafal-quran",
         };
 

@@ -23,6 +23,7 @@
     "react-speech-recognition": "^3.10.0",
     "regenerator-runtime": "^0.14.0",
     "sonner": "^1.0.3",
+    "string-similarity": "^4.0.4",
     "yup": "^1.2.0"
   },
   "devDependencies": {

@@ -13,6 +13,7 @@ import Navbar from "../../components/Navbar";
 import MulaiSambung from "../../components/sambung-ayat/MulaiSambung";
 import MulaiAwal from "../../components/sambung-ayat/MulaiAwal";
 import MulaiFunFacts from "../../components/sambung-ayat/MulaiFunFacts";
+import { useNavigate } from "react-router-dom";
 
 const options = [
     { value: "urut", label: "Berurutan" },
@@ -119,9 +120,12 @@ export default function SambungAyatMulai() {
     const [method, setMethod] = useState("acak");
 
     const selectedDatas = useReactiveVar(selectedDataVar);
+    const navigate = useNavigate();
 
     // UNTUK MENGHANDLE KE AYAT SELANJUTNYA PADA SURAH ATAU JUZ
     const nextSurahHandler = () => {
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
         const unfinishedAyatIndex = getNextUnfinishedAyatIndex();
 
         // Jika masih ada ayat yang belum selesai
@@ -129,13 +133,13 @@ export default function SambungAyatMulai() {
         if (unfinishedAyatIndex !== -1) {
             // Ubah properti finished menjadi true pada ayat yang selesai
             currentRandomAyat[unfinishedAyatIndex].finished = true;
+            currentRandomAyat[unfinishedAyatIndex].quizEnd = formattedDate;
 
             // Perbarui state currentRandomAyat
             setCurrentRandomAyat([...currentRandomAyat]);
         }
 
         // Mendapatkan ayat berikutnya yang belum selesai
-        // console.log("================", selectedDatas.data);
         const nextUnfinishedAyat = getNextRandomAyat();
         console.log(selectedDatas);
 
@@ -144,7 +148,7 @@ export default function SambungAyatMulai() {
             // Mengubah properti finished menjadi true pada data SURAH yang selesai
             const updatedData = selectedDatas.data.map((surah) => {
                 if (surah.id == currentSurahId) {
-                    return { ...surah, finished: true };
+                    return { ...surah, finished: true, quizEnd: formattedDate };
                 }
                 return surah;
             });
@@ -162,7 +166,9 @@ export default function SambungAyatMulai() {
                 setEndAyat(parseInt(unfinishedData.ayatEnd));
             } else {
                 // JIKA GADAPET DATA YANG BELUM SELESAI MAKA
+                selectedDatas.quizEnd = formattedDate;
                 setIsFinished(true);
+                navigate("/sambung-ayat/hasil");
             }
             // });
         } else if (
@@ -172,7 +178,7 @@ export default function SambungAyatMulai() {
             // Mengubah properti finished menjadi true pada data JUZ yang selesai
             const updatedData = selectedDatas.data.map((juz) => {
                 if (juz.juzId == currentJuzId) {
-                    return { ...juz, finished: true };
+                    return { ...juz, finished: true, quizEnd: formattedDate };
                 }
                 return juz;
             });
@@ -192,7 +198,9 @@ export default function SambungAyatMulai() {
                 setCurrentJuzId(parseInt(nextUnfinishedJuz.juzId));
             } else {
                 // JIKA GADAPET DATA YANG BELUM SELESAI MAKA
+                selectedDatas.quizEnd = formattedDate;
                 setIsFinished(true);
+                navigate("/sambung-ayat/hasil");
             }
         }
     };
@@ -314,9 +322,18 @@ export default function SambungAyatMulai() {
 
     // Fungsi untuk mendapatkan ayat berikutnya yang belum selesai
     const getNextRandomAyat = () => {
-        // console.log("====== Current Random Ayat ======");
-        // console.log(currentRandomAyat);
-        return currentRandomAyat.find((data) => !data.finished);
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
+
+        const nextAyat = currentRandomAyat.find((data) => {
+            return !data.finished;
+        });
+
+        if (nextAyat) {
+            nextAyat.quizStart = formattedDate;
+        }
+
+        return nextAyat;
     };
 
     // Fungsi untuk mendapatkan indeks ayat berikutnya yang belum selesai
@@ -525,8 +542,6 @@ export default function SambungAyatMulai() {
             {isFinished ? (
                 <p className="text-center">Selesai semua coy</p>
             ) : isReady ? (
-                // startAyat,
-                // endAyat,
                 <MulaiSambung
                     {...{
                         currentSurahId,

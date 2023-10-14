@@ -106,9 +106,14 @@ export default function TebakSurah() {
 
         if (optionDatas?.data?.length > 0) {
             if (data) {
+                const currentDate = new Date();
+                const formattedDate = currentDate.toISOString();
+
                 const optionData = {
                     ...optionDatas,
                     method: data,
+                    quizStart: formattedDate,
+                    quizEnd: null,
                     page: "tebak-surah",
                 };
 

@@ -1,24 +1,28 @@
 import { useEffect, useState } from "react";
-import Navbar from "../../components/Navbar";
-import Footer from "../../components/Footer";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useReactiveVar } from "@apollo/client";
 
 // LOCAL COMPS
-import ShareModal from "../../components/modals/ShareModal";
 import { selectedDataVar } from "../../selectedDataState";
+import bgTebakSurah from "../../assets/images/assets/bg-tebak-surah.png";
+import Navbar from "../../components/Navbar";
+import Footer from "../../components/Footer";
+import ShareModal from "../../components/modals/ShareModal";
 import quranMain from "../../L_quran.json";
 
 export default function TebakSurahHasil() {
     const [modalVisible, setModalVisible] = useState(false);
-    const [title, setTitle] = useState("");
+    const [title, setTitle] = useState("TBD");
     const [resultDatas, setResultDatas] = useState([]);
-    const location = useLocation();
+    const [finalResults, setFinalResults] = useState([]);
+    const [allSpeed, setAllSpeed] = useState("TBD");
 
+    const location = useLocation();
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
     const receivedData = location.state;
 
+    // SHOWING MODAL
     const showModal = () => {
         setModalVisible(true);
     };
@@ -29,6 +33,8 @@ export default function TebakSurahHasil() {
 
     // Fungsi untuk menghapus seluruh data selectedDatas pada useReactiveVar dan localStorage
     const lewatHandler = () => {
+        saveData();
+
         localStorage.removeItem("selectedData");
         selectedDataVar(null);
 
@@ -36,20 +42,22 @@ export default function TebakSurahHasil() {
     };
 
     // Fungsi untuk mengelompokkan data resultDatas
-    const groupAyatBySurahRange = () => {
+    const groupAyatByJuz = () => {
         const groupedAyat = [];
 
         selectedDatas.data.forEach((range) => {
-            const { surahStart, surahEnd } = range;
-            const group = resultDatas.filter(
-                (ayat) => ayat.surahId >= surahStart && ayat.surahId <= surahEnd
-            );
+            const group = resultDatas.filter((ayat) => ayat.juzId == range.id);
 
             // Menghitung jumlah ayat yang benar (correct) dan salah (incorrect)
             const correctAyat = group.filter((ayat) => ayat.correct).length;
             const wrongAyat = group.filter((ayat) => !ayat.correct).length;
 
             const juzLabel = range.id; // Menggunakan range.id sebagai label nomor juz
+
+            // Menambahkan kecepatan per ayat ke masing-masing ayat dalam grup
+            group.forEach((ayat) => {
+                ayat.speed = getAyatSpeed(ayat);
+            });
 
             groupedAyat.push({
                 juz: juzLabel,
@@ -76,11 +84,149 @@ export default function TebakSurahHasil() {
         return groupedAyat;
     };
 
+    // GETTING SPEED COMPLETENESS
+    const getWholeSpeed = () => {
+        // Menghitung selisih waktu dalam menit
+        const quizStart = new Date(selectedDatas.quizStart);
+        const quizEnd = new Date(selectedDatas.quizEnd);
+        const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
+
+        // Menghitung kecepatan
+        let speed = "";
+        if (timeDifference <= 1.5 * selectedDatas.data.length) {
+            speed = "Sangat baik";
+        } else if (timeDifference <= 2 * selectedDatas.data.length) {
+            speed = "Baik";
+        } else if (timeDifference <= 2.5 * selectedDatas.data.length) {
+            speed = "Cukup baik";
+        } else {
+            speed = "Buruk";
+        }
+
+        setAllSpeed(speed);
+    };
+
+    const getJuzSpeed = (data) => {
+        // Menghitung selisih waktu dalam menit
+        if (data.length > 0) {
+            const quizStart = new Date(data[0].quizStart);
+            const quizEnd = new Date(data[data.length - 1].quizEnd);
+            const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
+
+            // Menghitung kecepatan
+            if (timeDifference <= 1.5) {
+                return "Sangat baik";
+            } else if (timeDifference <= 2) {
+                return "Baik";
+            } else if (timeDifference <= 2.5) {
+                return "Cukup baik";
+            } else {
+                return "Buruk";
+            }
+        }
+        return "TBD";
+    };
+
+    const getAyatSpeed = (ayat) => {
+        // Menghitung selisih waktu dalam menit
+        const quizStart = new Date(ayat.quizStart);
+        const quizEnd = new Date(ayat.quizEnd);
+        const elapsedSeconds = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
+
+        // Menghitung kecepatan
+        let speed;
+        if (elapsedSeconds >= 4 && elapsedSeconds <= 8) {
+            speed = "Baik";
+        } else if (elapsedSeconds < 4) {
+            speed = "Sangat Baik";
+        } else {
+            speed = "Cukup Baik";
+        }
+
+        return speed;
+    };
+
+    const getKetepatanKeterangan = () => {
+        let correctAyat = 0;
+        let wrongAyat = 0;
+
+        finalResults.forEach((juz) => {
+            correctAyat += juz.correctAyat;
+            wrongAyat += juz.wrongAyat;
+        });
+
+        const totalAyat = correctAyat + wrongAyat;
+        const accuracy = correctAyat / totalAyat;
+
+        let ketepatan = "";
+
+        if (accuracy >= 0.9) {
+            ketepatan = "Sangat baik";
+        } else if (accuracy >= 0.7) {
+            ketepatan = "Baik";
+        } else if (accuracy >= 0.5) {
+            ketepatan = "Cukup";
+        } else {
+            ketepatan = "Kurang";
+        }
+
+        return ketepatan;
+    };
+
+    const getLocalDate = (date) => {
+        return new Date(date).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
+    };
+
+    const getSurahName = (surahId) => {
+        const surah = quranMain.data.find((item) => item.number == surahId);
+        return surah.name.transliteration.id;
+    };
+
+    const saveData = () => {
+        if (title && allSpeed) {
+            // Mengambil data lama dari localStorage (jika ada)
+            const oldData =
+                JSON.parse(localStorage.getItem("tebak-surah")) || [];
+
+            // Mencari ID yang belum digunakan
+            let newId = 1;
+            while (oldData.some((item) => item.id === newId)) {
+                newId++;
+            }
+
+            // Membuat objek data baru dengan ID yang unik
+            const description = getKetepatanKeterangan();
+            const date = getLocalDate(selectedDatas?.quizStart);
+            const newData = {
+                id: newId,
+                title,
+                allSpeed,
+                description,
+                date,
+            };
+
+            // Menggabungkan data lama dengan data baru
+            oldData.push(newData);
+
+            // Menyimpan data yang sudah digabungkan kembali ke localStorage
+            localStorage.setItem("tebak-surah", JSON.stringify(oldData));
+        }
+    };
+
     useEffect(() => {
         document.title = "Tebak surah | QuraLearn";
 
+        // NTAR DIGANTI PAKE LOCAL STATE MANAGEMENT
+        if (!selectedDatas?.finished) {
+            navigate("/tebak-surah");
+        }
+
         if (receivedData) {
-            console.log(receivedData.currentAyat, selectedDatas);
+            // console.log(receivedData.currentAyat, selectedDatas);
             setResultDatas(receivedData.currentAyat);
             setTitle(receivedData.title);
         }
@@ -88,10 +234,81 @@ export default function TebakSurahHasil() {
 
     useEffect(() => {
         if (receivedData) {
-            const groupedAyatByJuz = groupAyatBySurahRange();
-            console.log(groupedAyatByJuz);
+            const groupedAyatByJuz = groupAyatByJuz();
+            setFinalResults(groupedAyatByJuz);
+            console.log(finalResults);
+            getWholeSpeed();
         }
     }, [resultDatas]);
+
+    // EXPORT IMGAE
+    const handleDownloadClick = () => {
+        // Mengambil elemen gambar latar belakang
+        const backgroundImage = new Image();
+        backgroundImage.src = bgTebakSurah;
+
+        backgroundImage.onload = () => {
+            // Mendapatkan dimensi gambar latar belakang
+            const width = backgroundImage.width;
+            const height = backgroundImage.height;
+
+            // Membuat canvas dengan dimensi yang sesuai
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext("2d");
+
+            // Menggambar gambar latar belakang ke canvas
+            context.drawImage(backgroundImage, 0, 0, width, height);
+
+            // Menggambar teks atau elemen lainnya ke canvas
+            context.font = 'bold 60px "poppins", sans-serif'; // Font dan ukuran teks
+            context.fillStyle = "white"; // Warna teks
+            context.textAlign = "center"; // Posisi horizontal tengah
+            context.textBaseline = "top"; // Posisi vertikal atas (margin atas)
+
+            const textTitle = title;
+            const textSpeed = allSpeed;
+            const textDescription = getKetepatanKeterangan();
+            const textDate = getLocalDate(selectedDatas?.quizStart);
+
+            const x = width / 2; // Posisi horizontal tengah
+            const yT = 390; // Margin atas
+            const yS = 820;
+            const yD = 1050;
+            const yDt = 1365;
+
+            context.fillText(textTitle, x, yT);
+            context.fillText(textSpeed, x, yS);
+            context.fillText(textDescription, x, yD);
+
+            context.font = '40px "poppins", sans-serif'; // Font dan ukuran teks
+            context.fillText(textDate, x, yDt);
+
+            // Mengonversi canvas menjadi gambar
+            const dataURL = canvas.toDataURL("image/png");
+
+            // Buat elemen tautan unduhan yang disembunyikan
+            const downloadLink = document.createElement("a");
+            downloadLink.href = dataURL;
+            downloadLink.download = "tebak-surahku.png"; // Nama file unduhan
+            downloadLink.style.display = "none";
+
+            // Menambahkan elemen tautan ke body
+            document.body.appendChild(downloadLink);
+
+            // Klik tautan unduhan untuk memulai unduhan otomatis
+            downloadLink.click();
+
+            // Hapus elemen tautan setelah selesai
+            document.body.removeChild(downloadLink);
+        };
+    };
+
+    window.addEventListener("beforeunload", function (e) {
+        // Munculkan pesan peringatan
+        e.returnValue = "Apakah Anda yakin ingin meninggalkan halaman ini?";
+    });
 
     return (
         <>
@@ -113,47 +330,131 @@ export default function TebakSurahHasil() {
                         type="button"
                         onClick={lewatHandler}
                     >
-                        Lewati
+                        Lewati & simpan
                     </button>
                 </div>
                 <div>
                     <p className="font-poppins font-semibold text-xl mb-3">
                         Rangkuman
                     </p>
-                    <div className="overflow-x-scroll overflow-hidden rounded-lg border border-gray-300 sm:overflow-x-hidden mb-5">
+                    <div className="overflow-x-scroll overflow-hidden rounded-lg border border-gray-300 sm:overflow-x-hidden mb-5 dark:border-gray-500">
                         <table className="table sm:table-fixed">
                             {/* head */}
                             <thead>
                                 <tr>
                                     <th className="text-base">Juz</th>
                                     <th className="text-base">Kecepatan</th>
-                                    <th className="text-base">Ketepatan</th>
+                                    <th className="text-base">Jwb. benar</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {/* row 1 */}
-                                <tr className="hover">
-                                    <td className="min-w-[100px]">Juz 1</td>
-                                    <td>Baik</td>
-                                    <td>Cukup baik</td>
-                                </tr>
-                                {/* row 2 */}
-                                <tr className="hover">
-                                    <td className="min-w-[100px]">Juz 29</td>
-                                    <td>Cukup</td>
-                                    <td>Kurang</td>
-                                </tr>
-                                {/* row 3 */}
-                                <tr className="hover">
-                                    <td className="min-w-[100px]">Juz 30</td>
-                                    <td>Baik</td>
-                                    <td>Cukup</td>
-                                </tr>
+                                {/* ITERASI PER-JUZ */}
+                                {finalResults.map((data, key) => (
+                                    <tr key={key}>
+                                        <td colSpan="3">
+                                            <div className="collapse rounded-none border-none p-0">
+                                                <input
+                                                    type="radio"
+                                                    name="juz-accordion"
+                                                    className="h-14 min-h-0"
+                                                />
+                                                <div className="collapse-title p-0 min-h-0 h-14">
+                                                    <table className="table sm:table-fixed">
+                                                        <thead className="hidden">
+                                                            <tr>
+                                                                <th className="text-base">
+                                                                    Juz
+                                                                </th>
+                                                                <th className="text-base">
+                                                                    Ketepatan
+                                                                </th>
+                                                                <th className="text-base">
+                                                                    Jwb. benar
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td>
+                                                                    {"Juz " +
+                                                                        data.juz}
+                                                                </td>
+                                                                <td>
+                                                                    {getJuzSpeed(
+                                                                        data?.data
+                                                                    )}
+                                                                </td>
+                                                                <td>
+                                                                    {
+                                                                        data.correctAyat
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                {/* ITERASI PER-AYAT */}
+                                                <div className="collapse-content p-0">
+                                                    <table className="table sm:table-fixed">
+                                                        <thead>
+                                                            <tr>
+                                                                <th className="text-sm">
+                                                                    Surah
+                                                                </th>
+                                                                <th className="text-sm">
+                                                                    Ayat
+                                                                </th>
+                                                                <th className="text-sm">
+                                                                    Ketepatan
+                                                                </th>
+                                                                <th className="text-sm">
+                                                                    Kecepatan
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {data?.data?.map(
+                                                                (ayat, key) => (
+                                                                    <tr
+                                                                        key={
+                                                                            key
+                                                                        }
+                                                                    >
+                                                                        <td>
+                                                                            {getSurahName(
+                                                                                ayat.surahId
+                                                                            )}
+                                                                        </td>
+                                                                        <td>
+                                                                            {
+                                                                                ayat.number
+                                                                            }
+                                                                        </td>
+                                                                        <td>
+                                                                            {ayat.correct
+                                                                                ? "Benar"
+                                                                                : "Salah"}
+                                                                        </td>
+                                                                        <td>
+                                                                            {
+                                                                                ayat.speed
+                                                                            }
+                                                                        </td>
+                                                                    </tr>
+                                                                )
+                                                            )}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
                     </div>
                 </div>
-                <div className="border border-gray-300 rounded-md px-6 py-4 mb-5">
+                <div className="border border-gray-300 rounded-md px-6 py-4 mb-5 dark:border-gray-500">
                     <div className="flex justify-between items-center">
                         <div>
                             <p className="text-xs sm:text-sm">Pengguna</p>
@@ -163,8 +464,11 @@ export default function TebakSurahHasil() {
                         </div>
                         <div>
                             <p className="text-xs sm:text-sm text-end">
-                                27 Februari
+                                {selectedDatas.quizStart
+                                    ? getLocalDate(selectedDatas.quizStart)
+                                    : "Tanggal tidak valid"}
                             </p>
+
                             <p className="font-semibold font-poppins text-sm sm:text-lg text-end">
                                 Selesai
                             </p>
@@ -177,13 +481,13 @@ export default function TebakSurahHasil() {
                             <div className="text-center my-5 sm:my-0">
                                 <p className="text-sm">Kecepatan</p>
                                 <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                    Baik
+                                    {allSpeed}
                                 </p>
                             </div>
                             <div className="text-center">
                                 <p className="text-sm">Ketepatan</p>
                                 <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                    Cukup Baik
+                                    {getKetepatanKeterangan()}
                                 </p>
                             </div>
                         </div>
@@ -213,7 +517,12 @@ export default function TebakSurahHasil() {
                 </div>
             </section>
 
-            {modalVisible && <ShareModal hideModal={hideModal} />}
+            {modalVisible && (
+                <ShareModal
+                    hideModal={hideModal}
+                    handleDownloadClick={handleDownloadClick}
+                />
+            )}
 
             <Footer />
         </>

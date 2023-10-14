@@ -108,6 +108,16 @@ export default function MulaiSambung({
         }, 500); // Delay 0.5 detik sebelum memulai pemutaran audio
     };
 
+    const stopSound = () => {
+        const audio = document.getElementById("audioPlayer");
+
+        if (audio) {
+            audio.pause();
+            audio.currentTime = 0;
+            setIsPlaying(false);
+        }
+    };
+
     useEffect(() => {
         const audioPlayer = document.getElementById("audioPlayer");
 
@@ -341,18 +351,24 @@ export default function MulaiSambung({
                         </svg>
                     </button>
                     <button
-                        className={`btn ${
-                            isPlaying
-                                ? "btn-accent bg-gray-400 cursor-not-allowed"
-                                : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400"
-                        } py-2 px-2 text-sm h-fit min-h-fit me-2`}
+                        className={`btn bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 py-2 px-2 text-sm h-fit min-h-fit me-2`}
                         type="button"
                         id="playButton"
-                        onClick={handlePlay}
-                        disabled={isPlaying}
+                        onClick={isPlaying ? stopSound : handlePlay}
+                        // disabled={isPlaying}
                     >
                         {isPlaying ? (
-                            <span className="loading loading-spinner loading-sm"></span>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                fill="currentColor"
+                                className="bi bi-stop-circle w-6 h-6 text-primary-green dark:text-white"
+                                viewBox="0 0 16 16"
+                            >
+                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                                <path d="M5 6.5A1.5 1.5 0 0 1 6.5 5h3A1.5 1.5 0 0 1 11 6.5v3A1.5 1.5 0 0 1 9.5 11h-3A1.5 1.5 0 0 1 5 9.5v-3z" />
+                            </svg>
                         ) : (
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -360,11 +376,7 @@ export default function MulaiSambung({
                                 viewBox="0 0 24 24"
                                 strokeWidth="1.5"
                                 stroke="currentColor"
-                                className={`w-6 h-6 ${
-                                    isPlaying
-                                        ? "text-gray-500"
-                                        : "text-primary-green"
-                                } dark:text-gray-300`}
+                                className={`w-6 h-6 text-primary-green dark:text-gray-300`}
                             >
                                 <path
                                     strokeLinecap="round"

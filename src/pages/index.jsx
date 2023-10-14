@@ -157,7 +157,7 @@ export default function LandingPage() {
                     </p>
                     <p>Berbagai kemudahan hanya dalam 1 jangakauan saja.</p>
                     <div className="grid grid-cols-2 justify-center gap-2 my-4 sm:grid-cols-5">
-                        <div className="p-4 rounded-md text-start bg-primary-ulgreen border border-green-300 flex flex-col justify-between dark:bg-green-900">
+                        <div className="p-4 rounded-md text-start bg-primary-ulgreen border border-green-300 flex flex-col justify-between dark:bg-base-100 dark:hover:bg-base-200 dark:border-green-300 transition-all duration-150">
                             <div>
                                 <div className="rounded-md bg-primary text-white w-fit p-2 mb-10">
                                     <svg
@@ -203,7 +203,7 @@ export default function LandingPage() {
                                 </svg>
                             </Link>
                         </div>
-                        <div className="bg-primary-ulgreen p-4 rounded-md text-start border border-green-300 flex flex-col justify-between dark:bg-green-900">
+                        <div className="bg-primary-ulgreen p-4 rounded-md text-start border border-green-300 flex flex-col justify-between dark:bg-base-100 dark:hover:bg-base-200 dark:border-green-300 transition-all duration-150">
                             <div>
                                 <div className="rounded-md bg-primary text-white w-fit p-2 mb-10">
                                     <svg
@@ -249,7 +249,7 @@ export default function LandingPage() {
                                 </svg>
                             </Link>
                         </div>
-                        <div className="bg-primary-ulgreen p-4 rounded-md text-start border border-green-300 flex flex-col justify-between dark:bg-green-900">
+                        <div className="bg-primary-ulgreen p-4 rounded-md text-start border border-green-300 flex flex-col justify-between dark:bg-base-100 dark:hover:bg-base-200 dark:border-green-300 transition-all duration-150">
                             <div>
                                 <div className="rounded-md bg-primary text-white w-fit p-2 mb-10">
                                     <svg
@@ -295,7 +295,7 @@ export default function LandingPage() {
                                 </svg>
                             </Link>
                         </div>
-                        <div className="bg-primary-ulgreen p-4 rounded-md text-start border border-green-300 flex flex-col justify-between dark:bg-green-900">
+                        <div className="bg-primary-ulgreen p-4 rounded-md text-start border border-green-300 flex flex-col justify-between dark:bg-base-100 dark:hover:bg-base-200 dark:border-green-300 transition-all duration-150">
                             <div>
                                 <div className="rounded-md bg-primary text-white w-fit p-2 mb-10">
                                     <svg
@@ -341,7 +341,7 @@ export default function LandingPage() {
                                 </svg>
                             </Link>
                         </div>
-                        <div className="bg-primary-ulgreen p-4 rounded-md text-start border border-green-300 flex flex-col justify-between dark:bg-green-900 col-span-2 sm:col-auto">
+                        <div className="bg-primary-ulgreen p-4 rounded-md text-start border border-green-300 flex flex-col justify-between dark:bg-base-100 dark:hover:bg-base-200 dark:border-green-300 transition-all duration-150 col-span-2 sm:col-auto">
                             <div>
                                 <div className="rounded-md bg-primary text-white w-fit p-2 mb-10">
                                     <svg
