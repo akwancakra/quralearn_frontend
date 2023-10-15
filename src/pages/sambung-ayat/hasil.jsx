@@ -1,20 +1,22 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useReactiveVar } from "@apollo/client";
 
 // LOCAL COMPS
-import { selectedDataVar } from "../../selectedDataState";
+import { selectedDataVar } from "../../assets/js/selectedDataState";
 import ShareModal from "../../components/modals/ShareModal";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import bgSambungAyat from "../../assets/images/assets/bg-sambung-ayat.png";
-import quranMain from "../../L_quran.json";
+import surahList from "../../assets/json/L_surahList.json";
+import { fetchData } from "../../assets/js/quranApi";
 
 export default function SambungAyatHasil() {
     const [modalVisible, setModalVisible] = useState(false);
     const [title, setTitle] = useState("TBD");
     const [allSpeed, setAllSpeed] = useState("TBD");
     const [ketepatan, setKetepatan] = useState("TBD");
+    const [isProcess, setIsProcess] = useState(false);
 
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
@@ -29,11 +31,13 @@ export default function SambungAyatHasil() {
 
     // Fungsi untuk menghapus seluruh data selectedDatas pada useReactiveVar dan localStorage
     const lewatHandler = () => {
+        setIsProcess(true);
         saveData();
 
         localStorage.removeItem("selectedData");
         selectedDataVar(null);
 
+        setIsProcess(false);
         navigate("/sambung-ayat");
     };
 
@@ -72,8 +76,11 @@ export default function SambungAyatHasil() {
     };
 
     const getSurahName = (surahId) => {
-        const surah = quranMain.data.find((item) => item.number == surahId);
-        return surah.name.transliteration.id;
+        const surah = surahList.find((item) => item.surahId == surahId);
+        // const { data } = await fetchData(surahId);
+        // const surah = quranMain.data.find((item) => item.number == surahId);
+        // return data.name.transliteration.id;
+        return surah.name;
     };
 
     const getKetepatanKeterangan = () => {
@@ -103,24 +110,98 @@ export default function SambungAyatHasil() {
         return ketepatan;
     };
 
+    const getTotalAyatTested = (totalAyat) => {
+        let ayatTested;
+        if (totalAyat <= 4) {
+            ayatTested = 1;
+        } else if (totalAyat <= 10) {
+            ayatTested = 2;
+        } else if (totalAyat <= 20) {
+            ayatTested = 4;
+        } else if (totalAyat <= 30) {
+            ayatTested = 6;
+        } else if (totalAyat <= 50) {
+            ayatTested = 9;
+        } else if (totalAyat <= 75) {
+            ayatTested = 12;
+        } else if (totalAyat <= 150) {
+            ayatTested = 14;
+        } else {
+            ayatTested = 17;
+        }
+
+        return ayatTested;
+    };
+
     // GETTING SPEED COMPLETENESS
     const getWholeSpeed = () => {
         // Menghitung selisih waktu dalam menit
         const quizStart = new Date(selectedDatas?.quizStart);
         const quizEnd = new Date(selectedDatas?.quizEnd);
-        const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
+        const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam MENIT
 
         // Menghitung kecepatan
         let speed = "";
-        if (timeDifference <= 1.5 * selectedDatas?.data?.length) {
-            speed = "Sangat baik";
-        } else if (timeDifference <= 2 * selectedDatas?.data?.length) {
-            speed = "Baik";
-        } else if (timeDifference <= 2.5 * selectedDatas?.data?.length) {
-            speed = "Cukup baik";
+        if (selectedDatas.type === "surah") {
+            const totalAyat = selectedDatas.data.reduce(
+                (total, surah) => total + (surah.ayatEnd - surah.ayatStart + 1),
+                0
+            );
+            const fixedTotalAyat = getTotalAyatTested(totalAyat);
+            const threshold = fixedTotalAyat > 50 ? 2 : 1.1;
+
+            if (timeDifference <= threshold * (fixedTotalAyat / 2)) {
+                speed = "Sangat baik";
+            } else if (timeDifference <= 2 * threshold * (fixedTotalAyat / 2)) {
+                speed = "Baik";
+            } else if (
+                timeDifference <=
+                2.5 * threshold * (fixedTotalAyat / 2)
+            ) {
+                speed = "Cukup baik";
+            } else {
+                speed = "Buruk";
+            }
         } else {
-            speed = "Buruk";
+            const totalAyat = selectedDatas.data.reduce(
+                (total, surah) => total + (surah.ayatEnd - surah.ayatStart + 1),
+                0
+            );
+            const threshold = totalAyat > 65 ? 10 : 5;
+
+            if (timeDifference <= threshold * totalAyat) {
+                speed = "Sangat baik";
+            } else if (timeDifference <= 1.5 * threshold * totalAyat) {
+                speed = "Baik";
+            } else if (timeDifference <= 2 * threshold * totalAyat) {
+                speed = "Cukup baik";
+            } else {
+                speed = "Buruk";
+            }
         }
+
+        // let speed = "";
+        // if (selectedDatas.type == "surah") {
+        //     if (timeDifference <= 1.5 * selectedDatas?.data?.length) {
+        //         speed = "Sangat baik";
+        //     } else if (timeDifference <= 2 * selectedDatas?.data?.length) {
+        //         speed = "Baik";
+        //     } else if (timeDifference <= 2.5 * selectedDatas?.data?.length) {
+        //         speed = "Cukup baik";
+        //     } else {
+        //         speed = "Buruk";
+        //     }
+        // } else {
+        //     if (timeDifference <= 10 * selectedDatas?.data?.length) {
+        //         speed = "Sangat baik";
+        //     } else if (timeDifference <= 15 * selectedDatas?.data?.length) {
+        //         speed = "Baik";
+        //     } else if (timeDifference <= 20 * selectedDatas?.data?.length) {
+        //         speed = "Cukup baik";
+        //     } else {
+        //         speed = "Buruk";
+        //     }
+        // }
 
         setAllSpeed(speed);
     };
@@ -225,6 +306,8 @@ export default function SambungAyatHasil() {
     // EXPORT IMGAE
     const handleDownloadClick = () => {
         // Mengambil elemen gambar latar belakang
+        setIsProcess(true);
+
         const backgroundImage = new Image();
         backgroundImage.src = bgSambungAyat;
 
@@ -284,6 +367,8 @@ export default function SambungAyatHasil() {
             // Hapus elemen tautan setelah selesai
             document.body.removeChild(downloadLink);
         };
+
+        setIsProcess(false);
     };
 
     // window.addEventListener("beforeunload", function (e) {

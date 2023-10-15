@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import Footer from "../../components/Footer";
-import Navbar from "../../components/Navbar";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { LazyLoadImage } from "react-lazy-load-image-component";
 
 // ASSETS
 import backgroundCta from "../../assets/images/mosque_bg.jpg";
 
 // LOCAL ASSETS
-import quranMain from "../../L_quran.json";
-import juzLists from "../../L_juzList.json";
-import { toast } from "sonner";
-import { selectedDataVar } from "../../selectedDataState";
+import { selectedDataVar } from "../../assets/js/selectedDataState";
 import MethodModal from "../../components/modals/MethodModal";
+import juzLists from "../../assets/json/L_juzList.json";
+import Footer from "../../components/Footer";
+import Navbar from "../../components/Navbar";
 
 export default function TebakSurah() {
     const [modalVisible, setModalVisible] = useState(false);
@@ -143,7 +143,7 @@ export default function TebakSurah() {
 
             <section className="relative h-screen max-h-[600px]">
                 <div className="flex justify-center absolute inset-0 -z-10">
-                    <img
+                    <LazyLoadImage
                         src={backgroundCta}
                         alt="Al-qur'an background"
                         className="h-full w-full max-w-[2000px] object-cover"
@@ -155,7 +155,8 @@ export default function TebakSurah() {
                             Tebak Surah
                         </p>
                         <p className="text-gray-300 mb-3">
-                            Permainan mengasyikan dengan berdasarkan Al-Qur'an.
+                            Permainan mengasyikan dengan berdasarkan
+                            Al-Qur&apos;an.
                         </p>
                     </div>
                 </div>
@@ -235,7 +236,8 @@ export default function TebakSurah() {
                                 <p className="m-0 p-0">2</p>
                             </div>
                             <p className="text-primary-dgreen text-start dark:text-green-100">
-                                Klik "Mulai" untuk memulai permainan tebak surah
+                                Klik &quot;Mulai&quot; untuk memulai permainan
+                                tebak surah
                             </p>
                         </div>
                         <div className="bg-primary-ulgreen border border-primary-dgreen px-4 py-3 rounded-lg h-full transition-all duration-150 dark:bg-base-100 dark:hover:bg-base-200 dark:border-green-300">

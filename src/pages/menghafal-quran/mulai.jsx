@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import { selectedDataVar } from "../../selectedDataState";
 import { useReactiveVar } from "@apollo/client";
 import Select from "react-select";
 import { useLocation, useNavigate } from "react-router-dom";
 
 // LOCAL ASSTES
+import { selectedDataVar } from "../../assets/js/selectedDataState";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import MulaiAwal from "../../components/menghafal-quran/MulaiAwal";
-import quranMain from "../../L_quran.json";
+import quranMain from "../../assets/json/L_quran.json";
 import MulaiMenghafal from "../../components/menghafal-quran/MulaiMenghafal";
 
 const customStylesAyat = {

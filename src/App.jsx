@@ -3,7 +3,7 @@ import { Suspense, useEffect } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 // import * as Middleware from "./middleware/App";
 // import { useReactiveVar } from "@apollo/client";
-import { themeVar } from "./themeState";
+import { themeVar } from "./assets/js/themeState";
 import { Toaster } from "sonner";
 import "regenerator-runtime/runtime";
 
@@ -25,6 +25,7 @@ import QotdDetil from "./pages/qotd/[id]";
 import QotdCreate from "./pages/qotd/create";
 import Login from "./pages/login";
 import Register from "./pages/register";
+import { SkeletonTheme } from "react-loading-skeleton";
 
 // const pages = import.meta.glob("./pages/**/*.jsx", { eager: true });
 
@@ -93,56 +94,67 @@ const App = () => {
                 }}
             />
 
-            <Router>
-                {/* <Suspense fallback={<div>Loading...</div>}> */}
-                <Routes>
-                    <Route path="/" element={<LandingPage />}></Route>
-                    <Route
-                        path="/sambung-ayat"
-                        element={<SambungAyat />}
-                    ></Route>
-                    <Route
-                        path="/sambung-ayat/mulai"
-                        element={<SambungAyatMulai />}
-                    ></Route>
-                    <Route
-                        path="/sambung-ayat/hasil"
-                        element={<SambungAyatHasil />}
-                    ></Route>
-                    <Route
-                        path="/menghafal-quran"
-                        element={<MenghafalQuran />}
-                    ></Route>
-                    <Route
-                        path="/menghafal-quran/mulai"
-                        element={<MenghafalQuranMulai />}
-                    ></Route>
-                    <Route
-                        path="/menghafal-quran/hasil"
-                        element={<MenghafalQuranHasil />}
-                    ></Route>
-                    <Route path="/tebak-surah" element={<TebakSurah />}></Route>
-                    <Route
-                        path="/tebak-surah/mulai"
-                        element={<TebakSurahMulai />}
-                    ></Route>
-                    <Route
-                        path="/tebak-surah/hasil"
-                        element={<TebakSurahHasil />}
-                    ></Route>
-                    <Route path="/fun-facts" element={<FunFacts />}></Route>
-                    <Route
-                        path="/fun-facts/:id"
-                        element={<FunFactsDetil />}
-                    ></Route>
-                    <Route path="/qotd" element={<Qotd />}></Route>
-                    <Route path="/qotd/:id" element={<QotdDetil />}></Route>
-                    <Route path="/qotd/create" element={<QotdCreate />}></Route>
-                    <Route path="/login" element={<Login />}></Route>
-                    <Route path="/register" element={<Register />}></Route>
-                </Routes>
-                {/* </Suspense> */}
-            </Router>
+            <SkeletonTheme
+                baseColor={theme == "light" ? "#dedede" : "#343c45"}
+                highlightColor={theme == "light" ? "#fff" : "#586573"}
+            >
+                <Router>
+                    {/* <Suspense fallback={<div>Loading...</div>}> */}
+                    <Routes>
+                        <Route path="/" element={<LandingPage />}></Route>
+                        <Route
+                            path="/sambung-ayat"
+                            element={<SambungAyat />}
+                        ></Route>
+                        <Route
+                            path="/sambung-ayat/mulai"
+                            element={<SambungAyatMulai />}
+                        ></Route>
+                        <Route
+                            path="/sambung-ayat/hasil"
+                            element={<SambungAyatHasil />}
+                        ></Route>
+                        <Route
+                            path="/menghafal-quran"
+                            element={<MenghafalQuran />}
+                        ></Route>
+                        <Route
+                            path="/menghafal-quran/mulai"
+                            element={<MenghafalQuranMulai />}
+                        ></Route>
+                        <Route
+                            path="/menghafal-quran/hasil"
+                            element={<MenghafalQuranHasil />}
+                        ></Route>
+                        <Route
+                            path="/tebak-surah"
+                            element={<TebakSurah />}
+                        ></Route>
+                        <Route
+                            path="/tebak-surah/mulai"
+                            element={<TebakSurahMulai />}
+                        ></Route>
+                        <Route
+                            path="/tebak-surah/hasil"
+                            element={<TebakSurahHasil />}
+                        ></Route>
+                        <Route path="/fun-facts" element={<FunFacts />}></Route>
+                        <Route
+                            path="/fun-facts/:id"
+                            element={<FunFactsDetil />}
+                        ></Route>
+                        <Route path="/qotd" element={<Qotd />}></Route>
+                        <Route path="/qotd/:id" element={<QotdDetil />}></Route>
+                        <Route
+                            path="/qotd/create"
+                            element={<QotdCreate />}
+                        ></Route>
+                        <Route path="/login" element={<Login />}></Route>
+                        <Route path="/register" element={<Register />}></Route>
+                    </Routes>
+                    {/* </Suspense> */}
+                </Router>
+            </SkeletonTheme>
         </div>
     );
 };

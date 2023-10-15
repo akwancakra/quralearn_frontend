@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 // LOCAL ASSETS
-import quranMain from "../../L_quran.json";
+import quranMain from "../../assets/json/L_quran.json";
 
 export default function ResultQuestion({
     ayatIndex,

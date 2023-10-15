@@ -1,5 +1,5 @@
 import { ApolloClient, InMemoryCache} from '@apollo/client';
-import { checkAuthVar } from './authState';
+import { checkAuthVar } from './assets/js/authState';
 
 const client = new ApolloClient({
     cache: new InMemoryCache({

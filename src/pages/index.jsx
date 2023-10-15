@@ -1,19 +1,19 @@
-import { useEffect, useState } from "react";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useReactiveVar } from "@apollo/client";
+import { LazyLoadImage } from "react-lazy-load-image-component";
 
 // IMAGES
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import backgroundCta from "../assets/images/quran-reading.jpg";
 import imgQuran from "../assets/images/quran-landing.jpg";
 import imgQuran2 from "../assets/images/quran-cta.jpg";
 import imgQuran3 from "../assets/images/quran-mothernchild.jpg";
-import { themeVar } from "../themeState";
-import { useReactiveVar } from "@apollo/client";
+import { themeVar } from "../assets/js/themeState";
 
 export default function LandingPage() {
     const themes = useReactiveVar(themeVar);
-    const [theme, setTheme] = useState(themes);
 
     useEffect(() => {
         document.title = "Beranda | QuraLearn";
@@ -28,7 +28,6 @@ export default function LandingPage() {
         }
 
         localStorage.setItem("theme", selectedTheme);
-        setTheme(selectedTheme);
         themeVar(selectedTheme);
     };
 
@@ -77,10 +76,10 @@ export default function LandingPage() {
 
             <section className="relative h-screen max-h-[600px]">
                 <div className="flex justify-center absolute inset-0 -z-10">
-                    <img
-                        src={backgroundCta}
+                    <LazyLoadImage
                         alt="Reading al-qur'an"
                         className="h-full w-full max-w-[2000px] object-cover"
+                        src={backgroundCta}
                     />
                 </div>
                 <div className="text-center absolute inset-0 flex flex-col justify-end items-center bg-gradient-to-t from-base-100 to-transparent">
@@ -89,7 +88,7 @@ export default function LandingPage() {
                             Mulai menghafal
                         </p>
                         <p className="font-poppins font-semibold text-2xl md:text-4xl">
-                            Al-Qur'an sekarang
+                            Al-Qur&apos;an sekarang
                         </p>
                     </div>
                     <p className="text-gray-600 mb-3 dark:text-gray-300">
@@ -121,17 +120,17 @@ export default function LandingPage() {
                         Tentang kami
                     </p>
                     <div className="flex justify-center items-center my-5 relative">
-                        <img
+                        <LazyLoadImage
                             src={imgQuran}
                             alt="Reading quran with child"
                             className="w-[500px] h-[300px] object-cover rounded-lg"
                         />
-                        <img
+                        <LazyLoadImage
                             src={imgQuran2}
                             alt="Reading quran with child"
                             className="w-[235px] h-[150px] object-cover rounded-full absolute top-2.5 -right-1/4 z-10 hidden sm:block"
                         />
-                        <img
+                        <LazyLoadImage
                             src={imgQuran3}
                             alt="Reading quran with child"
                             className="w-[235px] h-[150px] object-cover rounded-lg absolute bottom-2.5 -left-1/4 z-10 hidden sm:block"
@@ -140,7 +139,7 @@ export default function LandingPage() {
                     <p className="max-w-2xl">
                         Kami membuat aplikasi ini semata-mata karena rido dari
                         Allah SWT, kami bertujuan untuk mempermudah para
-                        penghafal Al-Qur'an dalam menghafal dan mengulang
+                        penghafal Al-Qur&apos;an dalam menghafal dan mengulang
                         hafalan mereka. Dengan dilengkapi fitur tambahahan
                         seperti tebak surah, fun facts keislaman dan quote of
                         the day, ini akan menjadikan aplikasi kami beda dari

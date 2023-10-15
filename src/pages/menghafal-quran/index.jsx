@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import SpeechRecognition, {
-    useSpeechRecognition,
-} from "react-speech-recognition";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
+// import SpeechRecognition, {
+//     useSpeechRecognition,
+// } from "react-speech-recognition";
 
 // LOCAL ASSETS
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
-import { selectedDataVar } from "../../selectedDataState";
+import { selectedDataVar } from "../../assets/js/selectedDataState";
 import { useNavigate } from "react-router-dom";
-import quranMain from "../../L_quran.json";
-import juzLists from "../../L_juzList.json";
+import juzLists from "../../assets/json/L_juzList.json";
+import { fetchData } from "../../assets/js/quranApi";
 
 export default function MenghafalQuran() {
     const [surahData, setSurahData] = useState([]);
@@ -160,14 +162,22 @@ export default function MenghafalQuran() {
     useEffect(() => {
         document.title = "Menghafal Qur'an | QuraLearn";
 
-        setSurahData(quranMain.data);
-        if (surahData) {
-            setIsLoading(false);
-        }
-
-        const menghafalHistory =
-            JSON.parse(localStorage.getItem("menghafal-quran")) || [];
-        setHitories(menghafalHistory);
+        // Menggunakan Promise.all untuk menunggu kedua operasi selesai
+        Promise.all([
+            fetchData(),
+            (async () => {
+                const sambungHistory =
+                    JSON.parse(localStorage.getItem("menghafal-quran")) || [];
+                setHitories(sambungHistory);
+            })(),
+        ])
+            .then(([result]) => {
+                setSurahData(result.data);
+                setIsLoading(false); // Setelah kedua operasi selesai, atur isLoading menjadi false
+            })
+            .catch((error) => {
+                console.error(error);
+            });
     }, []);
 
     // const {
@@ -217,28 +227,45 @@ export default function MenghafalQuran() {
                                 Pilih juz
                             </p>
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mb-5">
-                                {juzLists
-                                    .slice(0, visibleSurahCount)
-                                    .map((juz) => (
-                                        <div key={juz.id}>
-                                            <input
-                                                type="checkbox"
-                                                id={juz.id}
-                                                className="hidden peer"
-                                            />
-                                            <label
-                                                htmlFor={juz.id}
-                                                className="group border cursor-pointer border-gray-300 px-3 py-4 rounded-md flex justify-between transition-all ease-in-out hover:border-primary-green peer-checked:border-primary-dgreen peer-checked:text-primary-green dark:border-gray-500 dark:hover:border-green-400 dark:peer-checked:border-green-300 dark:peer-checked:text-green-400"
-                                            >
-                                                <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
-                                                    {juz.name}
-                                                </p>
-                                                <p className="text-sm sm:text-base">
-                                                    {juz.surahCount} surah
-                                                </p>
-                                            </label>
-                                        </div>
-                                    ))}
+                                {isLoading ? (
+                                    <>
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                    </>
+                                ) : (
+                                    juzLists
+                                        .slice(0, visibleSurahCount)
+                                        .map((juz) => (
+                                            <div key={juz.id}>
+                                                <input
+                                                    type="checkbox"
+                                                    id={juz.id}
+                                                    className="hidden peer"
+                                                />
+                                                <label
+                                                    htmlFor={juz.id}
+                                                    className="group border cursor-pointer border-gray-300 px-3 py-4 rounded-md flex justify-between transition-all ease-in-out hover:border-primary-green peer-checked:border-primary-dgreen peer-checked:text-primary-green dark:border-gray-500 dark:hover:border-green-400 dark:peer-checked:border-green-300 dark:peer-checked:text-green-400"
+                                                >
+                                                    <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
+                                                        {juz.name}
+                                                    </p>
+                                                    <p className="text-sm sm:text-base">
+                                                        {juz.surahCount} surah
+                                                    </p>
+                                                </label>
+                                            </div>
+                                        ))
+                                )}
                             </div>
                         </>
                     ) : (
@@ -247,31 +274,50 @@ export default function MenghafalQuran() {
                                 Pilih surah
                             </p>
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mb-5">
-                                {surahData
-                                    .slice(0, visibleSurahCount)
-                                    .map((surah) => (
-                                        <div key={surah.number}>
-                                            <input
-                                                type="checkbox"
-                                                id={surah.number}
-                                                className="hidden peer"
-                                            />
-                                            <label
-                                                htmlFor={surah.number}
-                                                className="group border cursor-pointer border-gray-300 px-3 py-4 rounded-md flex justify-between transition-all ease-in-out hover:border-primary-green peer-checked:border-primary-dgreen peer-checked:text-primary-green dark:border-gray-500 dark:hover:border-green-400 dark:peer-checked:border-green-300 dark:peer-checked:text-green-400"
-                                            >
-                                                <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
-                                                    {
-                                                        surah.name
-                                                            .transliteration.id
-                                                    }
-                                                </p>
-                                                <p className="text-sm sm:text-base">
-                                                    {surah.numberOfVerses} ayat
-                                                </p>
-                                            </label>
-                                        </div>
-                                    ))}
+                                {isLoading ? (
+                                    <>
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                        <Skeleton className="h-14" />
+                                    </>
+                                ) : (
+                                    surahData
+                                        .slice(0, visibleSurahCount)
+                                        .map((surah) => (
+                                            <div key={surah.number}>
+                                                <input
+                                                    type="checkbox"
+                                                    id={surah.number}
+                                                    className="hidden peer"
+                                                />
+                                                <label
+                                                    htmlFor={surah.number}
+                                                    className="group border cursor-pointer border-gray-300 px-3 py-4 rounded-md flex justify-between transition-all ease-in-out hover:border-primary-green peer-checked:border-primary-dgreen peer-checked:text-primary-green dark:border-gray-500 dark:hover:border-green-400 dark:peer-checked:border-green-300 dark:peer-checked:text-green-400"
+                                                >
+                                                    <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
+                                                        {
+                                                            surah.name
+                                                                .transliteration
+                                                                .id
+                                                        }
+                                                    </p>
+                                                    <p className="text-sm sm:text-base">
+                                                        {surah.numberOfVerses}{" "}
+                                                        ayat
+                                                    </p>
+                                                </label>
+                                            </div>
+                                        ))
+                                )}
                             </div>
                         </>
                     )}
@@ -279,7 +325,11 @@ export default function MenghafalQuran() {
                         {((tabBy == "surah" && visibleSurahCount <= 114) ||
                             (tabBy == "juz" && visibleSurahCount <= 30)) && (
                             <button
-                                className="btn bg-primary-ulgreen text-primary py-2 px-3 text-sm h-fit min-h-fit hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
+                                className={`btn${
+                                    isLoading
+                                        ? " btn-accent disabled cursor-not-allowed"
+                                        : " bg-primary-ulgreen text-primary hover:bg-primary-lgreen dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:border-gray-400"
+                                } py-2 px-3 h-fit min-h-fit text-sm`}
                                 onClick={showMoreSurahs}
                                 type="button"
                                 disabled={isLoading || !surahData}
@@ -334,52 +384,64 @@ export default function MenghafalQuran() {
                 )}
             </div> */}
 
-            <section className="container mx-auto mb-20 mt-10 p-2 sm:p-0">
-                {hitories.length >= 1 && (
-                    <p className="font-poppins font-semibold mb-2 text-lg md:text-2xl">
-                        Riwayat menghafal
-                    </p>
-                )}
-                {hitories.length >= 1 &&
-                    hitories.map((data, index) => {
-                        return (
-                            <div
-                                key={index}
-                                className="border border-gray-300 rounded-md px-6 py-4 mb-3 dark:border-gray-500"
-                            >
-                                <div className="flex justify-between items-center">
-                                    <div>
-                                        <p className="text-xs sm:text-sm">
-                                            Pengguna
-                                        </p>
-                                        <p className="font-semibold font-poppins text-sm sm:text-lg">
-                                            {data.title}
-                                        </p>
-                                    </div>
-                                    <div className="min-w-fit text-end">
-                                        <p className="text-xs sm:text-sm ">
-                                            {data.date}
-                                        </p>
-                                        <p className="font-poppins text-xs sm:text-base">
-                                            {data.rightTitle}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="divider" />
-                                <div>
-                                    <p>Rangkuman</p>
-                                    <div className="sm:flex justify-center items-center mb-3">
-                                        <div className="text-center my-5 sm:my-0">
-                                            <p className="text-sm">Durasi</p>
-                                            <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                                {data.duration}
-                                            </p>
+            <section className="container mx-auto mb-10 mt-10 p-2 sm:p-0">
+                {isLoading ? (
+                    <>
+                        <Skeleton className="w-60 h-10 mb-3" />
+                        <Skeleton className="w-full h-64" />
+                        <Skeleton className="w-full h-64" />
+                    </>
+                ) : (
+                    <>
+                        {hitories.length >= 1 && (
+                            <p className="font-poppins font-semibold mb-2 text-lg md:text-2xl">
+                                Riwayat menghafal
+                            </p>
+                        )}
+                        {hitories.length >= 1 &&
+                            hitories.map((data, index) => {
+                                return (
+                                    <div
+                                        key={index}
+                                        className="border border-gray-300 rounded-md px-6 py-4 mb-3 dark:border-gray-500"
+                                    >
+                                        <div className="flex justify-between items-center">
+                                            <div>
+                                                <p className="text-xs sm:text-sm">
+                                                    Pengguna
+                                                </p>
+                                                <p className="font-semibold font-poppins text-sm sm:text-lg">
+                                                    {data.title}
+                                                </p>
+                                            </div>
+                                            <div className="min-w-fit text-end">
+                                                <p className="text-xs sm:text-sm ">
+                                                    {data.date}
+                                                </p>
+                                                <p className="font-poppins text-xs sm:text-base">
+                                                    {data.rightTitle}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="divider" />
+                                        <div>
+                                            <p>Rangkuman</p>
+                                            <div className="sm:flex justify-center items-center mb-3">
+                                                <div className="text-center my-5 sm:my-0">
+                                                    <p className="text-sm">
+                                                        Durasi
+                                                    </p>
+                                                    <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                                                        {data.duration}
+                                                    </p>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                        );
-                    })}
+                                );
+                            })}
+                    </>
+                )}
             </section>
 
             <Footer />

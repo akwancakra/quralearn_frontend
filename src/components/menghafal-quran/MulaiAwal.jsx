@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import Select from "react-select";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { selectedDataVar } from "../../selectedDataState";
 
 // LOCAL ASSETS
-import quranMain from "../../L_quran.json";
+import { selectedDataVar } from "../../assets/js/selectedDataState";
+import quranMain from "../../assets/json/L_quran.json";
 
 const validationSchema = Yup.object().shape({
     startAyat: Yup.number().required("Pilih ayat mulai"),

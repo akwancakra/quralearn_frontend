@@ -3,7 +3,10 @@ import Select from "react-select";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useReactiveVar } from "@apollo/client";
-import { selectedDataVar } from "../../selectedDataState";
+import PropTypes from "prop-types";
+
+// LOCAL ASSETS
+import { selectedDataVar } from "../../assets/js/selectedDataState";
 
 const validationSchema = Yup.object().shape({
     startAyat: Yup.number().required("Pilih ayat mulai"),
@@ -30,8 +33,10 @@ export default function MulaiAwal({
     getRandomAyatFromSurah,
     setCurrentRandomAyat,
     getNextUnfinishedJuz,
+    setIsProcess,
 }) {
     const [optionsAyat, setOptionsAyat] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
     const selectedDatas = useReactiveVar(selectedDataVar);
 
     useEffect(() => {
@@ -45,8 +50,7 @@ export default function MulaiAwal({
             formik.setFieldValue("startAyat", startAyat);
             formik.setFieldValue("endAyat", endAyat);
         }
-
-        // console.log(optionsAyat, endAyat);
+        setIsLoading(false);
     }, [endAyat]);
 
     const formik = useFormik({
@@ -56,7 +60,9 @@ export default function MulaiAwal({
             method: "acak",
         },
         validationSchema: type === "surah" ? validationSchema : null,
-        onSubmit: (values) => {
+        onSubmit: async (values) => {
+            setIsProcess(true);
+            setIsLoading(true);
             const currentDate = new Date();
             const formattedDate = currentDate.toISOString();
 
@@ -64,7 +70,7 @@ export default function MulaiAwal({
                 setStartAyat(values.startAyat);
                 setEndAyat(values.endAyat);
                 setMethod(values.method);
-                getRandomAyatFromSurah(
+                await getRandomAyatFromSurah(
                     values.method,
                     values.startAyat,
                     values.endAyat,
@@ -89,6 +95,8 @@ export default function MulaiAwal({
                 });
             }
 
+            setIsLoading(false);
+            setIsProcess(false);
             setIsReady(true);
             // console.log(values);
         },
@@ -229,8 +237,11 @@ export default function MulaiAwal({
                     )}
 
                     <button
-                        className=" btn btn-primary font-semibold font-poppins"
+                        className={`btn ${
+                            isLoading ? "btn-accent" : "btn-primary"
+                        } font-semibold font-poppins`}
                         type="submit"
+                        disabled={isLoading}
                     >
                         Siap dan mulai
                     </button>
@@ -239,3 +250,21 @@ export default function MulaiAwal({
         </section>
     );
 }
+
+MulaiAwal.propTypes = {
+    options: PropTypes.array.isRequired,
+    customStylesAyat: PropTypes.object.isRequired,
+    customStylesMetode: PropTypes.object.isRequired,
+    setStartAyat: PropTypes.func.isRequired,
+    setEndAyat: PropTypes.func.isRequired,
+    setMethod: PropTypes.func.isRequired,
+    setIsReady: PropTypes.func.isRequired,
+    startAyat: PropTypes.number.isRequired,
+    endAyat: PropTypes.number.isRequired,
+    type: PropTypes.string.isRequired,
+    currentData: PropTypes.array.isRequired,
+    getRandomAyatFromSurah: PropTypes.func.isRequired,
+    setCurrentRandomAyat: PropTypes.func.isRequired,
+    getNextUnfinishedJuz: PropTypes.func.isRequired,
+    setIsProcess: PropTypes.func.isRequired,
+};

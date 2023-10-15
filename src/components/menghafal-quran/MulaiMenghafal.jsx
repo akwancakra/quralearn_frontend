@@ -4,7 +4,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 
 // ASSETS
 import memphisCircle from "../../assets/images/assets/eclipse.png";
-import quranMain from "../../L_quran.json";
+import quranMain from "../../assets/json/L_quran.json";
 import SettingsModal from "../modals/SettingsModal";
 
 export default function MulaiMenghafal({

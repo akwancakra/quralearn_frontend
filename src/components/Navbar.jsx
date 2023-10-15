@@ -201,7 +201,7 @@ export default function Navbar({ classAdds = "" }) {
                     <div className="space-y-1 px-2 pb-3 pt-2">
                         {/* Current: "bg-gray-900 text-white", Default: "text-gray-300 hover:bg-gray-700 hover:text-white" */}
                         <Link
-                            className="bg-gray-900 text-white block rounded-md px-3 py-2 text-sm"
+                            className="text-gray-700 block rounded-md px-3 py-2 transition-all duration-75 ease-in-out text-sm hover:bg-gray-700 hover:text-white dark:hover:bg-gray-700 dark:hover:text-gray-300 dark:text-gray-400"
                             to="/"
                         >
                             Beranda
@@ -211,7 +211,7 @@ export default function Navbar({ classAdds = "" }) {
                         class="hover:bg-gray-700 hover:text-white block rounded-md px-3 py-2 text-sm"
                         >Fitur</a
                     > */}
-                        <div className="collapse collapse-arrow rounded-md bg-slate-200">
+                        <div className="collapse collapse-arrow rounded-md transition-all duration-75 ease-in-out hover:bg-gray-100 dark:hover:bg-base-200 dark:text-gray-400">
                             <input
                                 type="radio"
                                 name="my-accordion-2"
@@ -247,7 +247,7 @@ export default function Navbar({ classAdds = "" }) {
                                 </Link>
                             </div>
                         </div>
-                        <div className="collapse collapse-arrow rounded-md bg-slate-200">
+                        <div className="collapse collapse-arrow rounded-md transition-all duration-75 ease-in-out hover:bg-gray-100 dark:hover:bg-base-200 dark:text-gray-400">
                             <input
                                 type="radio"
                                 name="my-accordion-2"
@@ -279,7 +279,7 @@ export default function Navbar({ classAdds = "" }) {
                         <span className="grid grid-cols-2 gap-2">
                             <Link
                                 to="/login"
-                                className="btn btn-ghost text-gray-600 py-2 px-3 text-sm h-fit min-h-fit"
+                                className="btn btn-ghost hover:bg-gray-700 hover:text-white text-gray-600 py-2 px-3 text-sm h-fit min-h-fit dark:text-gray-300"
                             >
                                 Masuk
                             </Link>

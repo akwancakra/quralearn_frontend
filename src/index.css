@@ -3,6 +3,28 @@
 @tailwind utilities;
 
 @layer components {
+    /* CUSTOM OVERLAY */
+    @keyframes showDots {
+        0% {
+            opacity: 0;
+        }
+        33% {
+            opacity: 1;
+        }
+        66% {
+            opacity: 1;
+        }
+        100% {
+            opacity: 0;
+        }
+    }
+
+    .animated-text {
+        display: inline-block;
+        font-size: 1.5rem;
+        animation: showDots 2s linear infinite;
+    }
+
     .btn {
         text-transform: none;
         padding: 0.5rem 0.75rem;

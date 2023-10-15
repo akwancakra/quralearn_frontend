@@ -3,12 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useReactiveVar } from "@apollo/client";
 
 // LOCAL COMPS
+import { selectedDataVar } from "../../assets/js/selectedDataState";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import ShareModal from "../../components/modals/ShareModal";
-import { selectedDataVar } from "../../selectedDataState";
 import bgMenghafalQuran from "../../assets/images/assets/bg-menghafal-quran.png";
-import quranMain from "../../L_quran.json";
+import quranMain from "../../assets/json/L_quran.json";
 
 export default function MenghafalQuranHasil() {
     const [modalVisible, setModalVisible] = useState(false);

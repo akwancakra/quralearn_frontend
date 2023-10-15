@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
 import { useReactiveVar } from "@apollo/client";
-import { selectedDataVar } from "../../selectedDataState";
 import Select from "react-select";
+import { useNavigate } from "react-router-dom";
 
 // ASSETS
 import memphisCircle from "../../assets/images/assets/eclipse.png";
-import quranMain from "../../L_quran.json";
 
 // LOCAL COMPS
+import { selectedDataVar } from "../../assets/js/selectedDataState";
+import { fetchData } from "../../assets/js/quranApi";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 import MulaiSambung from "../../components/sambung-ayat/MulaiSambung";
 import MulaiAwal from "../../components/sambung-ayat/MulaiAwal";
 import MulaiFunFacts from "../../components/sambung-ayat/MulaiFunFacts";
-import { useNavigate } from "react-router-dom";
+import CustomOverlay from "../../components/CustomOverlay";
 
 const options = [
     { value: "urut", label: "Berurutan" },
@@ -109,6 +110,7 @@ const customStylesMetode = {
 export default function SambungAyatMulai() {
     const [isFinished, setIsFinished] = useState(false);
     const [isReady, setIsReady] = useState(false);
+    const [isProcess, setIsProcess] = useState(false);
 
     const [currentData, setCurrentData] = useState([]);
     const [currentSurahId, setCurrentSurahId] = useState(0);
@@ -210,7 +212,7 @@ export default function SambungAyatMulai() {
     // =======================
 
     // BUAT DAPETIN AYAT RANDOM DI SURAH
-    const getRandomAyatFromSurah = (
+    const getRandomAyatFromSurah = async (
         method = "acak",
         minStartAyat,
         maxEndAyat,
@@ -231,27 +233,21 @@ export default function SambungAyatMulai() {
             minAyatCount = 6;
             maxAyatCount = 8;
         } else if (maxEndAyat - minStartAyat <= 50) {
-            minAyatCount = 10;
-            maxAyatCount = 15;
-        } else if (maxEndAyat - minStartAyat <= 100) {
-            minAyatCount = 20;
-            maxAyatCount = 30;
+            minAyatCount = 9;
+            maxAyatCount = 11;
+        } else if (maxEndAyat - minStartAyat <= 75) {
+            minAyatCount = 12;
+            maxAyatCount = 13;
         } else if (maxEndAyat - minStartAyat <= 150) {
-            minAyatCount = 30;
-            maxAyatCount = 45;
-        } else if (maxEndAyat - minStartAyat <= 200) {
-            minAyatCount = 40;
-            maxAyatCount = 60;
-        } else if (maxEndAyat - minStartAyat <= 250) {
-            minAyatCount = 50;
-            maxAyatCount = 75;
+            minAyatCount = 14;
+            maxAyatCount = 16;
         } else {
-            minAyatCount = 60;
-            maxAyatCount = 90;
+            minAyatCount = 17;
+            maxAyatCount = 20;
         }
 
         // GETTING SURAH BY ID
-        const foundAudio = quranMain.data.find((it) => it.number === surahId);
+        const { data } = await fetchData(surahId);
 
         // Menghitung jumlah ayat yang akan diambil secara acak
         const numberOfAyatToGet =
@@ -281,6 +277,9 @@ export default function SambungAyatMulai() {
             }
         }
 
+        // DEVELOPMENT
+        selectedAyat.slice(0, 3); // NTAR APUS INI
+
         // Mengurutkan ayat-ayat jika metodenya adalah "urut"
         if (method === "urut") {
             selectedAyat.sort((a, b) => a - b);
@@ -289,7 +288,7 @@ export default function SambungAyatMulai() {
         // Mengubah array angka menjadi objek ayat dengan properti finished
         const selectedAyatObj = selectedAyat.map((number) => ({
             number,
-            audio: foundAudio.verses[number - 1].audio.primary,
+            audio: data.verses[number - 1].audio.primary,
             finished: false,
         }));
 
@@ -325,6 +324,7 @@ export default function SambungAyatMulai() {
         const currentDate = new Date();
         const formattedDate = currentDate.toISOString();
 
+        console.log(currentRandomAyat);
         const nextAyat = currentRandomAyat.find((data) => {
             return !data.finished;
         });
@@ -415,7 +415,7 @@ export default function SambungAyatMulai() {
             ) {
                 let nextUnfinishedSurah, nextUnfinishedJuz;
 
-                console.log(selectedDatas);
+                // console.log(selectedDatas);
                 // DAPETIN DATA SURAH YANG BELUM SELESAI
                 // {
                 //  id: int,
@@ -452,6 +452,8 @@ export default function SambungAyatMulai() {
 
     return (
         <>
+            <CustomOverlay visible={isProcess} />
+
             <Navbar />
 
             <section className="bg-primary-green relative dark:bg-green-600">
@@ -549,6 +551,7 @@ export default function SambungAyatMulai() {
                         nextSurahHandler,
                         type: selectedDatas?.type === "juz" ? "juz" : "surah",
                         setDoneAll,
+                        setIsProcess,
                     }}
                 />
             ) : (
@@ -568,6 +571,7 @@ export default function SambungAyatMulai() {
                         getRandomAyatFromSurah,
                         setCurrentRandomAyat,
                         getNextUnfinishedJuz,
+                        setIsProcess,
                     }}
                 />
             )}

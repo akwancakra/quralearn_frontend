@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import PropTypes from "prop-types";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
 // ASSETS
 import memphisCircle from "../../assets/images/assets/eclipse.png";
-import quranMain from "../../L_quran.json";
+import { fetchData } from "../../assets/js/quranApi";
 
 export default function MulaiSambung({
     currentSurahId,
@@ -12,9 +13,12 @@ export default function MulaiSambung({
     nextSurahHandler,
     type,
     setDoneAll,
+    setIsProcess,
 }) {
+    const [isErrorFetch, setIsErrorFetch] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [loadingButton, setLoadingButton] = useState(true);
+
     const [showText, setShowText] = useState(true);
     const [ayatDatas, setAyatDatas] = useState([]);
     const [currentAyat, setCurrentAyat] = useState([]);
@@ -24,6 +28,7 @@ export default function MulaiSambung({
     const nextAyatHandler = () => {
         setIsLoading(true);
         setLoadingButton(true);
+        setIsProcess(true);
 
         try {
             nextSurahHandler();
@@ -45,55 +50,73 @@ export default function MulaiSambung({
             }, 4000);
 
             setIsLoading(false);
+            setIsProcess(false);
         }
-    };
-
-    const getSurahAndAyatById = (surahId, ayatId) => {
-        // Temukan surah dengan surahId yang sesuai
-        const surah = quranMain.data.find((item) => item.number === surahId);
-
-        if (!surah) {
-            return null; // Surah tidak ditemukan
-        }
-
-        // Temukan ayat dengan ayatId yang sesuai dalam surah tersebut
-        const ayat = surah.verses.find(
-            (verse) => verse.number.inSurah === ayatId
-        );
-
-        if (!ayat) {
-            return null; // Ayat tidak ditemukan dalam surah
-        }
-
-        return ayat;
     };
 
     useEffect(() => {
         // Pastikan currentAyat tidak kosong dan currentSurah berubah
-        if (!currentAyat || currentAyat?.length <= 0) {
-            const nextAyat = getNextRandomAyat(currentAyat?.number);
-            setCurrentAyat(nextAyat);
-        }
+        setIsLoading(true);
+        const fetchDataAsync = async () => {
+            if (!currentAyat || currentAyat?.length <= 0) {
+                const nextAyat = getNextRandomAyat();
+                setCurrentAyat(nextAyat);
+            }
 
-        // NGECEK DULU ADA DATA DI DALEM CURRENTAYAT GA
-        if (
-            currentAyat &&
-            typeof currentAyat === "object" &&
-            "number" in currentAyat
-        ) {
-            const ayat = getSurahAndAyatById(
+            // NGECEK DULU ADA DATA DI DALEM CURRENTAYAT GA
+            if (
+                currentAyat &&
+                typeof currentAyat === "object" &&
+                "number" in currentAyat
+            ) {
+                let ayat;
+                try {
+                    const { data } = await fetchData(
+                        type === "surah"
+                            ? currentSurahId
+                            : currentAyat?.surahId,
+                        currentAyat?.number
+                    ); // DATA === AYAT
+                    ayat = data;
+                } catch (error) {
+                    setIsErrorFetch(true);
+                }
+
+                if (ayat) {
+                    setAudioUrl(currentAyat.audio);
+                    setAyatDatas(ayat);
+                    setIsLoading(false);
+                    setLoadingButton(false);
+                }
+            }
+        };
+
+        fetchDataAsync();
+    }, [currentAyat, currentSurahId]);
+
+    const refetchIfError = async () => {
+        let ayat;
+        try {
+            const { data } = await fetchData(
                 type === "surah" ? currentSurahId : currentAyat?.surahId,
                 currentAyat?.number
-            );
-
-            if (ayat) {
-                setAudioUrl(currentAyat.audio);
-                setAyatDatas(ayat);
-                setIsLoading(false);
-                setLoadingButton(false);
-            }
+            ); // DATA === AYAT
+            ayat = data;
+            setIsErrorFetch(false);
+        } catch (error) {
+            setIsErrorFetch(true);
+            setTimeout(() => {
+                setIsErrorFetch(false); // Mengatur isErrorFetch menjadi false setelah 3 detik
+            }, 3000); // 3000 milidetik = 3 detik
         }
-    }, [currentAyat, currentSurahId]);
+
+        if (ayat) {
+            setAudioUrl(currentAyat.audio);
+            setAyatDatas(ayat);
+            setIsLoading(false);
+            setLoadingButton(false);
+        }
+    };
 
     // AUDIO AYATS
     const handlePlay = () => {
@@ -174,11 +197,13 @@ export default function MulaiSambung({
                 </p>
                 <button
                     className={`btn${
-                        loadingButton || isLoading || isPlaying
+                        loadingButton || isLoading || isPlaying || isErrorFetch
                             ? " btn-accent disabled cursor-not-allowed"
                             : " btn-primary"
                     } py-2 px-3 h-fit min-h-fit text-sm`}
-                    disabled={loadingButton || isLoading || isPlaying}
+                    disabled={
+                        loadingButton || isLoading || isPlaying || isErrorFetch
+                    }
                     onClick={() => nextAyatHandler()}
                 >
                     Lanjut
@@ -263,7 +288,11 @@ export default function MulaiSambung({
                 </button>
                 <div>
                     {showText ? (
-                        (
+                        isLoading ? (
+                            <div className="flex flex-col justify-end w-60 sm:w-96">
+                                <Skeleton className="h-10" />
+                            </div>
+                        ) : (
                             <p
                                 className={`text-3xl text-end sm:text-4xl ${
                                     showText ? "" : "skeleton-text"
@@ -271,14 +300,10 @@ export default function MulaiSambung({
                             >
                                 {ayatDatas?.text?.arab}
                             </p>
-                        ) || (
-                            <div className="flex flex-col justify-end w-60 sm:w-96">
-                                <Skeleton height={24} />
-                            </div>
                         )
                     ) : (
                         <div className="flex flex-col justify-end w-60 sm:w-96">
-                            <Skeleton height={24} />
+                            <Skeleton className="h-10" />
                         </div>
                     )}
                 </div>
@@ -351,10 +376,16 @@ export default function MulaiSambung({
                         </svg>
                     </button>
                     <button
-                        className={`btn bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 py-2 px-2 text-sm h-fit min-h-fit me-2`}
+                        className={`btn ${
+                            isLoading
+                                ? "btn-accent bg-gray-400 cursor-not-allowed"
+                                : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
+                        } py-2 px-2 text-sm h-fit min-h-fit me-2`}
                         type="button"
-                        id="playButton"
-                        onClick={isPlaying ? stopSound : handlePlay}
+                        disabled={isLoading}
+                        onClick={() =>
+                            !isLoading && isPlaying ? stopSound() : handlePlay()
+                        }
                         // disabled={isPlaying}
                     >
                         {isPlaying ? (
@@ -363,7 +394,11 @@ export default function MulaiSambung({
                                 width="16"
                                 height="16"
                                 fill="currentColor"
-                                className="bi bi-stop-circle w-6 h-6 text-primary-green dark:text-white"
+                                className={`bi bi-stop-circle w-6 h-6 ${
+                                    isLoading
+                                        ? "text-gray-500"
+                                        : "text-primary-green dark:text-white"
+                                }`}
                                 viewBox="0 0 16 16"
                             >
                                 <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
@@ -376,7 +411,11 @@ export default function MulaiSambung({
                                 viewBox="0 0 24 24"
                                 strokeWidth="1.5"
                                 stroke="currentColor"
-                                className={`w-6 h-6 text-primary-green dark:text-gray-300`}
+                                className={`w-6 h-6 ${
+                                    isLoading
+                                        ? "text-gray-500"
+                                        : "text-primary-green dark:text-white"
+                                }`}
                             >
                                 <path
                                     strokeLinecap="round"
@@ -401,6 +440,26 @@ export default function MulaiSambung({
                     Selesai
                 </button>
             </div>
+
+            {isErrorFetch && (
+                <div className="fixed bottom-3 right-3 shadow-md">
+                    <button
+                        className="btn btn-primary rounded-md"
+                        onClick={refetchIfError}
+                    >
+                        Refresh data
+                    </button>
+                </div>
+            )}
         </section>
     );
 }
+
+MulaiSambung.propTypes = {
+    currentSurahId: PropTypes.number.isRequired,
+    getNextRandomAyat: PropTypes.func.isRequired,
+    nextSurahHandler: PropTypes.func.isRequired,
+    type: PropTypes.string.isRequired,
+    setDoneAll: PropTypes.func.isRequired,
+    setIsProcess: PropTypes.func.isRequired,
+};

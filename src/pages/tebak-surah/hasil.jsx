@@ -3,12 +3,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useReactiveVar } from "@apollo/client";
 
 // LOCAL COMPS
-import { selectedDataVar } from "../../selectedDataState";
+import { selectedDataVar } from "../../assets/js/selectedDataState";
 import bgTebakSurah from "../../assets/images/assets/bg-tebak-surah.png";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import ShareModal from "../../components/modals/ShareModal";
-import quranMain from "../../L_quran.json";
+import quranMain from "../../assets/json/L_quran.json";
 
 export default function TebakSurahHasil() {
     const [modalVisible, setModalVisible] = useState(false);
@@ -279,8 +279,8 @@ export default function TebakSurahHasil() {
             const yDt = 1365;
 
             context.fillText(textTitle, x, yT);
-            context.fillText(textSpeed, x, yS);
             context.fillText(textDescription, x, yD);
+            context.fillText(textSpeed, x, yS);
 
             context.font = '40px "poppins", sans-serif'; // Font dan ukuran teks
             context.fillText(textDate, x, yDt);

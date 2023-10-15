@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import Select from "react-select";
-import { selectedDataVar } from "../../selectedDataState";
 import { useReactiveVar } from "@apollo/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import Skeleton from "react-loading-skeleton";
 
 // LOCAL COMPS
+import { selectedDataVar } from "../../assets/js/selectedDataState";
 import HelpModal from "../../components/modals/HelpModal";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
-import quranMain from "../../L_quran.json";
-import juzLists from "../../L_juzList.json";
+import quranMain from "../../assets/json/L_quran.json";
+import juzLists from "../../assets/json/L_juzList.json";
 import ResultQuestion from "../../components/tebak-surah/ResultQuestion";
 
 const getWidthStyles = (width) => ({
