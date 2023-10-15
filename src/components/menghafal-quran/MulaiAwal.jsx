@@ -29,6 +29,8 @@ export default function MulaiAwal({
     getAyatFromSurah,
     setCurrentAyat,
     selectedDatas,
+    currentAyat,
+    getUnfinishedSurahIndex,
 }) {
     const [optionsAyat, setOptionsAyat] = useState([]);
 
@@ -111,10 +113,10 @@ export default function MulaiAwal({
                 return juz;
             }
         });
+
         selectedDatas.data = updatedData;
 
-        console.log(selectedDatas, ayatBySurah);
-
+        // console.log(selectedDatas, ayatBySurah);
         localStorage.setItem("selectedData", JSON.stringify(selectedDatas));
         selectedDataVar(selectedDatas);
 
@@ -143,6 +145,16 @@ export default function MulaiAwal({
         },
         validationSchema: type === "surah" ? validationSchema : null,
         onSubmit: (values) => {
+            const currentDate = new Date();
+            const formattedDate = currentDate.toISOString();
+
+            if (!selectedDatas?.quizStart) {
+                const currentDate = new Date();
+                const formattedDate = currentDate.toISOString();
+
+                selectedDatas.quizStart = formattedDate;
+            }
+
             if (type == "surah") {
                 setStartAyat(values.startAyat);
                 setEndAyat(values.endAyat);
@@ -153,7 +165,14 @@ export default function MulaiAwal({
                 );
             } else {
                 // BUAT DAPETIN SEMUA AYAT BERDASARKAN JUZ ID
-                getAllAyatSurahByJuz(currentData.id);
+                const allSurah = getAllAyatSurahByJuz(currentData.id);
+                if (allSurah.length >= 1) {
+                    const unfinishedSurahIndex = allSurah.findIndex(
+                        (data) => !data.finished
+                    );
+                    allSurah[unfinishedSurahIndex].quizStart = formattedDate;
+                    setCurrentAyat(allSurah);
+                }
             }
 
             setIsReady(true);

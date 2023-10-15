@@ -15,11 +15,13 @@ export default function MulaiMenghafal({
     getNextUnfinishedSurahByJuz,
     getNextUnfinishedAyat,
     currentAyat,
-    setCurrentAyat,
     setCurrentSurahName,
     getSurahName,
+    repeats,
+    setRepeats,
+    showAyatPerPage,
+    setShowAyatPerPage,
 }) {
-    // const [currentAyat, setCurrentAyat] = useState([]);
     const [modalVisible, setModalVisible] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [loadingButton, setLoadingButton] = useState(true);
@@ -27,8 +29,6 @@ export default function MulaiMenghafal({
     const [isPlaying, setIsPlaying] = useState(false);
     const [audioUrl, setAudioUrl] = useState("");
     const [currentAyatId, setCurrentAyatId] = useState(0);
-    const [repeats, setRepeats] = useState(0);
-    const [showAyatPerPage, setShowAyatPerPage] = useState(1);
 
     const showModal = () => {
         setModalVisible(true);
@@ -195,12 +195,10 @@ export default function MulaiMenghafal({
         audio.play();
     };
 
-    const playingSound = (repeatTimes = 1) => {
-        // const audio = new Audio(audioUrl);
+    const playingSound = () => {
         const audio = document.getElementById("audioPlayer");
-        console.log(audio);
 
-        playSound(audio, repeatTimes);
+        playSound(audio, repeats);
     };
 
     const stopSound = () => {
@@ -382,7 +380,13 @@ export default function MulaiMenghafal({
 
             {modalVisible && (
                 <SettingsModal
-                    {...{ hideModal, setRepeats, setShowAyatPerPage }}
+                    {...{
+                        hideModal,
+                        repeats,
+                        setRepeats,
+                        showAyatPerPage,
+                        setShowAyatPerPage,
+                    }}
                 />
             )}
         </section>

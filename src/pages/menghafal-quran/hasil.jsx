@@ -1,13 +1,25 @@
-import React, { useEffect, useState } from "react";
-import Navbar from "../../components/Navbar";
-import Footer from "../../components/Footer";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useReactiveVar } from "@apollo/client";
 
 // LOCAL COMPS
+import Navbar from "../../components/Navbar";
+import Footer from "../../components/Footer";
 import ShareModal from "../../components/modals/ShareModal";
+import { selectedDataVar } from "../../selectedDataState";
+import bgMenghafalQuran from "../../assets/images/assets/bg-menghafal-quran.png";
+import quranMain from "../../L_quran.json";
 
 export default function MenghafalQuranHasil() {
     const [modalVisible, setModalVisible] = useState(false);
+    const [title, setTitle] = useState("TBD");
+    const [allSpeed, setAllSpeed] = useState("TBD");
+    const [duration, setDuration] = useState("TBD");
+
+    const selectedDatas = useReactiveVar(selectedDataVar);
+    const navigate = useNavigate();
+    const location = useLocation();
+    const receivedData = location.state;
 
     const showModal = () => {
         setModalVisible(true);
@@ -17,8 +29,208 @@ export default function MenghafalQuranHasil() {
         setModalVisible(false);
     };
 
+    const getMaxDisplayItems = () => {
+        return selectedDatas.type == "surah" ? 4 : 8;
+    };
+
+    const truncateAndJoin = (data, maxItems) => {
+        if (data.length <= maxItems) {
+            if (selectedDatas.type == "juz") {
+                return data.map((item) => "Juz " + item[0].id).join(", ");
+            }
+            return data.map((item) => item.nama).join(", ");
+        } else {
+            let truncatedNames;
+            const truncatedData = data.slice(0, maxItems);
+            if (selectedDatas.type == "juz") {
+                truncatedNames = truncatedData
+                    .map((item) => item[0].id)
+                    .join(", ");
+            } else {
+                truncatedNames = truncatedData
+                    .map((item) => item.nama)
+                    .join(", ");
+            }
+            return truncatedNames + " ...";
+        }
+    };
+
+    const getLocalDate = (date) => {
+        return new Date(date).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
+    };
+
+    const getSurahName = (surahId) => {
+        const surah = quranMain.data.find((item) => item.number == surahId);
+        return surah.name.transliteration.id;
+    };
+
+    const getWholeDuration = (start, end) => {
+        const timeDifference = new Date(end) - new Date(start);
+
+        // Menghitung jam, menit, dan detik dari perbedaan waktu
+        const hours = Math.floor(timeDifference / 3600000); // 1 jam = 3600000 milidetik
+        const minutes = Math.floor((timeDifference % 3600000) / 60000); // 1 menit = 60000 milidetik
+        const seconds = Math.floor((timeDifference % 60000) / 1000); // 1 detik = 1000 milidetik
+
+        // Membuat format waktu
+        let formattedTime = "";
+        if (hours > 0) {
+            formattedTime = `${hours} Jam ${minutes} Menit`;
+        } else if (minutes > 0) {
+            formattedTime = `${minutes} Menit ${seconds} Detik`;
+        } else {
+            formattedTime = `${seconds} Detik`;
+        }
+
+        return formattedTime;
+    };
+
+    const getStartAndEndTime = (data) => {
+        // Mendapatkan quizStart dari data pertama
+        const firstData = data[0];
+        const quizStart = firstData.quizStart;
+
+        // Mendapatkan quizEnd dari data terakhir
+        const lastData = data[data.length - 1];
+        const quizEnd = lastData.quizEnd;
+
+        return getWholeDuration(quizStart, quizEnd);
+    };
+
+    // EXPORT IMAGE
+    const handleDownloadClick = () => {
+        // Mengambil elemen gambar latar belakang
+        const backgroundImage = new Image();
+        backgroundImage.src = bgMenghafalQuran;
+
+        backgroundImage.onload = () => {
+            // Mendapatkan dimensi gambar latar belakang
+            const width = backgroundImage.width;
+            const height = backgroundImage.height;
+
+            // Membuat canvas dengan dimensi yang sesuai
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext("2d");
+
+            // Menggambar gambar latar belakang ke canvas
+            context.drawImage(backgroundImage, 0, 0, width, height);
+
+            // Menggambar teks atau elemen lainnya ke canvas
+            context.font = 'bold 60px "poppins", sans-serif'; // Font dan ukuran teks
+            context.fillStyle = "white"; // Warna teks
+            context.textAlign = "center"; // Posisi horizontal tengah
+            context.textBaseline = "top"; // Posisi vertikal atas (margin atas)
+
+            const textTitle = title;
+            const textDuration = duration;
+            const textDate = getLocalDate(selectedDatas?.quizStart);
+
+            const x = width / 2; // Posisi horizontal tengah
+            const yT = 390; // Margin atas
+            const yD = 930;
+            const yDt = 1365;
+
+            context.fillText(textTitle, x, yT);
+            context.fillText(textDuration, x, yD);
+
+            context.font = '40px "poppins", sans-serif'; // Font dan ukuran teks
+            context.fillText(textDate, x, yDt);
+
+            // Mengonversi canvas menjadi gambar
+            const dataURL = canvas.toDataURL("image/png");
+
+            // Buat elemen tautan unduhan yang disembunyikan
+            const downloadLink = document.createElement("a");
+            downloadLink.href = dataURL;
+            downloadLink.download = "menghafal-quran.png"; // Nama file unduhan
+            downloadLink.style.display = "none";
+
+            // Menambahkan elemen tautan ke body
+            document.body.appendChild(downloadLink);
+
+            // Klik tautan unduhan untuk memulai unduhan otomatis
+            downloadLink.click();
+
+            // Hapus elemen tautan setelah selesai
+            document.body.removeChild(downloadLink);
+        };
+    };
+
+    // Fungsi untuk menghapus seluruh data selectedDatas pada useReactiveVar dan localStorage
+    const lewatHandler = () => {
+        saveData();
+
+        localStorage.removeItem("selectedData");
+        selectedDataVar(null);
+
+        navigate("/menghafal-quran");
+    };
+
+    const saveData = () => {
+        if (title && allSpeed) {
+            // Mengambil data lama dari localStorage (jika ada)
+            const oldData =
+                JSON.parse(localStorage.getItem("menghafal-quran")) || [];
+
+            // Mencari ID yang belum digunakan
+            let newId = 1;
+            while (oldData.some((item) => item.id === newId)) {
+                newId++;
+            }
+
+            const rightTitle =
+                selectedDatas?.data.length > 1 || selectedDatas?.type == "juz"
+                    ? "Selesai"
+                    : "Ayat " +
+                      selectedDatas?.data[0].ayatStart +
+                      "-" +
+                      selectedDatas?.data[0].ayatEnd;
+
+            // Membuat objek data baru dengan ID yang unik
+            const date = getLocalDate(selectedDatas?.quizStart);
+            const newData = {
+                id: newId,
+                title,
+                rightTitle,
+                duration,
+                date,
+            };
+
+            // Menggabungkan data lama dengan data baru
+            oldData.push(newData);
+
+            // Menyimpan data yang sudah digabungkan kembali ke localStorage
+            localStorage.setItem("menghafal-quran", JSON.stringify(oldData));
+        }
+    };
+
     useEffect(() => {
         document.title = "Menghafal Qur'an | QuraLearn";
+
+        if (!receivedData?.accessible) {
+            navigate("/menghafal-quran");
+        }
+
+        const titleNew =
+            selectedDatas?.data.length > 0
+                ? selectedDatas?.type == "surah"
+                    ? truncateAndJoin(selectedDatas?.data, getMaxDisplayItems())
+                    : selectedDatas?.type == "juz"
+                    ? truncateAndJoin(selectedDatas?.data, getMaxDisplayItems())
+                    : "Belum memilih"
+                : "Belum memilih";
+        setTitle(titleNew);
+        setDuration(
+            getWholeDuration(selectedDatas?.quizStart, selectedDatas?.quizEnd)
+        );
+
+        console.log(selectedDatas);
     }, []);
 
     return (
@@ -30,69 +242,197 @@ export default function MenghafalQuranHasil() {
                     <div />
                     <div className="text-center flex flex-col items-center mb-2 sm:mb-5">
                         <p className="font-poppins font-semibold max-w-3xl text-2xl md:text-4xl">
-                            Menghafal 4 Surah
+                            {title}
                         </p>
-                        <p className="text-primary-green">Selesai</p>
+                        <p className="text-primary-green dark:text-primary-lgreen">
+                            Selesai
+                        </p>
                     </div>
-                    <Link
-                        to="/menghafal-quran"
+                    <button
                         className="btn btn-primary text-white py-2 px-3 mb-5 text-sm w-fit h-fit min-h-fit sm:mb-0"
+                        type="button"
+                        onClick={lewatHandler}
                     >
-                        Lewati
-                    </Link>
+                        Lewati & simpan
+                    </button>
                 </div>
                 <div>
                     <p className="font-poppins font-semibold text-xl mb-3">
                         Rangkuman
                     </p>
-                    <div className="overflow-x-scroll overflow-hidden rounded-lg border border-gray-300 sm:overflow-x-hidden mb-5">
+                    <div className="overflow-x-scroll overflow-hidden rounded-lg border border-gray-300 sm:overflow-x-hidden mb-5 dark:border-gray-500">
                         <table className="table sm:table-fixed">
                             {/* head */}
-                            <thead className="text-center">
+                            <thead>
                                 <tr>
-                                    <th className="text-base">Surah</th>
-                                    <th className="text-base">Durasi</th>
+                                    <th className="text-base px-8">
+                                        {selectedDatas?.type == "surah"
+                                            ? "Surah"
+                                            : "Juz"}
+                                    </th>
+                                    <th className="text-base px-4">Durasi</th>
                                 </tr>
                             </thead>
                             <tbody className="text-center">
-                                {/* row 1 */}
-                                <tr className="hover">
-                                    <td className="min-w-[100px]">
-                                        Al-Ma'idah
-                                    </td>
-                                    <td>1 Jam 12 Menit</td>
-                                </tr>
-                                {/* row 2 */}
-                                <tr className="hover">
-                                    <td className="min-w-[100px]">
-                                        Ali-'Imran
-                                    </td>
-                                    <td>59 menit 23 Detik</td>
-                                </tr>
-                                {/* row 3 */}
-                                <tr className="hover">
-                                    <td className="min-w-[100px]">An-Nisa'</td>
-                                    <td>1 Jam 2 Menit</td>
-                                </tr>
-                                <tr className="hover">
-                                    <td className="min-w-[100px]">An-An'am</td>
-                                    <td>1 Jam 2 Menit</td>
-                                </tr>
+                                {selectedDatas?.data.map((data, key) => (
+                                    <tr key={key}>
+                                        <td colSpan="2">
+                                            <div className="collapse rounded-none border-none p-0">
+                                                <input
+                                                    type="radio"
+                                                    name="juz-accordion"
+                                                    className="h-10 min-h-0 peer"
+                                                />
+                                                <div className="collapse-title p-0 min-h-0 h-fit peer-checked:bg-primary-lgreen dark:peer-checked:bg-primary">
+                                                    <table className="table sm:table-fixed">
+                                                        <thead className="hidden">
+                                                            <tr>
+                                                                <th className="text-base">
+                                                                    {selectedDatas?.type ==
+                                                                    "surah"
+                                                                        ? "Surah"
+                                                                        : "Juz"}
+                                                                </th>
+                                                                <th className="text-base">
+                                                                    Durasi
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td className="font-semibold">
+                                                                    {selectedDatas?.type ==
+                                                                    "juz"
+                                                                        ? "Juz " +
+                                                                          data[0]
+                                                                              .id
+                                                                        : getSurahName(
+                                                                              data.id
+                                                                          )}
+                                                                </td>
+                                                                <td className="font-semibold">
+                                                                    {selectedDatas?.type ==
+                                                                    "surah"
+                                                                        ? getWholeDuration(
+                                                                              data?.quizStart,
+                                                                              data?.quizEnd
+                                                                          )
+                                                                        : getStartAndEndTime(
+                                                                              data
+                                                                          )}
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                {/* ITERASI PER-AYAT */}
+                                                <div className="collapse-content p-0">
+                                                    <table className="table sm:table-fixed">
+                                                        <thead>
+                                                            <tr>
+                                                                {selectedDatas?.type ==
+                                                                    "juz" && (
+                                                                    <th className="text-sm">
+                                                                        Surah
+                                                                    </th>
+                                                                )}
+                                                                <th className="text-sm">
+                                                                    Ayat
+                                                                </th>
+                                                                <th className="text-sm">
+                                                                    Durasi
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {selectedDatas?.type ==
+                                                            "surah"
+                                                                ? data?.ayats?.map(
+                                                                      (
+                                                                          ayat,
+                                                                          key
+                                                                      ) => (
+                                                                          <tr
+                                                                              key={
+                                                                                  key
+                                                                              }
+                                                                          >
+                                                                              <td>
+                                                                                  {
+                                                                                      ayat.number
+                                                                                  }
+                                                                              </td>
+                                                                              <td>
+                                                                                  {getWholeDuration(
+                                                                                      data?.quizStart,
+                                                                                      data?.quizEnd
+                                                                                  )}
+                                                                              </td>
+                                                                          </tr>
+                                                                      )
+                                                                  )
+                                                                : data.map(
+                                                                      (
+                                                                          surah,
+                                                                          key
+                                                                      ) => (
+                                                                          <tr
+                                                                              key={
+                                                                                  key
+                                                                              }
+                                                                          >
+                                                                              <td>
+                                                                                  {getSurahName(
+                                                                                      surah.surahId
+                                                                                  )}
+                                                                              </td>
+                                                                              <td>
+                                                                                  {surah.ayatStart +
+                                                                                      "-" +
+                                                                                      surah.ayatEnd}
+                                                                              </td>
+                                                                              <td>
+                                                                                  {getWholeDuration(
+                                                                                      surah.quizStart,
+                                                                                      surah.quizEnd
+                                                                                  )}
+                                                                              </td>
+                                                                          </tr>
+                                                                      )
+                                                                  )}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
                     </div>
                 </div>
-                <div className="border border-gray-300 rounded-md px-6 py-4 mb-3 sm:mb-5">
+                <div className="border border-gray-300 rounded-md px-6 py-4 mb-3 sm:mb-5 dark:border-gray-500">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-xs sm:text-sm">Akwan Cakra</p>
+                            <p className="text-xs sm:text-sm">Pengguna</p>
                             <p className="font-semibold font-poppins text-sm sm:text-lg">
-                                4 Surah
+                                {title}
                             </p>
                         </div>
                         <div>
                             <p className="text-xs sm:text-sm text-end">
-                                27 Februari
+                                {selectedDatas?.quizStart
+                                    ? getLocalDate(selectedDatas?.quizStart)
+                                    : "Tanggal tidak valid"}
+                            </p>
+                            <p className="text-end">
+                                {selectedDatas?.data.length > 1 ||
+                                selectedDatas?.type == "juz"
+                                    ? "Selesai"
+                                    : "Ayat " +
+                                      selectedDatas?.data[0].ayatStart +
+                                      "-" +
+                                      selectedDatas?.data[0].ayatEnd}
                             </p>
                         </div>
                     </div>
@@ -102,8 +442,8 @@ export default function MenghafalQuranHasil() {
                         <div className="sm:flex justify-around items-center mb-3">
                             <div className="text-center my-5 sm:my-0">
                                 <p className="text-sm">Durasi</p>
-                                <p className="font-semibold font-poppins text-primary-green text-4xl">
-                                    3 Jam 1 Menit
+                                <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                                    {duration}
                                 </p>
                             </div>
                         </div>
@@ -113,7 +453,7 @@ export default function MenghafalQuranHasil() {
                     <p className="font-semibold">Bagikan</p>
                     <button
                         onClick={showModal}
-                        className="btn bg-primary-ulgreen text-primary py-3 px-3 text-sm h-fit min-h-fit hover:bg-primary-lgreen"
+                        className="btn bg-primary-ulgreen text-primary py-3 px-3 text-sm h-fit min-h-fit hover:bg-primary-lgreen hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
                     >
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -121,7 +461,7 @@ export default function MenghafalQuranHasil() {
                             viewBox="0 0 24 24"
                             strokeWidth="1.5"
                             stroke="currentColor"
-                            className="w-5 h-5 text-primary-green"
+                            className="w-5 h-5 text-primary-green dark:text-gray-300"
                         >
                             <path
                                 strokeLinecap="round"
@@ -133,7 +473,12 @@ export default function MenghafalQuranHasil() {
                 </div>
             </section>
 
-            {modalVisible && <ShareModal hideModal={hideModal} />}
+            {modalVisible && (
+                <ShareModal
+                    hideModal={hideModal}
+                    handleDownloadClick={handleDownloadClick}
+                />
+            )}
 
             <Footer />
         </>

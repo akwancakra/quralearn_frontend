@@ -1,14 +1,14 @@
-import React, { useEffect, useRef, useState } from "react";
-import Footer from "../../components/Footer";
-import Navbar from "../../components/Navbar";
-import { selectedDataVar } from "../../selectedDataState";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import SpeechRecognition, {
     useSpeechRecognition,
 } from "react-speech-recognition";
 
 // LOCAL ASSETS
+import Footer from "../../components/Footer";
+import Navbar from "../../components/Navbar";
+import { selectedDataVar } from "../../selectedDataState";
+import { useNavigate } from "react-router-dom";
 import quranMain from "../../L_quran.json";
 import juzLists from "../../L_juzList.json";
 
@@ -17,18 +17,10 @@ export default function MenghafalQuran() {
     const [visibleSurahCount, setVisibleSurahCount] = useState(12);
     const [tabBy, setTabBy] = useState("juz");
     const [isLoading, setIsLoading] = useState(true);
+    const [hitories, setHitories] = useState([]);
 
     const navigate = useNavigate();
     const formRef = useRef();
-
-    useEffect(() => {
-        document.title = "Menghafal Qur'an | QuraLearn";
-
-        setSurahData(quranMain.data);
-        if (surahData) {
-            setIsLoading(false);
-        }
-    }, []);
 
     const showMoreSurahs = () => {
         // Tambah 15 surah pada setiap klik "Lihat Lainnya"
@@ -137,12 +129,9 @@ export default function MenghafalQuran() {
                     : "Belum memilih"
                 : "Belum memilih";
 
-        const currentDate = new Date();
-        const formattedDate = currentDate.toISOString();
         const optionData = {
             type: tabBy == "surah" ? "surah" : "juz",
             data: dataSelected,
-            quizStart: formattedDate,
             page: "menghafal-quran",
         };
 
@@ -150,7 +139,7 @@ export default function MenghafalQuran() {
             localStorage.setItem("selectedData", JSON.stringify(optionData));
             selectedDataVar(optionData);
 
-            navigate("/menghafal-quran/mulai");
+            navigate("/menghafal-quran/mulai", { state: { accessible: true } });
         }
 
         showToast(optionText);
@@ -168,16 +157,29 @@ export default function MenghafalQuran() {
         });
     };
 
-    const {
-        transcript,
-        listening,
-        resetTranscript,
-        browserSupportsSpeechRecognition,
-    } = useSpeechRecognition();
+    useEffect(() => {
+        document.title = "Menghafal Qur'an | QuraLearn";
 
-    const listeningNow = () => {
-        SpeechRecognition.startListening({ language: "id" });
-    };
+        setSurahData(quranMain.data);
+        if (surahData) {
+            setIsLoading(false);
+        }
+
+        const menghafalHistory =
+            JSON.parse(localStorage.getItem("menghafal-quran")) || [];
+        setHitories(menghafalHistory);
+    }, []);
+
+    // const {
+    //     transcript,
+    //     listening,
+    //     resetTranscript,
+    //     browserSupportsSpeechRecognition,
+    // } = useSpeechRecognition();
+
+    // const listeningNow = () => {
+    //     SpeechRecognition.startListening({ language: "id" });
+    // };
 
     return (
         <>
@@ -300,7 +302,8 @@ export default function MenghafalQuran() {
                 </form>
             </section>
 
-            <div className="container mx-auto my-5 flex justify-center">
+            {/* SPEECH RECOGNITION */}
+            {/* <div className="container mx-auto my-5 flex justify-center">
                 <div>
                     <p>Microphone: {listening ? "on" : "off"}</p>
                     <button
@@ -329,43 +332,54 @@ export default function MenghafalQuran() {
                         Browser doesn&apos;t support speech recognition.
                     </span>
                 )}
-            </div>
+            </div> */}
 
             <section className="container mx-auto mb-20 mt-10 p-2 sm:p-0">
-                <p className="font-poppins font-semibold mb-2 text-lg md:text-2xl">
-                    Riwayat menghafal
-                </p>
-                <div className="border border-gray-300 rounded-md px-6 py-4 dark:border-gray-500">
-                    <div className="flex justify-between items-center">
-                        <div>
-                            <p className="text-xs sm:text-sm">Akwan Cakra</p>
-                            <p className="font-semibold font-poppins text-sm sm:text-lg">
-                                Al-Baqarah, Ali-&apos;Imran, An-Nisa&apos; &amp;
-                                Al-Ma&apos;idah
-                            </p>
-                        </div>
-                        <div className="min-w-fit">
-                            <p className="text-xs sm:text-sm text-end">
-                                27 Februari
-                            </p>
-                            <p className="font-semibold font-poppins text-sm sm:text-lg text-end">
-                                4 Surah
-                            </p>
-                        </div>
-                    </div>
-                    <div className="divider" />
-                    <div>
-                        <p>Rangkuman</p>
-                        <div className="sm:flex justify-center items-center mb-3">
-                            <div className="text-center my-5 sm:my-0">
-                                <p className="text-sm">Durasi</p>
-                                <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                    2 Jam 45 Menit
-                                </p>
+                {hitories.length >= 1 && (
+                    <p className="font-poppins font-semibold mb-2 text-lg md:text-2xl">
+                        Riwayat menghafal
+                    </p>
+                )}
+                {hitories.length >= 1 &&
+                    hitories.map((data, index) => {
+                        return (
+                            <div
+                                key={index}
+                                className="border border-gray-300 rounded-md px-6 py-4 mb-3 dark:border-gray-500"
+                            >
+                                <div className="flex justify-between items-center">
+                                    <div>
+                                        <p className="text-xs sm:text-sm">
+                                            Pengguna
+                                        </p>
+                                        <p className="font-semibold font-poppins text-sm sm:text-lg">
+                                            {data.title}
+                                        </p>
+                                    </div>
+                                    <div className="min-w-fit text-end">
+                                        <p className="text-xs sm:text-sm ">
+                                            {data.date}
+                                        </p>
+                                        <p className="font-poppins text-xs sm:text-base">
+                                            {data.rightTitle}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="divider" />
+                                <div>
+                                    <p>Rangkuman</p>
+                                    <div className="sm:flex justify-center items-center mb-3">
+                                        <div className="text-center my-5 sm:my-0">
+                                            <p className="text-sm">Durasi</p>
+                                            <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                                                {data.duration}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                </div>
+                        );
+                    })}
             </section>
 
             <Footer />

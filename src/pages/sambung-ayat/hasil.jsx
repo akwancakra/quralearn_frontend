@@ -323,7 +323,11 @@ export default function SambungAyatHasil() {
                             {/* head */}
                             <thead>
                                 <tr>
-                                    <th className="text-base">Juz</th>
+                                    <th className="text-base">
+                                        {selectedDatas?.type == "surah"
+                                            ? "Surah"
+                                            : "Juz"}
+                                    </th>
                                     <th className="text-base">Kecepatan</th>
                                     <th className="text-base">Jwb. benar</th>
                                 </tr>
@@ -337,9 +341,9 @@ export default function SambungAyatHasil() {
                                                 <input
                                                     type="radio"
                                                     name="juz-accordion"
-                                                    className="h-14 min-h-0"
+                                                    className="h-10 min-h-0 peer"
                                                 />
-                                                <div className="collapse-title p-0 min-h-0 h-14">
+                                                <div className="collapse-title p-0 min-h-0 h-fit peer-checked:bg-primary-lgreen dark:peer-checked:bg-primary">
                                                     <table className="table sm:table-fixed">
                                                         <thead className="hidden">
                                                             <tr>
@@ -359,7 +363,7 @@ export default function SambungAyatHasil() {
                                                         </thead>
                                                         <tbody>
                                                             <tr>
-                                                                <td>
+                                                                <td className="font-semibold">
                                                                     {selectedDatas?.type ==
                                                                     "juz"
                                                                         ? "Juz " +
@@ -368,12 +372,12 @@ export default function SambungAyatHasil() {
                                                                               data.id
                                                                           )}
                                                                 </td>
-                                                                <td>
+                                                                <td className="font-semibold">
                                                                     {getJuzOrSurahSpeed(
                                                                         data?.ayats
                                                                     )}
                                                                 </td>
-                                                                <td>
+                                                                <td className="font-semibold">
                                                                     {data.correctAyat ||
                                                                         "TBD"}
                                                                 </td>

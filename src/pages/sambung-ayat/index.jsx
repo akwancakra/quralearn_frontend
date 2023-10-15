@@ -1,4 +1,3 @@
-import { useReactiveVar } from "@apollo/client";
 import { useEffect, useRef, useState } from "react";
 import { selectedDataVar } from "../../selectedDataState";
 import { useNavigate } from "react-router-dom";
@@ -35,7 +34,7 @@ export default function SambungAyat() {
         const sambungHistory =
             JSON.parse(localStorage.getItem("sambung-ayat")) || [];
         setHitories(sambungHistory);
-        console.log(hitories);
+        // console.log(hitories);
     }, []);
 
     // ============================================================================
@@ -515,10 +514,12 @@ export default function SambungAyat() {
 
             {/* HISTORY SAMBUNG AYAT */}
             <section className="container mx-auto mb-20 mt-10 p-2 sm:p-0">
-                <p className="font-poppins font-semibold mb-2 text-lg md:text-2xl">
-                    Riwayat sambung ayat
-                </p>
-                {hitories.length >= 1 ? (
+                {hitories.length >= 1 && (
+                    <p className="font-poppins font-semibold mb-2 text-lg md:text-2xl">
+                        Riwayat sambung ayat
+                    </p>
+                )}
+                {hitories.length >= 1 &&
                     hitories.map((data, index) => {
                         return (
                             <div
@@ -563,12 +564,7 @@ export default function SambungAyat() {
                                 </div>
                             </div>
                         );
-                    })
-                ) : (
-                    <p className="text-lg font-semibold font-poppins text-center">
-                        Belum ada riwayat sambung ayat
-                    </p>
-                )}
+                    })}
             </section>
 
             <Footer />

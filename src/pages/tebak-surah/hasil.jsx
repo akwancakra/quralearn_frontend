@@ -356,9 +356,9 @@ export default function TebakSurahHasil() {
                                                 <input
                                                     type="radio"
                                                     name="juz-accordion"
-                                                    className="h-14 min-h-0"
+                                                    className="h-10 min-h-0 peer"
                                                 />
-                                                <div className="collapse-title p-0 min-h-0 h-14">
+                                                <div className="collapse-title p-0 min-h-0 h-fit peer-checked:bg-primary-lgreen dark:peer-checked:bg-primary">
                                                     <table className="table sm:table-fixed">
                                                         <thead className="hidden">
                                                             <tr>
@@ -375,16 +375,16 @@ export default function TebakSurahHasil() {
                                                         </thead>
                                                         <tbody>
                                                             <tr>
-                                                                <td>
+                                                                <td className="font-semibold">
                                                                     {"Juz " +
                                                                         data.juz}
                                                                 </td>
-                                                                <td>
+                                                                <td className="font-semibold">
                                                                     {getJuzSpeed(
                                                                         data?.data
                                                                     )}
                                                                 </td>
-                                                                <td>
+                                                                <td className="font-semibold">
                                                                     {
                                                                         data.correctAyat
                                                                     }

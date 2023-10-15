@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { selectedDataVar } from "../../selectedDataState";
 import { useReactiveVar } from "@apollo/client";
 import Select from "react-select";
+import { useLocation, useNavigate } from "react-router-dom";
 
 // LOCAL ASSTES
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import MulaiAwal from "../../components/menghafal-quran/MulaiAwal";
-
 import quranMain from "../../L_quran.json";
 import MulaiMenghafal from "../../components/menghafal-quran/MulaiMenghafal";
 
@@ -35,10 +35,16 @@ export default function MenghafalQuranMulai() {
     const [currentJuzId, setCurrentJuzId] = useState(0);
     const [currentAyat, setCurrentAyat] = useState([]);
 
+    const [repeats, setRepeats] = useState(1);
+    const [showAyatPerPage, setShowAyatPerPage] = useState(1);
+
     const [startAyat, setStartAyat] = useState(0);
     const [endAyat, setEndAyat] = useState(0);
 
     const selectedDatas = useReactiveVar(selectedDataVar);
+    const navigate = useNavigate();
+    const location = useLocation();
+    const receivedData = location.state;
 
     const nextSurahHandler = () => {
         let surah;
@@ -91,13 +97,19 @@ export default function MenghafalQuranMulai() {
                       )
                     : juzGroup
             );
+
             currentAyat[unfinishedSurahIndex].finished = true;
-            // currentAyat[unfinishedSurahIndex].quizEnd = formattedDate;
+            currentAyat[unfinishedSurahIndex].quizEnd = formattedDate;
             selectedDatas.data = updatedData;
+
+            const newNextSurah = getUnfinishedSurahIndex();
+            if (newNextSurah >= 0) {
+                currentAyat[newNextSurah].quizStart = formattedDate;
+            }
 
             const nextUnfinishedAyat = getNextAyat();
             const nextUnfinishedJuz = getNextUnfinishedJuz();
-            console.log(nextUnfinishedJuz);
+            // console.log(nextUnfinishedJuz);
             if (!nextUnfinishedAyat) {
                 // SEMUA SURAH PADA JUZ TELAH SELESAI
                 if (nextUnfinishedJuz) {
@@ -108,6 +120,9 @@ export default function MenghafalQuranMulai() {
                 } else {
                     // JIKA GADAPET DATA YANG BELUM SELESAI MAKA
                     selectedDatas.quizEnd = formattedDate;
+                    navigate("/menghafal-quran/hasil", {
+                        state: { accessible: true },
+                    });
                     setIsFinished(true);
                 }
             }
@@ -120,6 +135,7 @@ export default function MenghafalQuranMulai() {
                 }
                 return surah;
             });
+            // quizEnd: formattedDate
             selectedDatas.data = updatedData;
 
             // Jika semua SURAH telah selesai
@@ -134,6 +150,9 @@ export default function MenghafalQuranMulai() {
             } else {
                 // JIKA GADAPET DATA YANG BELUM SELESAI MAKA
                 selectedDatas.quizEnd = formattedDate;
+                navigate("/menghafal-quran/hasil", {
+                    state: { accessible: true },
+                });
                 setIsFinished(true);
             }
         } else {
@@ -152,8 +171,6 @@ export default function MenghafalQuranMulai() {
 
             selectedDatas.data = updatedData;
         }
-
-        console.log("After", selectedDatas);
     };
 
     const setDoneAll = () => {
@@ -272,9 +289,9 @@ export default function MenghafalQuranMulai() {
         //     return selectedDatas.data.find((juz) => !juz.finished) || null;
         // }
 
-        if (unfinishedJuz) {
-            unfinishedJuz.quizStart = formattedDate;
-        }
+        // if (unfinishedJuz) {
+        //     unfinishedJuz.quizStart = formattedDate;
+        // }
 
         return unfinishedJuz;
     };
@@ -284,9 +301,9 @@ export default function MenghafalQuranMulai() {
         const formattedDate = currentDate.toISOString();
 
         const nextSurah = currentAyat.find((data) => !data.finished);
-        if (nextSurah) {
-            nextSurah.quizStart = formattedDate;
-        }
+        // if (nextSurah) {
+        //     nextSurah.quizStart = formattedDate;
+        // }
 
         return nextSurah;
     };
@@ -322,6 +339,10 @@ export default function MenghafalQuranMulai() {
 
     useEffect(() => {
         document.title = "Menghafal Qur'an | QuraLearn";
+
+        if (!receivedData?.accessible) {
+            navigate("/menghafal-quran");
+        }
 
         const fetchData = async () => {
             if (
@@ -458,9 +479,12 @@ export default function MenghafalQuranMulai() {
                         getNextUnfinishedSurahByJuz,
                         getNextUnfinishedAyat,
                         currentAyat,
-                        setCurrentAyat,
                         setCurrentSurahName,
                         getSurahName,
+                        repeats,
+                        setRepeats,
+                        showAyatPerPage,
+                        setShowAyatPerPage,
                     }}
                 />
             ) : (
@@ -477,6 +501,8 @@ export default function MenghafalQuranMulai() {
                         getAyatFromSurah,
                         setCurrentAyat,
                         selectedDatas,
+                        currentAyat,
+                        getUnfinishedSurahIndex,
                     }}
                 />
             )}
