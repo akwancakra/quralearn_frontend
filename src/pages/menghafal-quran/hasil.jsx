@@ -364,8 +364,8 @@ export default function MenghafalQuranHasil() {
                                                                               </td>
                                                                               <td>
                                                                                   {getWholeDuration(
-                                                                                      data?.quizStart,
-                                                                                      data?.quizEnd
+                                                                                      ayat?.quizStart,
+                                                                                      ayat?.quizEnd
                                                                                   )}
                                                                               </td>
                                                                           </tr>
