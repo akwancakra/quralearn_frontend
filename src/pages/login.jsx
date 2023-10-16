@@ -1,13 +1,65 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Formik, Form, Field, ErrorMessage, useFormik } from "formik";
+import * as Yup from "yup";
 
 // ASSETS
 import backgroundCta from "../assets/images/aesthetic_bg.jpg";
-import { Link } from "react-router-dom";
+import axios from "axios";
+
+const validationSchema = Yup.object().shape({
+    username: Yup.string().required("Username wajib diisi"),
+    password: Yup.string().required("Password wajib diisi"),
+});
 
 export default function Login() {
     useEffect(() => {
         document.title = "Masuk | QuraLearn";
     }, []);
+
+    const formik = useFormik({
+        initialValues: {
+            username: "",
+            password: "",
+        },
+        validationSchema,
+        onSubmit: async (values) => {
+            try {
+                const apiUrl =
+                    "https://7741-125-164-17-152.ngrok-free.app/api/v1/auth/login";
+
+                // const formData = new FormData();
+                // formData.append("username", values.username);
+                // formData.append("password", values.password);
+                const requestData = {
+                    username: values.username,
+                    password: values.password,
+                };
+
+                // Kirim data ke API
+                await axios
+                    .post(apiUrl, requestData, {
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                    })
+                    .then((response) => {
+                        if (response.ok) {
+                            // Respon sukses
+                            console.log("Login berhasil!", response);
+                        } else {
+                            // Respon gagal
+                            console.error("Login gagal");
+                        }
+                    })
+                    .catch((err) => {
+                        console.error("Terjadi kesalahan:", error);
+                    });
+            } catch (error) {
+                console.error("Terjadi kesalahan:", error);
+            }
+        },
+    });
 
     return (
         <>
@@ -30,62 +82,83 @@ export default function Login() {
                                     </p>
                                     <p>Selamat datang, silakan masuk</p>
                                 </div>
-                                <div className="mb-3">
-                                    <div className="relative">
-                                        <div className="w-8 h-8 bg-primary-lgreen rounded-lg absolute top-2 left-2 flex items-center justify-center text-primary-green">
-                                            <svg
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                strokeWidth="1.5"
-                                                stroke="currentColor"
-                                                className="w-6 h-6"
-                                            >
-                                                <path
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z"
-                                                />
-                                            </svg>
+
+                                <form onSubmit={formik.handleSubmit}>
+                                    <div className="mb-3">
+                                        <div className="relative">
+                                            <div className="w-8 h-8 bg-primary-lgreen rounded-lg absolute top-2 left-2 flex items-center justify-center text-primary-green">
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    strokeWidth="1.5"
+                                                    stroke="currentColor"
+                                                    className="w-6 h-6"
+                                                >
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z"
+                                                    />
+                                                </svg>
+                                            </div>
+                                            <input
+                                                type="text"
+                                                name="username"
+                                                value={formik.values.username}
+                                                onChange={formik.handleChange}
+                                                onBlur={formik.handleBlur}
+                                                placeholder="Username..."
+                                                className="input input-bordered w-full h-12 mb-3 rounded-lg ps-12 border-primary-green transition ease-in-out duration-150"
+                                            />
+                                            {formik.touched.username &&
+                                                formik.errors.username && (
+                                                    <div className="text-xs text-error">
+                                                        {formik.errors.username}
+                                                    </div>
+                                                )}
                                         </div>
-                                        <input
-                                            type="text"
-                                            placeholder="Username..."
-                                            className="input input-bordered w-full h-12 mb-3 rounded-lg ps-12 border-primary-green transition ease-in-out duration-150"
-                                        />
-                                    </div>
-                                    <div className="relative">
-                                        <div className="w-8 h-8 bg-primary-lgreen rounded-lg absolute top-2 left-2 flex items-center justify-center text-primary-green">
-                                            <svg
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                strokeWidth="1.5"
-                                                stroke="currentColor"
-                                                className="w-6 h-6"
-                                            >
-                                                <path
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"
-                                                />
-                                            </svg>
+                                        <div className="relative">
+                                            <div className="w-8 h-8 bg-primary-lgreen rounded-lg absolute top-2 left-2 flex items-center justify-center text-primary-green">
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    strokeWidth="1.5"
+                                                    stroke="currentColor"
+                                                    className="w-6 h-6"
+                                                >
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"
+                                                    />
+                                                </svg>
+                                            </div>
+                                            <input
+                                                type="password"
+                                                name="password"
+                                                value={formik.values.password}
+                                                onChange={formik.handleChange}
+                                                onBlur={formik.handleBlur}
+                                                placeholder="Password..."
+                                                className="input input-bordered w-full h-12 ps-12 rounded-lg border-primary-green transition ease-in-out duration-150"
+                                            />
+                                            {formik.touched.password &&
+                                                formik.errors.password && (
+                                                    <div className="text-xs text-error">
+                                                        {formik.errors.password}
+                                                    </div>
+                                                )}
                                         </div>
-                                        <input
-                                            type="password"
-                                            placeholder="Password..."
-                                            className="input input-bordered w-full h-12 ps-12 rounded-lg border-primary-green transition ease-in-out duration-150"
-                                        />
                                     </div>
-                                </div>
-                                {/* <div class="flex justify-end mb-3">
-                          <a href="#" class="text-sm text-primary-700">
-                              Lupa password?
-                          </a>
-                      </div> */}
-                                <button className="btn btn-primary text-white text-sm font-semibold px-3 py-2 min-h-fit h-10 font-poppins w-full mb-3">
-                                    Masuk
-                                </button>
+                                    <button
+                                        className="btn btn-primary text-white text-sm font-semibold px-3 py-2 min-h-fit h-10 font-poppins w-full mb-3"
+                                        type="submit"
+                                    >
+                                        Masuk
+                                    </button>
+                                </form>
                             </div>
                             <div className="divider text-sm">ATAU</div>
                             <div>

@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import { AudioRecorder, useAudioRecorder } from "react-audio-voice-recorder";
+import stringSimilarity from "string-similarity";
+import axios from "axios";
 
 // ASSETS
 import memphisCircle from "../../assets/images/assets/eclipse.png";
@@ -141,6 +144,74 @@ export default function MulaiSambung({
             audio.currentTime = 0;
             setIsPlaying(false);
         }
+    };
+
+    const recorderControls = useAudioRecorder();
+
+    const handleRecordingComplete = (audioBlob) => {
+        // Mengirim file audio ke API
+        setIsProcess(true);
+        sendAudioToAPI(audioBlob);
+    };
+
+    const sendAudioToAPI = (audioBlob) => {
+        const formData = new FormData();
+        formData.append("sounds", audioBlob, "audio.wav");
+
+        console.log(audioBlob, formData);
+
+        axios
+            .post(
+                "https://7741-125-164-17-152.ngrok-free.app/api/v1/quran/recognizer",
+                formData,
+                {
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
+                }
+            )
+            .then((response) => {
+                if (response.status === 200) {
+                    console.log("File audio berhasil terkirim");
+                    // Tambahkan logika lainnya jika diperlukan
+
+                    const text = response.data; // Ambil teks dari respons
+                    console.log(text);
+
+                    // Lakukan apa pun yang perlu Anda lakukan dengan teks respons di sini
+                    const sim = stringSimilarity.compareTwoStrings(
+                        text?.message,
+                        ayatDatas?.text?.arab
+                    );
+
+                    console.log("Kesamaan", sim);
+                } else {
+                    console.error("Gagal mengirim file audio");
+                    // Tambahkan logika lainnya jika diperlukan
+                }
+            })
+            .catch((error) => {
+                console.error("Terjadi kesalahan:", error);
+            })
+            .finally(() => {
+                setIsProcess(false);
+            });
+    };
+
+    // const handleRecordingComplete = (audioBlob) => {
+    //     // Di sini Anda dapat mengunduh audio saat rekaman selesai
+    //     downloadAudio(audioBlob, "audio.wav");
+    // };
+
+    const downloadAudio = (audioBlob, fileName) => {
+        const url = URL.createObjectURL(audioBlob);
+        const a = document.createElement("a");
+        a.style.display = "none";
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
     };
 
     useEffect(() => {
@@ -356,14 +427,37 @@ export default function MulaiSambung({
                             </svg>
                         )}
                     </button>
+
+                    <div className="hidden invisible">
+                        <form encType="mutlipart/form-data">
+                            <AudioRecorder
+                                audioTrackConstraints={{
+                                    noiseSuppression: true,
+                                    echoCancellation: true,
+                                }}
+                                onRecordingComplete={(blob) =>
+                                    handleRecordingComplete(blob)
+                                }
+                                recorderControls={recorderControls}
+                            />
+                        </form>
+                    </div>
+
                     <button
                         className={`btn ${
                             isPlaying
                                 ? "btn-accent disabled cursor-not-allowed"
+                                : recorderControls.isRecording
+                                ? "bg-primary-ulgreen hover:bg-primary-lgreen text-primary"
                                 : "btn-primary text-white"
                         } py-4 px-4 mx-2 text-md h-fit min-h-fit`}
                         type="button"
                         disabled={isPlaying}
+                        onClick={
+                            recorderControls.isRecording
+                                ? recorderControls.stopRecording
+                                : recorderControls.startRecording
+                        }
                     >
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -371,6 +465,9 @@ export default function MulaiSambung({
                             fill="currentColor"
                             className={`w-6 h-6 ${
                                 isPlaying ? "text-gray-500" : "text-white"
+                            }${
+                                recorderControls.isRecording &&
+                                " animate-pulse text-red-600"
                             }`}
                         >
                             <path d="M8.25 4.5a3.75 3.75 0 117.5 0v8.25a3.75 3.75 0 11-7.5 0V4.5z" />
