@@ -3,7 +3,7 @@ import Select from "react-select";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useReactiveVar } from "@apollo/client";
-import PropTypes from "prop-types";
+import PropTypes, { oneOfType } from "prop-types";
 
 // LOCAL ASSETS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
@@ -52,6 +52,7 @@ export default function MulaiAwal({
         }
         setIsLoading(false);
     }, [endAyat]);
+    // , formik, startAyat, type
 
     const formik = useFormik({
         initialValues: {
@@ -60,7 +61,7 @@ export default function MulaiAwal({
             method: "acak",
         },
         validationSchema: type === "surah" ? validationSchema : null,
-        onSubmit: async (values) => {
+        onSubmit: (values) => {
             setIsProcess(true);
             setIsLoading(true);
             const currentDate = new Date();
@@ -70,7 +71,7 @@ export default function MulaiAwal({
                 setStartAyat(values.startAyat);
                 setEndAyat(values.endAyat);
                 setMethod(values.method);
-                await getRandomAyatFromSurah(
+                getRandomAyatFromSurah(
                     values.method,
                     values.startAyat,
                     values.endAyat,
@@ -98,7 +99,6 @@ export default function MulaiAwal({
             setIsLoading(false);
             setIsProcess(false);
             setIsReady(true);
-            // console.log(values);
         },
     });
 
@@ -110,7 +110,7 @@ export default function MulaiAwal({
                         ? "Pilih ayat untuk " + currentData.nama
                         : "Bersiap untuk sambung ayat Juz " + currentData.juzId}
                 </p>
-                <p className="text-sm text-gray-500 text-center">
+                <p className="text-sm text-gray-500 text-center dark:text-gray-300">
                     Secara default surah akan dimulai dari ayat pertama hingga
                     terakhir
                 </p>
@@ -150,7 +150,7 @@ export default function MulaiAwal({
                                 <div className="form-control my-1 w-full">
                                     <label
                                         htmlFor="selectAyat"
-                                        className="block text-sm font-medium text-gray-500"
+                                        className="block text-sm font-medium text-gray-500 dark:text-gray-300"
                                     >
                                         Pilih ayat mulai
                                     </label>
@@ -179,7 +179,7 @@ export default function MulaiAwal({
                                 <div className="form-control my-1 w-full">
                                     <label
                                         htmlFor="selectAyat"
-                                        className="block text-sm font-medium text-gray-500"
+                                        className="block text-sm font-medium whitespace-nowrap sm:whitespace-break-spaces text-gray-500 dark:text-gray-300"
                                     >
                                         Pilih ayat terakhir
                                     </label>
@@ -262,7 +262,8 @@ MulaiAwal.propTypes = {
     startAyat: PropTypes.number.isRequired,
     endAyat: PropTypes.number.isRequired,
     type: PropTypes.string.isRequired,
-    currentData: PropTypes.array.isRequired,
+    currentData: PropTypes.oneOfType([PropTypes.array, PropTypes.object])
+        .isRequired,
     getRandomAyatFromSurah: PropTypes.func.isRequired,
     setCurrentRandomAyat: PropTypes.func.isRequired,
     getNextUnfinishedJuz: PropTypes.func.isRequired,

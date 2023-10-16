@@ -27,7 +27,7 @@
 // quranApi.js
 import axios from 'axios';
 
-const BASE_URL = 'https://api.quran.gading.dev/surah';
+const BASE_URL = 'https://quralearn-quran-api.vercel.app/surah';
 
 const fetchData = async (surahId, ayatId) => {
   let apiUrl = BASE_URL;

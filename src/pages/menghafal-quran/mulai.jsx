@@ -8,8 +8,10 @@ import { selectedDataVar } from "../../assets/js/selectedDataState";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import MulaiAwal from "../../components/menghafal-quran/MulaiAwal";
-import quranMain from "../../assets/json/L_quran.json";
 import MulaiMenghafal from "../../components/menghafal-quran/MulaiMenghafal";
+import surahList from "../../assets/json/L_surahList.json";
+import CustomOverlay from "../../components/CustomOverlay";
+// import { fetchData } from "../../assets/js/quranApi";
 
 const customStylesAyat = {
     control: (provided) => ({
@@ -27,6 +29,7 @@ const customStylesAyat = {
 export default function MenghafalQuranMulai() {
     const [isFinished, setIsFinished] = useState(false);
     const [isReady, setIsReady] = useState(false);
+    const [isProcess, setIsProcess] = useState(false);
 
     // CURRENT DATA ITU ISINYA DAFTAR SURAH KALO SURAH, DAN DAFTAR JUZ KALO JUZ
     const [currentSurahName, setCurrentSurahName] = useState("TBD");
@@ -195,19 +198,20 @@ export default function MenghafalQuranMulai() {
 
     const getSurahName = () => {
         const surahRaw = getNextUnfinishedSurahByJuz();
-        const surah = quranMain.data.find(
-            (item) => item.number == surahRaw.surahId
+        const surah = surahList.find(
+            (item) => item.surahId == surahRaw.surahId
         );
-        return surah.name.transliteration.id;
+        return surah.name;
     };
 
     // BUAT DAPETIN AYAT DI SURAH PADA AWAL MULAI
     const getAyatFromSurah = (startAyat, endAyat, surahId) => {
         // GETTING SURAH BY ID
-        const findSurah = quranMain.data.find((it) => it.number === surahId);
+        const surah = surahList.find((item) => item.surahId == surahId);
+        // const { data } = await fetchData(surahId);
 
         // Membatasi endAyat agar tidak melebihi jumlah ayat di Surah tersebut
-        endAyat = Math.min(endAyat, findSurah.numberOfVerses); // findSurah.numberOfVerses
+        endAyat = Math.min(endAyat, surah.ayatCount); // data.numberOfVerses
 
         const selectedAyat = [];
         for (let ayatNumber = startAyat; ayatNumber <= endAyat; ayatNumber++) {
@@ -221,7 +225,7 @@ export default function MenghafalQuranMulai() {
         // Mengubah array angka menjadi objek ayat dengan properti finished
         const selectedAyatObj = selectedAyat.map((number) => ({
             number,
-            audio: findSurah.verses[number - 1].audio.primary,
+            // audio: data.verses[number - 1].audio.primary,
             finished: false,
         }));
 
@@ -270,9 +274,6 @@ export default function MenghafalQuranMulai() {
 
     // Fungsi untuk mendapatkan data JUZ yang belum selesai
     const getNextUnfinishedJuz = () => {
-        const currentDate = new Date();
-        const formattedDate = currentDate.toISOString();
-
         const unfinishedJuz = selectedDatas.data.find((juz) => {
             if (Array.isArray(juz)) {
                 // Jika juz berisi surah-surah
@@ -283,29 +284,11 @@ export default function MenghafalQuranMulai() {
             }
         });
 
-        // if (!unfinishedJuz) {
-        //     // Jika semua juz sudah selesai, cari juz selanjutnya yang selesai
-        //     console.log("Ganti ke yang baru");
-        //     return selectedDatas.data.find((juz) => !juz.finished) || null;
-        // }
-
-        // if (unfinishedJuz) {
-        //     unfinishedJuz.quizStart = formattedDate;
-        // }
-
         return unfinishedJuz;
     };
 
     const getNextUnfinishedSurahByJuz = () => {
-        const currentDate = new Date();
-        const formattedDate = currentDate.toISOString();
-
-        const nextSurah = currentAyat.find((data) => !data.finished);
-        // if (nextSurah) {
-        //     nextSurah.quizStart = formattedDate;
-        // }
-
-        return nextSurah;
+        return currentAyat.find((data) => !data.finished);
     };
 
     const getNextUnfinishedAyat = (ayats) => {
@@ -387,6 +370,7 @@ export default function MenghafalQuranMulai() {
 
     return (
         <>
+            <CustomOverlay visible={isProcess} />
             <Navbar />
 
             <section className="bg-primary-green relative dark:bg-green-600">
@@ -485,6 +469,7 @@ export default function MenghafalQuranMulai() {
                         setRepeats,
                         showAyatPerPage,
                         setShowAyatPerPage,
+                        setIsProcess,
                     }}
                 />
             ) : (
@@ -501,8 +486,7 @@ export default function MenghafalQuranMulai() {
                         getAyatFromSurah,
                         setCurrentAyat,
                         selectedDatas,
-                        currentAyat,
-                        getUnfinishedSurahIndex,
+                        setIsProcess,
                     }}
                 />
             )}

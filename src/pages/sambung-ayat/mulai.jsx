@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { useReactiveVar } from "@apollo/client";
 import Select from "react-select";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 // ASSETS
 import memphisCircle from "../../assets/images/assets/eclipse.png";
 
 // LOCAL COMPS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
-import { fetchData } from "../../assets/js/quranApi";
+// import { fetchData } from "../../assets/js/quranApi";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 import MulaiSambung from "../../components/sambung-ayat/MulaiSambung";
@@ -123,6 +123,8 @@ export default function SambungAyatMulai() {
 
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
+    const location = useLocation();
+    const receivedData = location.state;
 
     // UNTUK MENGHANDLE KE AYAT SELANJUTNYA PADA SURAH ATAU JUZ
     const nextSurahHandler = () => {
@@ -170,7 +172,9 @@ export default function SambungAyatMulai() {
                 // JIKA GADAPET DATA YANG BELUM SELESAI MAKA
                 selectedDatas.quizEnd = formattedDate;
                 setIsFinished(true);
-                navigate("/sambung-ayat/hasil");
+                navigate("/sambung-ayat/hasil", {
+                    state: { accessible: true },
+                });
             }
             // });
         } else if (
@@ -202,7 +206,9 @@ export default function SambungAyatMulai() {
                 // JIKA GADAPET DATA YANG BELUM SELESAI MAKA
                 selectedDatas.quizEnd = formattedDate;
                 setIsFinished(true);
-                navigate("/sambung-ayat/hasil");
+                navigate("/sambung-ayat/hasil", {
+                    state: { accessible: true },
+                });
             }
         }
     };
@@ -212,7 +218,7 @@ export default function SambungAyatMulai() {
     // =======================
 
     // BUAT DAPETIN AYAT RANDOM DI SURAH
-    const getRandomAyatFromSurah = async (
+    const getRandomAyatFromSurah = (
         method = "acak",
         minStartAyat,
         maxEndAyat,
@@ -247,7 +253,7 @@ export default function SambungAyatMulai() {
         }
 
         // GETTING SURAH BY ID
-        const { data } = await fetchData(surahId);
+        // const { data } = await fetchData(surahId);
 
         // Menghitung jumlah ayat yang akan diambil secara acak
         const numberOfAyatToGet =
@@ -288,7 +294,7 @@ export default function SambungAyatMulai() {
         // Mengubah array angka menjadi objek ayat dengan properti finished
         const selectedAyatObj = selectedAyat.map((number) => ({
             number,
-            audio: data.verses[number - 1].audio.primary,
+            // audio: data.verses[number - 1].audio.primary,
             finished: false,
         }));
 
@@ -380,6 +386,8 @@ export default function SambungAyatMulai() {
                 jumlahAyatPerJuz,
                 jumlahAyatPerJuzFinished,
             };
+
+            console.log("Hasil akhir: ", result);
         } else {
             // AYAT PADA SURAH
             const jumlahAyatPerSurah = {};
@@ -402,58 +410,57 @@ export default function SambungAyatMulai() {
                 jumlahAyatPerSurah,
                 jumlahAyatPerSurahFinished,
             };
+
+            console.log("Hasil akhir: ", result);
         }
     };
 
     useEffect(() => {
         document.title = "Sambung ayat | QuraLearn";
 
-        const fetchData = async () => {
-            if (
-                selectedDatas.type === "surah" ||
-                selectedDatas.type === "juz"
-            ) {
-                let nextUnfinishedSurah, nextUnfinishedJuz;
+        if (!receivedData?.accessible) {
+            navigate("/sambung-ayat");
+        }
 
-                // console.log(selectedDatas);
-                // DAPETIN DATA SURAH YANG BELUM SELESAI
-                // {
-                //  id: int,
-                //  ayatStart: int,
-                //  ayatEnd: int,
-                // }
-                if (selectedDatas.type === "surah") {
-                    nextUnfinishedSurah = await getNextUnfinishedSurah();
-                } else if (selectedDatas.type === "juz") {
-                    nextUnfinishedJuz = await getNextUnfinishedJuz();
-                }
+        if (selectedDatas.type === "surah" || selectedDatas.type === "juz") {
+            let nextUnfinishedSurah, nextUnfinishedJuz;
 
-                if (nextUnfinishedSurah) {
-                    // JIKA ADA DATA SURAH YANG BELUM SELESAI
-                    setCurrentData(nextUnfinishedSurah);
-                    // SEMUA DATA DIBAWAH ITU UNTUK DIPAKE DI COMPONENT MULAIAWAL
-                    setCurrentSurahId(parseInt(nextUnfinishedSurah.id));
-                    setStartAyat(1);
-                    setEndAyat(parseInt(nextUnfinishedSurah.ayatEnd));
-                } else if (nextUnfinishedJuz) {
-                    // JIKA ADA DATA JUZ YANG BELUM SELESAI
-                    setCurrentData(nextUnfinishedJuz);
-                    setCurrentJuzId(parseInt(nextUnfinishedJuz.juzId));
-                } else {
-                    // JIKA SEMUA SURAH/JUZ TELAH SELESAI
-                    setIsFinished(true);
-                    console.log("Semua data telah selesai.");
-                }
+            // console.log(selectedDatas);
+            // DAPETIN DATA SURAH YANG BELUM SELESAI
+            // {
+            //  id: int,
+            //  ayatStart: int,
+            //  ayatEnd: int,
+            // }
+            if (selectedDatas.type === "surah") {
+                nextUnfinishedSurah = getNextUnfinishedSurah();
+            } else if (selectedDatas.type === "juz") {
+                nextUnfinishedJuz = getNextUnfinishedJuz();
             }
-        };
 
-        fetchData();
+            if (nextUnfinishedSurah) {
+                // JIKA ADA DATA SURAH YANG BELUM SELESAI
+                setCurrentData(nextUnfinishedSurah);
+                // SEMUA DATA DIBAWAH ITU UNTUK DIPAKE DI COMPONENT MULAIAWAL
+                setCurrentSurahId(parseInt(nextUnfinishedSurah.id));
+                setStartAyat(1);
+                setEndAyat(parseInt(nextUnfinishedSurah.ayatEnd));
+            } else if (nextUnfinishedJuz) {
+                // JIKA ADA DATA JUZ YANG BELUM SELESAI
+                setCurrentData(nextUnfinishedJuz);
+                setCurrentJuzId(parseInt(nextUnfinishedJuz.juzId));
+            } else {
+                // JIKA SEMUA SURAH/JUZ TELAH SELESAI
+                setIsFinished(true);
+                console.log("Semua data telah selesai.");
+            }
+        }
     }, []);
+    // getNextUnfinishedJuz, getNextUnfinishedSurah, navigate, receivedData?.accessible, selectedDatas.type
 
     return (
         <>
             <CustomOverlay visible={isProcess} />
-
             <Navbar />
 
             <section className="bg-primary-green relative dark:bg-green-600">

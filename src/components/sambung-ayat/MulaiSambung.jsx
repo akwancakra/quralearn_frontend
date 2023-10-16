@@ -18,11 +18,11 @@ export default function MulaiSambung({
     const [isErrorFetch, setIsErrorFetch] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [loadingButton, setLoadingButton] = useState(true);
+    const [isPlaying, setIsPlaying] = useState(false);
 
     const [showText, setShowText] = useState(true);
     const [ayatDatas, setAyatDatas] = useState([]);
     const [currentAyat, setCurrentAyat] = useState([]);
-    const [isPlaying, setIsPlaying] = useState(false);
     const [audioUrl, setAudioUrl] = useState("");
 
     const nextAyatHandler = () => {
@@ -34,7 +34,7 @@ export default function MulaiSambung({
             nextSurahHandler();
 
             const nextUnfinishedAyat = getNextRandomAyat();
-            // console.log("=====================", nextUnfinishedAyat);
+            console.log("=====================", nextUnfinishedAyat);
 
             if (nextUnfinishedAyat) {
                 setCurrentAyat(nextUnfinishedAyat);
@@ -55,7 +55,7 @@ export default function MulaiSambung({
     };
 
     useEffect(() => {
-        // Pastikan currentAyat tidak kosong dan currentSurah berubah
+        setLoadingButton(true);
         setIsLoading(true);
         const fetchDataAsync = async () => {
             if (!currentAyat || currentAyat?.length <= 0) {
@@ -82,8 +82,9 @@ export default function MulaiSambung({
                     setIsErrorFetch(true);
                 }
 
+                console.log(ayat);
                 if (ayat) {
-                    setAudioUrl(currentAyat.audio);
+                    setAudioUrl(ayat?.audio?.primary);
                     setAyatDatas(ayat);
                     setIsLoading(false);
                     setLoadingButton(false);
@@ -95,6 +96,9 @@ export default function MulaiSambung({
     }, [currentAyat, currentSurahId]);
 
     const refetchIfError = async () => {
+        setIsLoading(true);
+        setLoadingButton(true);
+
         let ayat;
         try {
             const { data } = await fetchData(
@@ -104,14 +108,12 @@ export default function MulaiSambung({
             ayat = data;
             setIsErrorFetch(false);
         } catch (error) {
-            setIsErrorFetch(true);
-            setTimeout(() => {
-                setIsErrorFetch(false); // Mengatur isErrorFetch menjadi false setelah 3 detik
-            }, 3000); // 3000 milidetik = 3 detik
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+            setIsErrorFetch(false);
         }
 
         if (ayat) {
-            setAudioUrl(currentAyat.audio);
+            setAudioUrl(ayat?.audio?.primary);
             setAyatDatas(ayat);
             setIsLoading(false);
             setLoadingButton(false);
@@ -313,7 +315,7 @@ export default function MulaiSambung({
             <div className="flex justify-center items-start">
                 <div className="w-fit">
                     <button
-                        className="btn py-2 px-2 text-sm h-fit min-h-fit me-2 bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:hidden"
+                        className="btn py-2 px-2 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:hidden"
                         type="button"
                         onClick={() => setShowText(!showText)}
                     >
@@ -382,11 +384,10 @@ export default function MulaiSambung({
                                 : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
                         } py-2 px-2 text-sm h-fit min-h-fit me-2`}
                         type="button"
-                        disabled={isLoading}
+                        disabled={loadingButton || isLoading}
                         onClick={() =>
                             !isLoading && isPlaying ? stopSound() : handlePlay()
                         }
-                        // disabled={isPlaying}
                     >
                         {isPlaying ? (
                             <svg
@@ -444,8 +445,13 @@ export default function MulaiSambung({
             {isErrorFetch && (
                 <div className="fixed bottom-3 right-3 shadow-md">
                     <button
-                        className="btn btn-primary rounded-md"
-                        onClick={refetchIfError}
+                        className={`btn ${
+                            isLoading || loadingButton
+                                ? "btn-accent"
+                                : "btn-primary"
+                        } rounded-md dark:bg-primary-ulgreen dark:text-primary dark:hover:bg-primary-lgreen`}
+                        disabled={isLoading || loadingButton}
+                        onClick={async () => await refetchIfError()}
                     >
                         Refresh data
                     </button>

@@ -1,4 +1,7 @@
 import { useEffect } from "react";
+import PropTypes from "prop-types";
+
+// LOCAL ASSETS
 import bgShare from "../../assets/images/assets/bg-tebak-surah.png";
 
 export default function ImageGenModal({
@@ -58,3 +61,10 @@ export default function ImageGenModal({
         </dialog>
     );
 }
+
+ImageGenModal.propTypes = {
+    hideModalGene: PropTypes.func.isRequired,
+    resultRef: PropTypes.object.isRequired,
+    data: PropTypes.object.isRequired,
+    handleDownloadClick: PropTypes.func.isRequired,
+};

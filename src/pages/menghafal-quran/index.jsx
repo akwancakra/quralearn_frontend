@@ -12,7 +12,7 @@ import Navbar from "../../components/Navbar";
 import { selectedDataVar } from "../../assets/js/selectedDataState";
 import { useNavigate } from "react-router-dom";
 import juzLists from "../../assets/json/L_juzList.json";
-import { fetchData } from "../../assets/js/quranApi";
+import surahLists from "../../assets/json/L_surahList.json";
 
 export default function MenghafalQuran() {
     const [surahData, setSurahData] = useState([]);
@@ -45,7 +45,7 @@ export default function MenghafalQuran() {
     };
 
     const getSurahDataById = (surahId) => {
-        return surahData.find((surah) => surah.number === surahId);
+        return surahData.find((surah) => surah.surahId === surahId);
     };
 
     const getMaxDisplayItems = (type) => {
@@ -101,14 +101,15 @@ export default function MenghafalQuran() {
             } else if (tabBy == "surah") {
                 const surahId = parseInt(checkboxId, 10);
                 const surahData = getSurahDataById(surahId);
+                console.log(surahData, surahId);
 
                 return {
                     id: surahId,
-                    surahStart: surahData.number,
+                    surahStart: surahData.surahId,
                     ayatStart: 1,
-                    ayatEnd: surahData.numberOfVerses,
-                    tempatTurun: surahData.revelation.id,
-                    nama: surahData.name.transliteration.id,
+                    ayatEnd: surahData.ayatCount,
+                    tempatTurun: surahData?.revelation,
+                    nama: surahData.name,
                     finished: false,
                 };
             }
@@ -163,21 +164,11 @@ export default function MenghafalQuran() {
         document.title = "Menghafal Qur'an | QuraLearn";
 
         // Menggunakan Promise.all untuk menunggu kedua operasi selesai
-        Promise.all([
-            fetchData(),
-            (async () => {
-                const sambungHistory =
-                    JSON.parse(localStorage.getItem("menghafal-quran")) || [];
-                setHitories(sambungHistory);
-            })(),
-        ])
-            .then(([result]) => {
-                setSurahData(result.data);
-                setIsLoading(false); // Setelah kedua operasi selesai, atur isLoading menjadi false
-            })
-            .catch((error) => {
-                console.error(error);
-            });
+        const sambungHistory =
+            JSON.parse(localStorage.getItem("menghafal-quran")) || [];
+        setHitories(sambungHistory);
+        setSurahData(surahLists);
+        setIsLoading(false); // Setelah kedua operasi selesai, atur isLoading menjadi false
     }, []);
 
     // const {
@@ -293,26 +284,21 @@ export default function MenghafalQuran() {
                                     surahData
                                         .slice(0, visibleSurahCount)
                                         .map((surah) => (
-                                            <div key={surah.number}>
+                                            <div key={surah.surahId}>
                                                 <input
                                                     type="checkbox"
-                                                    id={surah.number}
+                                                    id={surah.surahId}
                                                     className="hidden peer"
                                                 />
                                                 <label
-                                                    htmlFor={surah.number}
+                                                    htmlFor={surah.surahId}
                                                     className="group border cursor-pointer border-gray-300 px-3 py-4 rounded-md flex justify-between transition-all ease-in-out hover:border-primary-green peer-checked:border-primary-dgreen peer-checked:text-primary-green dark:border-gray-500 dark:hover:border-green-400 dark:peer-checked:border-green-300 dark:peer-checked:text-green-400"
                                                 >
                                                     <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
-                                                        {
-                                                            surah.name
-                                                                .transliteration
-                                                                .id
-                                                        }
+                                                        {surah.name}
                                                     </p>
                                                     <p className="text-sm sm:text-base">
-                                                        {surah.numberOfVerses}{" "}
-                                                        ayat
+                                                        {surah.ayatCount} ayat
                                                     </p>
                                                 </label>
                                             </div>

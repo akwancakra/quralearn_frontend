@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
 import Select from "react-select";
 import { useReactiveVar } from "@apollo/client";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
 
 // LOCAL COMPS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
 import HelpModal from "../../components/modals/HelpModal";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
-import quranMain from "../../assets/json/L_quran.json";
 import juzLists from "../../assets/json/L_juzList.json";
 import ResultQuestion from "../../components/tebak-surah/ResultQuestion";
+import { fetchData } from "../../assets/js/quranApi";
+import CustomOverlay from "../../components/CustomOverlay";
+import surahList from "../../assets/json/L_surahList.json";
 
 const getWidthStyles = (width) => ({
     control: (provided) => ({
@@ -31,17 +34,22 @@ const customStylesMetode1 = getWidthStyles("220px"); // Contoh lebar 220px
 const customStylesMetode2 = getWidthStyles("350px"); // Contoh lebar 150px
 
 export default function TebakSurahMulai() {
+    const [isErrorFetch, setIsErrorFetch] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const [loadingButton, setLoadingButton] = useState(true);
+    const [isPlaying, setIsPlaying] = useState(false);
+    const [isProcess, setisProcess] = useState(false);
+
     const [selectedOption, setSelectedOption] = useState(null);
     const [modalVisible, setModalVisible] = useState(false);
     const [title, setTitle] = useState("");
     const [allGroupedSurahs, setAllGroupedSurahs] = useState([]);
     const [currentAyat, setCurrentAyat] = useState([]);
 
-    const [isLoading, setIsLoading] = useState(true);
-    const [loadingButton, setLoadingButton] = useState(true);
     const [currentAyatData, setCurrentAyatData] = useState([]);
-    const [isPlaying, setIsPlaying] = useState(false);
     const [audioUrl, setAudioUrl] = useState("");
+    const [oldAudioUrl, setOldAudioUrl] = useState("");
+    const [audio, setAudio] = useState(null);
 
     const [isPaused, setIsPaused] = useState(false);
     const [isDone, setIsDone] = useState(false);
@@ -49,6 +57,8 @@ export default function TebakSurahMulai() {
     // const reactSelectRef = useRef();
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
+    const location = useLocation();
+    const receivedData = location.state;
 
     const groupedOptions = juzLists.map((juz) => {
         const options = allGroupedSurahs[juz.id] || [];
@@ -86,7 +96,8 @@ export default function TebakSurahMulai() {
         }
 
         // GETTING SURAH BY ID
-        const findSurah = quranMain.data.find((it) => it.number === surahId);
+        // const surah = surahList.find((item) => item.surahId == surahId);
+        // const { data } = await fetchData(surahId);
 
         // Menghitung jumlah ayat yang akan diambil secara acak
         const numberOfAyatToGet =
@@ -144,7 +155,7 @@ export default function TebakSurahMulai() {
                 juzId, // Menggunakan juzId dari blok .map
                 surahId,
                 number, // Menggunakan number dari blok .map
-                audio: findSurah.verses[number - 1].audio.primary,
+                // audio: surah.verses[number - 1].audio.primary,
                 finished: false,
                 correct: null,
                 attempts: 0,
@@ -172,17 +183,16 @@ export default function TebakSurahMulai() {
     const groupSurahsByJuz = (juzData) => {
         const surahsByJuz = {};
 
-        juzData.forEach((juz) => {
+        // Gunakan map untuk menjalankan operasi async
+        juzData.map((juz) => {
             const surahsInJuzOpt = [];
             for (let i = juz.surahStart; i <= juz.surahEnd; i++) {
-                const surahInfo = quranMain.data.find(
-                    (surah) => surah.number === i
-                );
+                const surah = surahList.find((item) => item.surahId == i);
 
-                if (surahInfo) {
+                if (surah) {
                     const surahLabel = {
                         value: i,
-                        label: i + ". " + surahInfo.name.transliteration.id,
+                        label: i + ". " + surah.name,
                     };
                     surahsInJuzOpt.push(surahLabel);
                 }
@@ -197,26 +207,28 @@ export default function TebakSurahMulai() {
     const allSurahsInJuz = (juzData) => {
         const surahsByJuz = [];
 
-        juzData.forEach((juz) => {
+        // Gunakan map untuk menjalankan operasi async
+        // const promises =
+        juzData.map((juz) => {
             for (let i = juz.surahStart; i <= juz.surahEnd; i++) {
-                const surahInfo = quranMain.data.find(
-                    (surah) => surah.number === i
-                );
+                const surah = surahList.find((item) => item.surahId == i);
+                // const { data } = await fetchData(i);
 
-                if (surahInfo) {
+                if (surah) {
                     surahsByJuz.push({
-                        id: surahInfo.number,
-                        numberOfVerses: surahInfo.numberOfVerses,
+                        id: surah.surahId,
+                        numberOfVerses: surah.ayatCount,
                         ayatStart: i == juz.surahStart ? juz.ayatStart : 1,
                         ayatEnd:
-                            i == juz.surahEnd
-                                ? juz.ayatEnd
-                                : surahInfo.numberOfVerses,
+                            i == juz.surahEnd ? juz.ayatEnd : surah.ayatCount,
                         finished: false,
                     });
                 }
             }
         });
+
+        // Tunggu semua promise selesai dan kumpulkan hasilnya
+        // await Promise.all(promises);
 
         return surahsByJuz;
     };
@@ -225,7 +237,8 @@ export default function TebakSurahMulai() {
     const getAyats = (surahData) => {
         const allAyat = [];
 
-        surahData.forEach((surah) => {
+        // await Promise.all(
+        surahData.map((surah) => {
             const ayatForSurah = getAyatFromSurah(
                 surah.ayatStart,
                 surah.ayatEnd,
@@ -233,6 +246,7 @@ export default function TebakSurahMulai() {
             );
             allAyat.push(...ayatForSurah);
         });
+        // );
 
         // Kelompokkan data berdasarkan juzId
         const groupedData = allAyat.reduce((acc, ayat) => {
@@ -262,15 +276,6 @@ export default function TebakSurahMulai() {
         if (selectedDatas.method === "acak") {
             return shuffleArray(trimmedAndShuffledAyatData);
         }
-
-        // if (selectedDatas.data.length > 1) {
-        //     // Filter data yang surahId < 78
-        //     const filteredData = allAyat.filter((ayat) => ayat.surahId < 78);
-        //     // Gabungkan data yang surahId >= 78 dan urutkan berdasarkan surahId
-        //     return filteredData
-        //         .concat(getJuz30Data)
-        //         .sort((a, b) => a.surahId - b.surahId);
-        // }
 
         // Urutkan berdasarkan surahId
         return trimmedAndShuffledAyatData;
@@ -319,58 +324,59 @@ export default function TebakSurahMulai() {
     };
 
     // BUAT DAPETIN AYAT PADA SURAH TERTENTU
-    const getDetilAyat = (surahId, ayatId) => {
+    const getDetilAyat = async (surahId, ayatId) => {
         // Temukan surah dengan surahId yang sesuai
-        const surah = quranMain.data.find((item) => item.number === surahId);
+        const { data } = await fetchData(surahId, ayatId);
 
-        if (!surah) {
-            return null; // Surah tidak ditemukan
-        }
-
-        // Temukan ayat dengan ayatId yang sesuai dalam surah tersebut
-        const ayat = surah.verses.find(
-            (verse) => verse.number.inSurah === ayatId
-        );
-
-        if (!ayat) {
-            return null; // Ayat tidak ditemukan dalam surah
-        }
-
-        return { ...ayat, surahId };
+        return { ...data, surahId };
     };
 
     // ========================
     // PLAYING AUDIO
     // ========================
-    const playSound = (audio, numberOfTimes = 1) => {
+    const playSound = (numberOfTimes = 1) => {
+        setIsPlaying(true); // Toggle the playing state
+        setOldAudioUrl(audioUrl);
+
         let playCount = 0;
-        setIsPlaying(true);
+        if (!isPlaying) {
+            if (!audio || audioUrl != oldAudioUrl) {
+                const newAudio = new Audio(audioUrl);
+                setAudio(newAudio);
 
-        const handleAudioEnded = () => {
-            playCount++;
-            if (playCount < numberOfTimes) {
+                newAudio.addEventListener("ended", () => {
+                    if (numberOfTimes > 1) {
+                        playCount++;
+                        if (playCount < numberOfTimes) {
+                            newAudio.play();
+                        } else {
+                            setIsPlaying(false);
+                        }
+                    }
+                });
+
+                newAudio.play();
+            } else if (audio && audioUrl == oldAudioUrl) {
+                // Gunakan audio yang sudah ada
+                audio.addEventListener("ended", () => {
+                    if (numberOfTimes > 1) {
+                        playCount++;
+                        if (playCount < numberOfTimes) {
+                            audio.play();
+                        } else {
+                            setIsPlaying(false);
+                        }
+                    }
+                });
+
                 audio.play();
-            } else {
-                audio.removeEventListener("ended", handleAudioEnded);
-                setIsPlaying(false);
             }
-        };
-
-        audio.addEventListener("ended", handleAudioEnded);
-
-        // Mulai pemutaran audio pertama
-        audio.play();
-    };
-
-    const playingSound = (repeatTimes = 1) => {
-        const audio = document.getElementById("audioPlayer");
-
-        playSound(audio, repeatTimes);
+        } else {
+            audio.pause();
+        }
     };
 
     const stopSound = () => {
-        const audio = document.getElementById("audioPlayer");
-
         if (audio) {
             audio.pause();
             audio.currentTime = 0;
@@ -425,84 +431,140 @@ export default function TebakSurahMulai() {
         });
     };
 
-    const initializeNextAyat = () => {
-        if (currentAyat.length > 1) {
-            const nextAyat = getNextUnfinishedAyat();
+    const refetchIfError = async () => {
+        setIsLoading(true);
+        setLoadingButton(true);
+        setisProcess(true);
 
-            // LANGSUNG DAPETIN
-            if (nextAyat) {
-                const currentDate = new Date();
-                const formattedDate = currentDate.toISOString();
+        try {
+            await initializeNextAyat();
 
-                const currAyat = getDetilAyat(
-                    nextAyat?.surahId,
-                    nextAyat?.number
-                );
+            setIsErrorFetch(false);
+            setisProcess(false);
+        } catch (error) {
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+            setIsErrorFetch(true);
+            setisProcess(false);
+        }
+    };
 
-                currentAyat.map((ayat) => {
-                    if (
-                        ayat.surahId === currAyat.surahId &&
-                        ayat.number === currAyat.number.inSurah
-                    ) {
-                        // Ubah attempt menjadi 1 dan correct menjadi true
-                        ayat.quizStart = formattedDate;
+    const initializeNextAyat = async () => {
+        setIsLoading(true);
+        try {
+            if (currentAyat.length > 1) {
+                const nextAyat = getNextUnfinishedAyat();
+
+                // LANGSUNG DAPETIN
+                if (nextAyat) {
+                    const currentDate = new Date();
+                    const formattedDate = currentDate.toISOString();
+
+                    const currAyat = await getDetilAyat(
+                        nextAyat?.surahId,
+                        nextAyat?.number
+                    );
+
+                    currentAyat.map((ayat) => {
+                        if (
+                            ayat.surahId === currAyat.surahId &&
+                            ayat.number === currAyat.number.inSurah
+                        ) {
+                            // Ubah attempt menjadi 1 dan correct menjadi true
+                            ayat.quizStart = formattedDate;
+                        }
+                    });
+
+                    if (currAyat) {
+                        setAudioUrl(currAyat.audio.primary);
+                        setCurrentAyatData(currAyat);
+                        setIsLoading(false);
+                        setLoadingButton(false);
+                        setIsErrorFetch(false);
                     }
-                });
 
-                if (currAyat) {
-                    setAudioUrl(currAyat.audio.primary);
-                    setCurrentAyatData(currAyat);
-                    setIsLoading(false);
-                    setLoadingButton(false);
+                    setIsPaused(false);
+                } else {
+                    setIsDone(true);
+                    setIsErrorFetch(false);
+
+                    const currentDate = new Date();
+                    const formattedDate = currentDate.toISOString();
+                    selectedDatas.quizEnd = formattedDate;
+                    selectedDatas.finished = true;
+
+                    navigate("/tebak-surah/hasil", {
+                        state: { currentAyat, title, accessible: true },
+                    });
                 }
-
-                setIsPaused(false);
-            } else {
-                setIsDone(true);
-
-                const currentDate = new Date();
-                const formattedDate = currentDate.toISOString();
-                selectedDatas.quizEnd = formattedDate;
-                selectedDatas.finished = true;
-
-                navigate("/tebak-surah/hasil", {
-                    state: { currentAyat, title },
-                });
             }
+        } catch (error) {
+            setIsLoading(false);
+            setLoadingButton(false);
+            setIsErrorFetch(true);
+            console.error("Ada masalah", error);
+            throw error; // Melemparkan kembali error untuk penanganan lebih lanjut
         }
     };
 
     useEffect(() => {
         document.title = "Tebak surah | QuraLearn";
 
-        if (currentAyat.length < 1) {
-            const groupedSurahs = groupSurahsByJuz(selectedDatas.data);
-            const newTitle = createJuzTitle();
-            setTitle(newTitle);
-            setAllGroupedSurahs(groupedSurahs);
+        // NTAR DIGANTI PAKE LOCAL STATE MANAGEMENT
+        if (!receivedData?.accessible) {
+            navigate("/tebak-surah");
+        }
 
-            const allSurahs = allSurahsInJuz(selectedDatas.data);
-            if (allSurahs) {
-                const allRandomAyats = getAyats(allSurahs);
-                setCurrentAyat(allRandomAyats);
-                // console.log(allRandomAyats);
-            }
+        setisProcess(true);
+        function fetchData() {
+            try {
+                if (currentAyat.length < 1) {
+                    const groupedSurahs = groupSurahsByJuz(selectedDatas.data);
+                    const newTitle = createJuzTitle();
+                    setTitle(newTitle);
+                    setAllGroupedSurahs(groupedSurahs);
 
-            // NTAR DIGANTI PAKE LOCAL STATE MANAGEMENT
-            if (selectedDatas?.finished) {
-                navigate("/tebak-surah/hasil", {
-                    state: { currentAyat, title },
-                });
+                    const allSurahs = allSurahsInJuz(selectedDatas.data);
+                    if (allSurahs) {
+                        const allRandomAyats = getAyats(allSurahs);
+                        setCurrentAyat(allRandomAyats);
+                    }
+
+                    // NTAR DIGANTI PAKE LOCAL STATE MANAGEMENT
+                    if (selectedDatas?.finished) {
+                        navigate("/tebak-surah/hasil", {
+                            state: { currentAyat, title, accessible: true },
+                        });
+                    }
+                }
+            } catch (error) {
+                // Tangani kesalahan jika diperlukan
+                console.error("Ada masalah", error);
+                setIsLoading(false);
+                setLoadingButton(false);
+                setIsErrorFetch(true);
+            } finally {
+                setisProcess(false);
             }
         }
+
+        fetchData();
     }, []);
 
     useEffect(() => {
-        initializeNextAyat();
+        async function fetchData() {
+            await initializeNextAyat();
+            if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+            }
+        }
+
+        fetchData();
     }, [currentAyat]);
 
     return (
         <>
+            <CustomOverlay visible={isProcess || isLoading} />
             <Navbar />
 
             <section className="bg-primary-green relative dark:bg-green-600">
@@ -517,9 +579,13 @@ export default function TebakSurahMulai() {
                 <div className="container mx-auto py-10 px-2 sm:px-0">
                     <div className="text-white flex items-center gap-2 mb-5">
                         <div>
-                            <p className="font-poppins font-semibold mb-2 text-3xl md:text-5xl">
-                                {title}
-                            </p>
+                            {isErrorFetch || isLoading || loadingButton ? (
+                                <Skeleton className="h-9 w-80 sm:w-44" />
+                            ) : (
+                                <p className="font-poppins font-semibold mb-2 text-3xl md:text-5xl">
+                                    {title}
+                                </p>
+                            )}
                         </div>
                     </div>
                     <div className="sm:flex">
@@ -535,9 +601,7 @@ export default function TebakSurahMulai() {
                 </div>
             </section>
 
-            {isDone ? (
-                <p className="text-center">Sudah selesai semua coy</p>
-            ) : (
+            {!isDone && (
                 <section className="container mx-auto my-10 p-2 sm:p-0">
                     <div className="flex justify-center items-center mb-5">
                         {/* <button
@@ -600,12 +664,20 @@ export default function TebakSurahMulai() {
                     <div className="flex justify-end items-start mb-5">
                         <div>
                             {!isLoading ? (
-                                <p className={`text-3xl text-end sm:text-4xl`}>
-                                    {currentAyatData.text.arab}
-                                </p>
+                                !isErrorFetch ? (
+                                    <p
+                                        className={`text-3xl text-end sm:text-4xl`}
+                                    >
+                                        {currentAyatData?.text?.arab}
+                                    </p>
+                                ) : (
+                                    <div className="flex flex-col justify-end w-60 sm:w-96">
+                                        <Skeleton className="h-10" />
+                                    </div>
+                                )
                             ) : (
                                 <div className="flex flex-col justify-end w-60 sm:w-96">
-                                    <Skeleton height={24} />
+                                    <Skeleton className="h-10" />
                                 </div>
                             )}
                         </div>
@@ -618,21 +690,30 @@ export default function TebakSurahMulai() {
                             Bantuan
                         </button>
                         <button
-                            className={`btn bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400 py-2 px-2 text-sm h-fit min-h-fit me-2`}
+                            className={`btn ${
+                                loadingButton || isLoading || isErrorFetch
+                                    ? "btn-accent bg-gray-400 cursor-not-allowed"
+                                    : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
+                            } py-2 px-2 text-sm h-fit min-h-fit me-2`}
                             type="button"
+                            disabled={
+                                loadingButton || isLoading || isErrorFetch
+                            }
                             onClick={() =>
-                                loadingButton || isLoading || isPlaying
-                                    ? stopSound()
-                                    : playingSound()
+                                isPlaying ? stopSound() : playSound()
                             }
                         >
-                            {loadingButton || isLoading || isPlaying ? (
+                            {isPlaying ? (
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
                                     width="16"
                                     height="16"
                                     fill="currentColor"
-                                    className="bi bi-stop-circle w-5 h-5 text-primary-green dark:text-white"
+                                    className={`bi bi-stop-circle w-6 h-6 ${
+                                        isLoading || loadingButton
+                                            ? "text-gray-500"
+                                            : "text-primary-green dark:text-white"
+                                    }`}
                                     viewBox="0 0 16 16"
                                 >
                                     <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
@@ -645,7 +726,11 @@ export default function TebakSurahMulai() {
                                     viewBox="0 0 24 24"
                                     strokeWidth="1.5"
                                     stroke="currentColor"
-                                    className={`bi bi-repeat w-5 h-5 text-primary-green dark:text-white`}
+                                    className={`bi bi-repeat w-6 h-6 ${
+                                        isLoading || loadingButton
+                                            ? "text-gray-500"
+                                            : "text-primary-green dark:text-white"
+                                    }`}
                                 >
                                     <path
                                         strokeLinecap="round"
@@ -670,6 +755,7 @@ export default function TebakSurahMulai() {
                                 isLoading,
                                 isPlaying,
                                 initializeNextAyat,
+                                isErrorFetch,
                             }}
                         />
                     ) : (
@@ -705,13 +791,29 @@ export default function TebakSurahMulai() {
             )}
 
             {/* AUDIO HERE */}
-            <audio
+            {/* <audio
                 id="audioPlayer"
                 className="hidden"
                 onCanPlay={() => setIsLoading(false)}
                 src={audioUrl}
                 preload="auto"
-            />
+            /> */}
+
+            {isErrorFetch && (
+                <div className="fixed bottom-3 right-3 shadow-md z-[200]">
+                    <button
+                        className={`btn ${
+                            isLoading || loadingButton
+                                ? "btn-ghost disabled cursor-not-allowed"
+                                : "btn-primary dark:bg-primary-ulgreen dark:text-primary dark:hover:bg-primary-lgreen"
+                        } rounded-md`}
+                        disabled={isLoading || loadingButton}
+                        onClick={async () => await refetchIfError()}
+                    >
+                        Refresh data
+                    </button>
+                </div>
+            )}
 
             {modalVisible && <HelpModal {...{ hideModal }} />}
 

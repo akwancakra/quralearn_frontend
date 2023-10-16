@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import Select from "react-select";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import PropTypes, { oneOfType } from "prop-types";
 
 // LOCAL ASSETS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
-import quranMain from "../../assets/json/L_quran.json";
+import { fetchData } from "../../assets/js/quranApi";
+import surahList from "../../assets/json/L_surahList.json";
 
 const validationSchema = Yup.object().shape({
     startAyat: Yup.number().required("Pilih ayat mulai"),
@@ -29,48 +31,18 @@ export default function MulaiAwal({
     getAyatFromSurah,
     setCurrentAyat,
     selectedDatas,
-    currentAyat,
-    getUnfinishedSurahIndex,
+    setIsProcess,
 }) {
+    const [isLoading, setIsLoading] = useState(true);
     const [optionsAyat, setOptionsAyat] = useState([]);
 
     // FOR JUZ ONLY
     const getAllAyatSurahByJuz = () => {
-        // const filteredData = selectedDatas.data.filter(
-        //     (item) => item.id === juzId
-        // );
-
-        // const surahDatas = filteredData.flatMap((item) => {
-        //     return Array.from({ length: item.surahCount }, (_, index) => {
-        //         const surahId = item.surahStart + index;
-        //         const findSurah = quranMain.data.find(
-        //             (it) => it.number === surahId
-        //         );
-        //         const ayatStart =
-        //             surahId === item.surahStart ? item.ayatStart : 1;
-        //         const ayatEnd =
-        //             surahId === item.surahEnd
-        //                 ? item.ayatEnd
-        //                 : findSurah.numberOfVerses;
-
-        //         return {
-        //             id: item.id,
-        //             surahId: surahId,
-        //             surahCount: item.surahCount,
-        //             ayatStart: ayatStart,
-        //             ayatEnd: ayatEnd,
-        //             finished: false,
-        //         };
-        //     });
-        // });
-
         const surahDatas = Array.from(
             { length: currentData.surahCount },
             (_, index) => {
                 const surahId = currentData.surahStart + index;
-                const findSurah = quranMain.data.find(
-                    (it) => it.number === surahId
-                );
+                const surah = surahList.find((item) => item.surahId == surahId);
                 const ayatStart =
                     surahId === currentData.surahStart
                         ? currentData.ayatStart
@@ -78,7 +50,7 @@ export default function MulaiAwal({
                 const ayatEnd =
                     surahId === currentData.surahEnd
                         ? currentData.ayatEnd
-                        : findSurah.numberOfVerses;
+                        : surah.ayatCount;
 
                 return {
                     id: currentData.id,
@@ -91,6 +63,7 @@ export default function MulaiAwal({
             }
         );
 
+        // Menggunakan await Promise.all untuk mendapatkan semua ayat secara paralel
         const ayatBySurah = surahDatas.map((surah) => {
             return {
                 ...surah,
@@ -135,7 +108,7 @@ export default function MulaiAwal({
             formik.setFieldValue("endAyat", endAyat);
         }
 
-        // console.log(optionsAyat, endAyat);
+        setIsLoading(false);
     }, [endAyat]);
 
     const formik = useFormik({
@@ -145,6 +118,9 @@ export default function MulaiAwal({
         },
         validationSchema: type === "surah" ? validationSchema : null,
         onSubmit: (values) => {
+            setIsProcess(true);
+            setIsLoading(true);
+
             const currentDate = new Date();
             const formattedDate = currentDate.toISOString();
 
@@ -166,7 +142,7 @@ export default function MulaiAwal({
             } else {
                 // BUAT DAPETIN SEMUA AYAT BERDASARKAN JUZ ID
                 const allSurah = getAllAyatSurahByJuz(currentData.id);
-                if (allSurah.length >= 1) {
+                if (allSurah.length >= 0) {
                     const unfinishedSurahIndex = allSurah.findIndex(
                         (data) => !data.finished
                     );
@@ -175,6 +151,8 @@ export default function MulaiAwal({
                 }
             }
 
+            setIsLoading(false);
+            setIsProcess(false);
             setIsReady(true);
         },
     });
@@ -187,7 +165,7 @@ export default function MulaiAwal({
                         ? "Pilih ayat untuk " + currentData.nama
                         : "Bersiap untuk menghafal Juz " + currentData.id}
                 </p>
-                <p className="text-sm text-gray-500 text-center dark:text-gray-400">
+                <p className="text-sm text-gray-500 text-center dark:text-gray-300">
                     Secara default surah akan dimulai dari ayat pertama hingga
                     terakhir
                 </p>
@@ -227,7 +205,7 @@ export default function MulaiAwal({
                                 <div className="form-control my-1 w-full">
                                     <label
                                         htmlFor="selectAyat"
-                                        className="block text-sm font-medium text-gray-500 dark:text-gray-400"
+                                        className="block text-sm font-medium text-gray-500 dark:text-gray-300"
                                     >
                                         Pilih ayat mulai
                                     </label>
@@ -256,7 +234,7 @@ export default function MulaiAwal({
                                 <div className="form-control my-1 w-full">
                                     <label
                                         htmlFor="selectAyat"
-                                        className="block text-sm font-medium text-gray-500 dark:text-gray-400"
+                                        className="block text-sm font-medium text-gray-500 whitespace-nowrap sm:whitespace-break-spaces dark:text-gray-300"
                                     >
                                         Pilih ayat terakhir
                                     </label>
@@ -285,8 +263,11 @@ export default function MulaiAwal({
                     )}
 
                     <button
-                        className=" btn btn-primary font-semibold font-poppins"
+                        className={`btn ${
+                            isLoading ? "btn-accent" : "btn-primary"
+                        } font-semibold font-poppins`}
                         type="submit"
+                        disabled={isLoading}
                     >
                         Mulai menghafal
                     </button>
@@ -295,3 +276,19 @@ export default function MulaiAwal({
         </section>
     );
 }
+
+MulaiAwal.propTypes = {
+    customStylesAyat: PropTypes.object,
+    setStartAyat: PropTypes.func.isRequired,
+    setEndAyat: PropTypes.func.isRequired,
+    setIsReady: PropTypes.func.isRequired,
+    startAyat: PropTypes.number.isRequired,
+    endAyat: PropTypes.number.isRequired,
+    type: PropTypes.string.isRequired,
+    currentData: PropTypes.oneOfType([PropTypes.array, PropTypes.object])
+        .isRequired,
+    getAyatFromSurah: PropTypes.func.isRequired,
+    setCurrentAyat: PropTypes.func.isRequired,
+    selectedDatas: PropTypes.object.isRequired,
+    setIsProcess: PropTypes.func.isRequired,
+};

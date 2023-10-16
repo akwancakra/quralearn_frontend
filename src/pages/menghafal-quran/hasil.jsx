@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useReactiveVar } from "@apollo/client";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
 
 // LOCAL COMPS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
@@ -8,12 +10,13 @@ import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import ShareModal from "../../components/modals/ShareModal";
 import bgMenghafalQuran from "../../assets/images/assets/bg-menghafal-quran.png";
-import quranMain from "../../assets/json/L_quran.json";
+import surahList from "../../assets/json/L_surahList.json";
 
 export default function MenghafalQuranHasil() {
+    const [isLoading, setIsLoading] = useState(false);
+
     const [modalVisible, setModalVisible] = useState(false);
     const [title, setTitle] = useState("TBD");
-    const [allSpeed, setAllSpeed] = useState("TBD");
     const [duration, setDuration] = useState("TBD");
 
     const selectedDatas = useReactiveVar(selectedDataVar);
@@ -64,8 +67,8 @@ export default function MenghafalQuranHasil() {
     };
 
     const getSurahName = (surahId) => {
-        const surah = quranMain.data.find((item) => item.number == surahId);
-        return surah.name.transliteration.id;
+        const surah = surahList.find((item) => item.surahId == surahId);
+        return surah.name;
     };
 
     const getWholeDuration = (start, end) => {
@@ -173,7 +176,7 @@ export default function MenghafalQuranHasil() {
     };
 
     const saveData = () => {
-        if (title && allSpeed) {
+        if (title && duration) {
             // Mengambil data lama dari localStorage (jika ada)
             const oldData =
                 JSON.parse(localStorage.getItem("menghafal-quran")) || [];
@@ -217,6 +220,7 @@ export default function MenghafalQuranHasil() {
             navigate("/menghafal-quran");
         }
 
+        setIsLoading(true);
         const titleNew =
             selectedDatas?.data.length > 0
                 ? selectedDatas?.type == "surah"
@@ -229,8 +233,7 @@ export default function MenghafalQuranHasil() {
         setDuration(
             getWholeDuration(selectedDatas?.quizStart, selectedDatas?.quizEnd)
         );
-
-        console.log(selectedDatas);
+        setIsLoading(false);
     }, []);
 
     return (
@@ -260,195 +263,209 @@ export default function MenghafalQuranHasil() {
                     <p className="font-poppins font-semibold text-xl mb-3">
                         Rangkuman
                     </p>
-                    <div className="overflow-x-scroll overflow-hidden rounded-lg border border-gray-300 sm:overflow-x-hidden mb-5 dark:border-gray-500">
-                        <table className="table sm:table-fixed">
-                            {/* head */}
-                            <thead>
-                                <tr>
-                                    <th className="text-base px-8">
-                                        {selectedDatas?.type == "surah"
-                                            ? "Surah"
-                                            : "Juz"}
-                                    </th>
-                                    <th className="text-base px-4">Durasi</th>
-                                </tr>
-                            </thead>
-                            <tbody className="text-center">
-                                {selectedDatas?.data.map((data, key) => (
-                                    <tr key={key}>
-                                        <td colSpan="2">
-                                            <div className="collapse rounded-none border-none p-0">
-                                                <input
-                                                    type="radio"
-                                                    name="juz-accordion"
-                                                    className="h-10 min-h-0 peer"
-                                                />
-                                                <div className="collapse-title p-0 min-h-0 h-fit peer-checked:bg-primary-lgreen dark:peer-checked:bg-primary">
-                                                    <table className="table sm:table-fixed">
-                                                        <thead className="hidden">
-                                                            <tr>
-                                                                <th className="text-base">
-                                                                    {selectedDatas?.type ==
-                                                                    "surah"
-                                                                        ? "Surah"
-                                                                        : "Juz"}
-                                                                </th>
-                                                                <th className="text-base">
-                                                                    Durasi
-                                                                </th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <tr>
-                                                                <td className="font-semibold">
-                                                                    {selectedDatas?.type ==
-                                                                    "juz"
-                                                                        ? "Juz " +
-                                                                          data[0]
-                                                                              .id
-                                                                        : getSurahName(
-                                                                              data.id
-                                                                          )}
-                                                                </td>
-                                                                <td className="font-semibold">
-                                                                    {selectedDatas?.type ==
-                                                                    "surah"
-                                                                        ? getWholeDuration(
-                                                                              data?.quizStart,
-                                                                              data?.quizEnd
-                                                                          )
-                                                                        : getStartAndEndTime(
-                                                                              data
-                                                                          )}
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                                {/* ITERASI PER-AYAT */}
-                                                <div className="collapse-content p-0">
-                                                    <table className="table sm:table-fixed">
-                                                        <thead>
-                                                            <tr>
-                                                                {selectedDatas?.type ==
-                                                                    "juz" && (
-                                                                    <th className="text-sm">
-                                                                        Surah
-                                                                    </th>
-                                                                )}
-                                                                <th className="text-sm">
-                                                                    Ayat
-                                                                </th>
-                                                                <th className="text-sm">
-                                                                    Durasi
-                                                                </th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            {selectedDatas?.type ==
-                                                            "surah"
-                                                                ? data?.ayats?.map(
-                                                                      (
-                                                                          ayat,
-                                                                          key
-                                                                      ) => (
-                                                                          <tr
-                                                                              key={
-                                                                                  key
-                                                                              }
-                                                                          >
-                                                                              <td>
-                                                                                  {
-                                                                                      ayat.number
-                                                                                  }
-                                                                              </td>
-                                                                              <td>
-                                                                                  {getWholeDuration(
-                                                                                      ayat?.quizStart,
-                                                                                      ayat?.quizEnd
-                                                                                  )}
-                                                                              </td>
-                                                                          </tr>
-                                                                      )
-                                                                  )
-                                                                : data.map(
-                                                                      (
-                                                                          surah,
-                                                                          key
-                                                                      ) => (
-                                                                          <tr
-                                                                              key={
-                                                                                  key
-                                                                              }
-                                                                          >
-                                                                              <td>
-                                                                                  {getSurahName(
-                                                                                      surah.surahId
-                                                                                  )}
-                                                                              </td>
-                                                                              <td>
-                                                                                  {surah.ayatStart +
-                                                                                      "-" +
-                                                                                      surah.ayatEnd}
-                                                                              </td>
-                                                                              <td>
-                                                                                  {getWholeDuration(
-                                                                                      surah.quizStart,
-                                                                                      surah.quizEnd
-                                                                                  )}
-                                                                              </td>
-                                                                          </tr>
-                                                                      )
-                                                                  )}
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </td>
+                    {isLoading ? (
+                        <>
+                            <Skeleton className="w-full h-64" />
+                        </>
+                    ) : (
+                        <div className="overflow-x-scroll overflow-hidden rounded-lg border border-gray-300 sm:overflow-x-hidden mb-5 dark:border-gray-500">
+                            <table className="table sm:table-fixed">
+                                {/* head */}
+                                <thead>
+                                    <tr>
+                                        <th className="text-base px-8">
+                                            {selectedDatas?.type == "surah"
+                                                ? "Surah"
+                                                : "Juz"}
+                                        </th>
+                                        <th className="text-base px-4">
+                                            Durasi
+                                        </th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody className="text-center">
+                                    {selectedDatas?.data.map((data, key) => (
+                                        <tr key={key}>
+                                            <td colSpan="2">
+                                                <div className="collapse rounded-none border-none p-0">
+                                                    <input
+                                                        type="radio"
+                                                        name="juz-accordion"
+                                                        className="h-10 min-h-0 peer"
+                                                    />
+                                                    <div className="collapse-title p-0 min-h-0 h-fit peer-checked:bg-primary-lgreen dark:peer-checked:bg-primary">
+                                                        <table className="table sm:table-fixed">
+                                                            <thead className="hidden">
+                                                                <tr>
+                                                                    <th className="text-base">
+                                                                        {selectedDatas?.type ==
+                                                                        "surah"
+                                                                            ? "Surah"
+                                                                            : "Juz"}
+                                                                    </th>
+                                                                    <th className="text-base">
+                                                                        Durasi
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td className="font-semibold">
+                                                                        {selectedDatas?.type ==
+                                                                        "juz"
+                                                                            ? "Juz " +
+                                                                              data[0]
+                                                                                  .id
+                                                                            : getSurahName(
+                                                                                  data.id
+                                                                              )}
+                                                                    </td>
+                                                                    <td className="font-semibold">
+                                                                        {selectedDatas?.type ==
+                                                                        "surah"
+                                                                            ? getWholeDuration(
+                                                                                  data?.quizStart,
+                                                                                  data?.quizEnd
+                                                                              )
+                                                                            : getStartAndEndTime(
+                                                                                  data
+                                                                              )}
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    {/* ITERASI PER-AYAT */}
+                                                    <div className="collapse-content p-0">
+                                                        <table className="table sm:table-fixed">
+                                                            <thead>
+                                                                <tr>
+                                                                    {selectedDatas?.type ==
+                                                                        "juz" && (
+                                                                        <th className="text-sm">
+                                                                            Surah
+                                                                        </th>
+                                                                    )}
+                                                                    <th className="text-sm">
+                                                                        Ayat
+                                                                    </th>
+                                                                    <th className="text-sm">
+                                                                        Durasi
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {selectedDatas?.type ==
+                                                                "surah"
+                                                                    ? data?.ayats?.map(
+                                                                          (
+                                                                              ayat,
+                                                                              key
+                                                                          ) => (
+                                                                              <tr
+                                                                                  key={
+                                                                                      key
+                                                                                  }
+                                                                              >
+                                                                                  <td>
+                                                                                      {
+                                                                                          ayat.number
+                                                                                      }
+                                                                                  </td>
+                                                                                  <td>
+                                                                                      {getWholeDuration(
+                                                                                          ayat?.quizStart,
+                                                                                          ayat?.quizEnd
+                                                                                      )}
+                                                                                  </td>
+                                                                              </tr>
+                                                                          )
+                                                                      )
+                                                                    : data.map(
+                                                                          (
+                                                                              surah,
+                                                                              key
+                                                                          ) => (
+                                                                              <tr
+                                                                                  key={
+                                                                                      key
+                                                                                  }
+                                                                              >
+                                                                                  <td>
+                                                                                      {getSurahName(
+                                                                                          surah.surahId
+                                                                                      )}
+                                                                                  </td>
+                                                                                  <td>
+                                                                                      {surah.ayatStart +
+                                                                                          "-" +
+                                                                                          surah.ayatEnd}
+                                                                                  </td>
+                                                                                  <td>
+                                                                                      {getWholeDuration(
+                                                                                          surah.quizStart,
+                                                                                          surah.quizEnd
+                                                                                      )}
+                                                                                  </td>
+                                                                              </tr>
+                                                                          )
+                                                                      )}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </div>
-                <div className="border border-gray-300 rounded-md px-6 py-4 mb-3 sm:mb-5 dark:border-gray-500">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <p className="text-xs sm:text-sm">Pengguna</p>
-                            <p className="font-semibold font-poppins text-sm sm:text-lg">
-                                {title}
-                            </p>
-                        </div>
-                        <div>
-                            <p className="text-xs sm:text-sm text-end">
-                                {selectedDatas?.quizStart
-                                    ? getLocalDate(selectedDatas?.quizStart)
-                                    : "Tanggal tidak valid"}
-                            </p>
-                            <p className="text-end">
-                                {selectedDatas?.data.length > 1 ||
-                                selectedDatas?.type == "juz"
-                                    ? "Selesai"
-                                    : "Ayat " +
-                                      selectedDatas?.data[0].ayatStart +
-                                      "-" +
-                                      selectedDatas?.data[0].ayatEnd}
-                            </p>
-                        </div>
-                    </div>
-                    <div className="divider" />
-                    <div>
-                        <p>Rangkuman</p>
-                        <div className="sm:flex justify-around items-center mb-3">
-                            <div className="text-center my-5 sm:my-0">
-                                <p className="text-sm">Durasi</p>
-                                <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                    {duration}
+                {isLoading ? (
+                    <>
+                        <Skeleton className="w-full h-64" />
+                    </>
+                ) : (
+                    <div className="border border-gray-300 rounded-md px-6 py-4 mb-3 sm:mb-5 dark:border-gray-500">
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <p className="text-xs sm:text-sm">Pengguna</p>
+                                <p className="font-semibold font-poppins text-sm sm:text-lg">
+                                    {title}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-xs sm:text-sm text-end">
+                                    {selectedDatas?.quizStart
+                                        ? getLocalDate(selectedDatas?.quizStart)
+                                        : "Tanggal tidak valid"}
+                                </p>
+                                <p className="text-end">
+                                    {selectedDatas?.data.length > 1 ||
+                                    selectedDatas?.type == "juz"
+                                        ? "Selesai"
+                                        : "Ayat " +
+                                          selectedDatas?.data[0].ayatStart +
+                                          "-" +
+                                          selectedDatas?.data[0].ayatEnd}
                                 </p>
                             </div>
                         </div>
+                        <div className="divider" />
+                        <div>
+                            <p>Rangkuman</p>
+                            <div className="sm:flex justify-around items-center mb-3">
+                                <div className="text-center my-5 sm:my-0">
+                                    <p className="text-sm">Durasi</p>
+                                    <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                                        {duration}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                )}
                 <div className="flex justify-center items-center gap-2">
                     <p className="font-semibold">Bagikan</p>
                     <button

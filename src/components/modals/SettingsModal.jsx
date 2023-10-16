@@ -1,5 +1,6 @@
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import PropTypes from "prop-types";
 
 const validationSchema = Yup.object().shape({
     repeats: Yup.number()
@@ -184,3 +185,11 @@ export default function SettingsModal({
         </dialog>
     );
 }
+
+SettingsModal.propTypes = {
+    hideModal: PropTypes.func.isRequired,
+    repeats: PropTypes.number.isRequired,
+    setRepeats: PropTypes.func.isRequired,
+    showAyatPerPage: PropTypes.number.isRequired,
+    setShowAyatPerPage: PropTypes.func.isRequired,
+};

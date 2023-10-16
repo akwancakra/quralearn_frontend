@@ -1,5 +1,7 @@
-// LOCAL ASSETS
 // import { useEffect } from "react";
+import PropTypes from "prop-types";
+
+// LOCAL ASSETS
 // import bgShare from "../../assets/images/assets/bg-shareable (1).png";
 
 export default function HelpModal({ hideModal }) {
@@ -80,3 +82,7 @@ export default function HelpModal({ hideModal }) {
         </dialog>
     );
 }
+
+HelpModal.propTypes = {
+    hideModal: PropTypes.func.isRequired,
+};

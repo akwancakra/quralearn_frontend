@@ -8,7 +8,7 @@ import bgTebakSurah from "../../assets/images/assets/bg-tebak-surah.png";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import ShareModal from "../../components/modals/ShareModal";
-import quranMain from "../../assets/json/L_quran.json";
+import surahList from "../../assets/json/L_surahList.json";
 
 export default function TebakSurahHasil() {
     const [modalVisible, setModalVisible] = useState(false);
@@ -19,6 +19,7 @@ export default function TebakSurahHasil() {
 
     const location = useLocation();
     const selectedDatas = useReactiveVar(selectedDataVar);
+
     const navigate = useNavigate();
     const receivedData = location.state;
 
@@ -100,7 +101,7 @@ export default function TebakSurahHasil() {
         } else if (timeDifference <= 2.5 * selectedDatas.data.length) {
             speed = "Cukup baik";
         } else {
-            speed = "Buruk";
+            speed = "Kurang";
         }
 
         setAllSpeed(speed);
@@ -121,7 +122,7 @@ export default function TebakSurahHasil() {
             } else if (timeDifference <= 2.5) {
                 return "Cukup baik";
             } else {
-                return "Buruk";
+                return "Kurang";
             }
         }
         return "TBD";
@@ -134,10 +135,11 @@ export default function TebakSurahHasil() {
         const elapsedSeconds = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
 
         // Menghitung kecepatan
+        // console.log(ayat, quizStart, quizEnd);
         let speed;
-        if (elapsedSeconds >= 4 && elapsedSeconds <= 8) {
+        if (elapsedSeconds >= 1 && elapsedSeconds <= 2) {
             speed = "Baik";
-        } else if (elapsedSeconds < 4) {
+        } else if (elapsedSeconds < 1) {
             speed = "Sangat Baik";
         } else {
             speed = "Cukup Baik";
@@ -182,8 +184,8 @@ export default function TebakSurahHasil() {
     };
 
     const getSurahName = (surahId) => {
-        const surah = quranMain.data.find((item) => item.number == surahId);
-        return surah.name.transliteration.id;
+        const surah = surahList.find((item) => item.surahId == surahId);
+        return surah.name;
     };
 
     const saveData = () => {
@@ -221,7 +223,7 @@ export default function TebakSurahHasil() {
         document.title = "Tebak surah | QuraLearn";
 
         // NTAR DIGANTI PAKE LOCAL STATE MANAGEMENT
-        if (!selectedDatas?.finished) {
+        if (!receivedData?.accessible || !selectedDatas?.finished) {
             navigate("/tebak-surah");
         }
 
@@ -236,7 +238,7 @@ export default function TebakSurahHasil() {
         if (receivedData) {
             const groupedAyatByJuz = groupAyatByJuz();
             setFinalResults(groupedAyatByJuz);
-            console.log(finalResults);
+            // console.log(groupedAyatByJuz, resultDatas);
             getWholeSpeed();
         }
     }, [resultDatas]);

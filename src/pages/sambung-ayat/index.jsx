@@ -7,8 +7,9 @@ import "react-loading-skeleton/dist/skeleton.css";
 // LOCAL COMPS
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
-import { fetchData } from "../../assets/js/quranApi";
 import { selectedDataVar } from "../../assets/js/selectedDataState";
+import surahList from "../../assets/json/L_surahList.json";
+// import { fetchData } from "../../assets/js/quranApi";
 
 // DATA JUZ DIDAPAT DARI
 // https://tafsirweb.com/78231-pembagian-juz-dalam-al-quran.html
@@ -31,28 +32,18 @@ export default function SambungAyat() {
         document.title = "Sambung ayat | QuraLearn";
 
         // Menggunakan Promise.all untuk menunggu kedua operasi selesai
-        Promise.all([
-            fetchData(),
-            (async () => {
-                const sambungHistory =
-                    JSON.parse(localStorage.getItem("sambung-ayat")) || [];
-                setHitories(sambungHistory);
-            })(),
-        ])
-            .then(([result]) => {
-                setSurahData(result.data);
-                setIsLoading(false); // Setelah kedua operasi selesai, atur isLoading menjadi false
-            })
-            .catch((error) => {
-                console.error(error);
-            });
+        const sambungHistory =
+            JSON.parse(localStorage.getItem("sambung-ayat")) || [];
+        setHitories(sambungHistory);
+        setSurahData(surahList);
+        setIsLoading(false); // Setelah kedua operasi selesai, atur isLoading menjadi false
     }, []);
 
     // ============================================================================
     // BUAT DAPETIN DATA AYAT-AYAT PADA SURAH DI JUZ YANG DIPILIH
     // ============================================================================
 
-    const getRandomAyatFromSurah = async (
+    const getRandomAyatFromSurah = (
         method = "acak",
         minStartAyat,
         maxEndAyat,
@@ -87,7 +78,7 @@ export default function SambungAyat() {
         }
 
         // GETTING SURAH BY ID
-        const { data } = await fetchData(surahId);
+        // const { data } = await fetchData(surahId);
 
         // Menghitung jumlah ayat yang akan diambil secara acak
         const numberOfAyatToGet =
@@ -128,54 +119,40 @@ export default function SambungAyat() {
         // Mengubah array angka menjadi objek ayat dengan properti finished
         const selectedAyatObj = selectedAyat.map((number) => ({
             number,
-            audio: data.verses[number - 1].audio.primary,
+            // audio: data.verses[number - 1].audio.primary,
             finished: false,
         }));
 
         return selectedAyatObj;
     };
 
-    const getAyatsByJuzDatas = async (fetchedAllSurahs) => {
+    const getAyatsByJuzDatas = (fetchedAllSurahs) => {
         const combinedAyatPerJuz = {};
 
-        const fetchAyats = async (item) => {
+        fetchedAllSurahs.forEach((item) => {
             const foundSurah = surahLists.find(
                 (it) => it.surahId === item.surahId
             );
+
             const ayatEnd = item.ayatEnd ? item.ayatEnd : foundSurah.ayatCount;
-            const ayats = await getRandomAyatFromSurah(
+            const juzId = parseInt(item.juzId);
+
+            if (!combinedAyatPerJuz[juzId]) {
+                combinedAyatPerJuz[juzId] = [];
+            }
+
+            const ayats = getRandomAyatFromSurah(
                 "acak",
                 item.ayatStart,
                 ayatEnd,
                 item.surahId
-            );
-            return ayats.map((it) => ({
+            ).map((it) => ({
                 surahId: item.surahId,
                 ...it,
             }));
-        };
 
-        const fetchPromises = fetchedAllSurahs.map(fetchAyats);
-
-        let resultAllSurah;
-        await Promise.all(fetchPromises)
-            .then((ayats) => {
-                ayats.forEach((ayat, i) => {
-                    const item = fetchedAllSurahs[i];
-                    const juzId = parseInt(item.juzId);
-
-                    if (!combinedAyatPerJuz[juzId]) {
-                        combinedAyatPerJuz[juzId] = [];
-                    }
-
-                    combinedAyatPerJuz[juzId].push(...ayat);
-                });
-
-                resultAllSurah = fetchedAllSurahs;
-            })
-            .catch((error) => {
-                console.error(error);
-            });
+            combinedAyatPerJuz[juzId].push(...ayats);
+        });
 
         // Fungsi perbandingan acak
         const shuffleArray = (array) => {
@@ -194,14 +171,12 @@ export default function SambungAyat() {
 
         const combinedAyatFinal = Object.entries(combinedAyatPerJuz).map(
             ([juzId, juzData]) => {
-                const getJuz = resultAllSurah.find(
+                const getJuz = fetchedAllSurahs.find(
                     (item) => item.juzId == juzId
                 );
-
                 // const finished = juzData.every(
                 //     (item) => item.finished === true
                 // );
-                // console.log(juzData, finished);
 
                 return {
                     juzId: parseInt(juzId),
@@ -295,7 +270,7 @@ export default function SambungAyat() {
         }
     };
 
-    const handleStart = async (e) => {
+    const handleStart = (e) => {
         e.preventDefault();
         setIsProcess(true);
 
@@ -304,7 +279,7 @@ export default function SambungAyat() {
             formRef.current.querySelectorAll('input[type="checkbox"]:checked')
         );
 
-        const dataSelectedPromises = checkedCheckboxes.map(async (checkbox) => {
+        const dataSelected = checkedCheckboxes.map((checkbox) => {
             const checkboxId = checkbox.id;
 
             if (tabBy == "juz") {
@@ -322,22 +297,20 @@ export default function SambungAyat() {
                 };
             } else if (tabBy == "surah") {
                 const surahId = parseInt(checkboxId, 10);
-                // const surahData = getSurahDataById(surahId);
-                const { data } = await fetchData(surahId);
+                const surah = surahList.find((item) => item.surahId == surahId);
+                // const { data } = await fetchData(surahId);
 
                 return {
                     id: surahId,
-                    surahStart: data.number,
+                    surahStart: surah.surahId,
                     ayatStart: 1,
-                    ayatEnd: data.numberOfVerses,
-                    tempatTurun: data.revelation.id,
-                    nama: data.name.transliteration.id,
+                    ayatEnd: surah.ayatCount,
+                    tempatTurun: surah?.revelation,
+                    nama: surah.name,
                     finished: false,
                 };
             }
         });
-
-        const dataSelected = await Promise.all(dataSelectedPromises);
 
         const optionText =
             dataSelected.length > 0
@@ -375,7 +348,7 @@ export default function SambungAyat() {
                 selectedDataVar(optionData);
             } else {
                 const surahByJuz = getAllSurahs(optionData);
-                const combinedAyatsByJuz = await getAyatsByJuzDatas(surahByJuz);
+                const combinedAyatsByJuz = getAyatsByJuzDatas(surahByJuz);
 
                 // SELESAI DIOLAH DATA AYAT, SURAH DARI JUZ
                 const optionDataResult = {
@@ -395,7 +368,9 @@ export default function SambungAyat() {
             }
 
             setIsProcess(false);
-            navigate("/sambung-ayat/mulai");
+            navigate("/sambung-ayat/mulai", {
+                state: { accessible: true },
+            });
         }
 
         setIsProcess(false);
@@ -519,26 +494,21 @@ export default function SambungAyat() {
                                     surahData
                                         .slice(0, visibleSurahCount)
                                         .map((surah) => (
-                                            <div key={surah.number}>
+                                            <div key={surah.surahId}>
                                                 <input
                                                     type="checkbox"
-                                                    id={surah.number}
+                                                    id={surah.surahId}
                                                     className="hidden peer"
                                                 />
                                                 <label
-                                                    htmlFor={surah.number}
+                                                    htmlFor={surah.surahId}
                                                     className="group border cursor-pointer border-gray-300 px-3 py-4 rounded-md flex justify-between transition-all ease-in-out hover:border-primary-green peer-checked:border-primary-dgreen peer-checked:text-primary-green dark:border-gray-500 dark:hover:border-green-400 dark:peer-checked:border-green-300 dark:peer-checked:text-green-400"
                                                 >
                                                     <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
-                                                        {
-                                                            surah.name
-                                                                .transliteration
-                                                                .id
-                                                        }
+                                                        {surah.name}
                                                     </p>
                                                     <p className="text-sm sm:text-base">
-                                                        {surah.numberOfVerses}{" "}
-                                                        ayat
+                                                        {surah.ayatCount} ayat
                                                     </p>
                                                 </label>
                                             </div>

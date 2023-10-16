@@ -1,7 +1,10 @@
+import PropTypes from "prop-types";
+
+// LOCAL ASSETS
 import urutMethod from "../../assets/images/assets/M_urut.png";
 import acakMethod from "../../assets/images/assets/M_acak.png";
 
-export default function MethodModal({ hideModal, handleMethodSave }) {
+export default function MethodModal({ hideModal, handleMethodChoice }) {
     const handleSubmit = (e) => {
         e.preventDefault();
 
@@ -9,7 +12,7 @@ export default function MethodModal({ hideModal, handleMethodSave }) {
         const data = formData.get("method");
 
         if (data) {
-            handleMethodSave(data);
+            handleMethodChoice(data);
         }
     };
 
@@ -23,9 +26,9 @@ export default function MethodModal({ hideModal, handleMethodSave }) {
 
                     <div className="divider my-0"></div>
 
-                    <div className="block sm:flex gap-x-2">
+                    <div className="flex gap-x-2">
                         <div>
-                            <p className="mb-2">Urut</p>
+                            <p className="mb-2 font-bold">Urut</p>
 
                             <input
                                 type="radio"
@@ -49,7 +52,7 @@ export default function MethodModal({ hideModal, handleMethodSave }) {
                             </p>
                         </div>
                         <div>
-                            <p className="mb-2">Acak</p>
+                            <p className="mb-2 font-bold">Acak</p>
                             <input
                                 type="radio"
                                 id="acakMethod"
@@ -97,3 +100,8 @@ export default function MethodModal({ hideModal, handleMethodSave }) {
         </dialog>
     );
 }
+
+MethodModal.propTypes = {
+    hideModal: PropTypes.func.isRequired,
+    handleMethodChoice: PropTypes.func.isRequired,
+};

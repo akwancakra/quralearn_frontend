@@ -1,3 +1,5 @@
+import PropTypes from "prop-types";
+
 export default function ShareModal({ hideModal, handleDownloadClick }) {
     return (
         <dialog className="modal modal-bottom modal-open sm:modal-middle">
@@ -71,3 +73,8 @@ export default function ShareModal({ hideModal, handleDownloadClick }) {
         </dialog>
     );
 }
+
+ShareModal.propTypes = {
+    hideModal: PropTypes.func.isRequired,
+    handleDownloadClick: PropTypes.func.isRequired,
+};

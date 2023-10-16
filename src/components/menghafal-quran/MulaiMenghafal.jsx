@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import PropTypes, { oneOfType } from "prop-types";
 
 // ASSETS
 import memphisCircle from "../../assets/images/assets/eclipse.png";
-import quranMain from "../../assets/json/L_quran.json";
 import SettingsModal from "../modals/SettingsModal";
+import { fetchData } from "../../assets/js/quranApi";
 
 export default function MulaiMenghafal({
     currentData,
@@ -21,12 +22,15 @@ export default function MulaiMenghafal({
     setRepeats,
     showAyatPerPage,
     setShowAyatPerPage,
+    setIsProcess,
 }) {
-    const [modalVisible, setModalVisible] = useState(false);
+    const [isErrorFetch, setIsErrorFetch] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [loadingButton, setLoadingButton] = useState(true);
-    const [ayatDatas, setAyatDatas] = useState([]);
     const [isPlaying, setIsPlaying] = useState(false);
+
+    const [modalVisible, setModalVisible] = useState(false);
+    const [ayatDatas, setAyatDatas] = useState([]);
     const [audioUrl, setAudioUrl] = useState("");
     const [currentAyatId, setCurrentAyatId] = useState(0);
 
@@ -41,53 +45,10 @@ export default function MulaiMenghafal({
     const nextAyatHandler = () => {
         setIsLoading(true);
         setLoadingButton(true);
+        setIsProcess(true);
 
         try {
             nextSurahHandler(currentAyatId);
-
-            // DAPETIN SURAH PERTAMA PADA JUZ
-            // console.log("=====================", nextUnfinishedAyat);
-
-            // if (type == "juz") {
-            //     const nextUnfinishedAyat = getNextAyat();
-
-            //     if (nextUnfinishedAyat) {
-            //         const surah = getNextUnfinishedSurahByJuz();
-            //         const nextAyat = getNextUnfinishedAyat(surah.ayats);
-
-            //         // LANGSUNG DAPETIN
-            //         const currAyat = getSurahAndAyatById(
-            //             surah?.surahId,
-            //             nextAyat?.number
-            //         );
-
-            //         // console.log(surah, nextAyat, currAyat);
-
-            //         if (currAyat) {
-            //             setAudioUrl(currAyat.audio.primary);
-            //             setCurrentAyatId(currAyat.number.inSurah);
-            //             setAyatDatas(currAyat);
-            //             setIsLoading(false);
-            //             setLoadingButton(false);
-            //         }
-            //     }
-            // } else if (type == "surah") {
-            //     const nextAyat = getNextUnfinishedAyat(currentAyat);
-
-            //     // LANGSUNG DAPETIN
-            //     const currAyat = getSurahAndAyatById(
-            //         currentData?.id,
-            //         nextAyat?.number
-            //     );
-
-            //     // console.log(currAyat);
-            //     if (currAyat) {
-            //         setAudioUrl(currAyat.audio.primary);
-            //         setAyatDatas(currAyat);
-            //         setIsLoading(false);
-            //         setLoadingButton(false);
-            //     }
-            // }
         } catch (error) {
             // Handle error jika terjadi kesalahan pada nextSurahHandler
             console.error("Error in nextSurahHandler:", error);
@@ -98,107 +59,122 @@ export default function MulaiMenghafal({
             }, 500);
 
             setIsLoading(false);
+            setIsProcess(false);
         }
     };
 
     // BUAT DAPETIN AYAT PADA SURAH TERTENTU
-    const getSurahAndAyatById = (surahId, ayatId) => {
+    const getSurahAndAyatById = async (surahId, ayatId) => {
         const currentDate = new Date();
         const formattedDate = currentDate.toISOString();
 
         // Temukan surah dengan surahId yang sesuai
-        const surah = quranMain.data.find((item) => item.number === surahId);
-
-        if (!surah) {
-            return null; // Surah tidak ditemukan
+        // const surah = quranMain.data.find((item) => item.number === surahId);
+        let ayat;
+        try {
+            const { data } = await fetchData(surahId, ayatId); // DATA === AYAT
+            ayat = data;
+        } catch (error) {
+            setIsErrorFetch(true);
         }
-
-        // Temukan ayat dengan ayatId yang sesuai dalam surah tersebut
-        const ayat = surah.verses.find(
-            (verse) => verse.number.inSurah === ayatId
-        );
-        ayat.quizStart = formattedDate;
 
         if (!ayat) {
-            return null; // Ayat tidak ditemukan dalam surah
+            return null; // ayat tidak ditemukan
         }
+        ayat.quizStart = formattedDate;
 
         return ayat;
     };
 
-    useEffect(() => {
-        if (type == "surah") {
-            // Pastikan currentAyat tidak kosong dan currentSurah berubah
+    const refetchIfError = async (surahId, ayatId) => {
+        const currentDate = new Date();
+        const formattedDate = currentDate.toISOString();
+        setIsLoading(true);
+        setLoadingButton(true);
 
-            // NGECEK DULU ADA DATA DI DALEM CURRENTAYAT GA
-            if (currentAyat && currentAyat.length >= 0) {
-                const nextAyat = getNextUnfinishedAyat(currentAyat);
-
-                // LANGSUNG DAPETIN
-                const currAyat = getSurahAndAyatById(
-                    currentData?.id,
-                    nextAyat?.number
-                );
-
-                // console.log(currAyat);
-                if (currAyat) {
-                    setAudioUrl(currAyat.audio.primary);
-                    setAyatDatas(currAyat);
-                    setIsLoading(false);
-                    setLoadingButton(false);
-                }
-            }
-        } else {
-            // NGECEK DULU ADA DATA DI DALEM CURRENTAYAT GA
-            if (currentAyat && currentAyat.length >= 0) {
-                // DAPETIN SURAH PERTAMA PADA JUZ
-                const surah = getNextUnfinishedSurahByJuz();
-                const nextAyat = getNextUnfinishedAyat(surah.ayats);
-                setCurrentSurahName(getSurahName());
-
-                // LANGSUNG DAPETIN
-                const currAyat = getSurahAndAyatById(
-                    surah?.surahId,
-                    nextAyat?.number
-                );
-
-                if (currAyat) {
-                    setAudioUrl(currAyat.audio.primary);
-                    setCurrentAyatId(currAyat.number.inSurah);
-                    setAyatDatas(currAyat);
-                    setIsLoading(false);
-                    setLoadingButton(false);
-                }
-            }
+        let ayat;
+        try {
+            const { data } = await fetchData(surahId, ayatId); // DATA === AYAT
+            ayat = data;
+            setIsErrorFetch(false);
+        } catch (error) {
+            // Menunggu 3 detik sebelum mengatur isErrorFetch menjadi false
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+            setIsErrorFetch(false);
         }
-    }, [currentAyat, currentData]);
-    // currentAyat, currentData
 
-    // AUDIO AYATS
-    const playSound = (audio, numberOfTimes = 1) => {
-        let playCount = 0;
-        setIsPlaying(true);
+        if (!ayat) {
+            return null; // Surah tidak ditemukan
+        }
+        ayat.quizStart = formattedDate;
 
-        const handleAudioEnded = () => {
-            playCount++;
-            if (playCount < numberOfTimes) {
-                audio.play();
+        if (ayat) {
+            setAudioUrl(currentAyat.audio);
+            setAyatDatas(ayat);
+            setIsLoading(false);
+            setLoadingButton(false);
+        }
+    };
+
+    useEffect(() => {
+        setLoadingButton(true);
+        setIsLoading(true);
+        const fetchDataAndSetData = async () => {
+            console.log(currentAyat);
+
+            if (type === "surah") {
+                if (currentAyat && currentAyat.length >= 0) {
+                    const nextAyat = getNextUnfinishedAyat(currentAyat);
+                    const currAyat = await getSurahAndAyatById(
+                        currentData?.id,
+                        nextAyat?.number
+                    );
+
+                    if (currAyat) {
+                        setAudioUrl(currAyat.audio.primary);
+                        setAyatDatas(currAyat);
+                        setIsLoading(false);
+                        setLoadingButton(false);
+                    }
+                }
             } else {
-                audio.removeEventListener("ended", handleAudioEnded);
-                setIsPlaying(false);
+                if (currentAyat && currentAyat.length >= 0) {
+                    const surah = getNextUnfinishedSurahByJuz();
+                    const nextAyat = getNextUnfinishedAyat(surah.ayats);
+                    console.log(surah, currentData, currentAyat, nextAyat);
+
+                    setCurrentSurahName(getSurahName());
+
+                    const currAyat = await getSurahAndAyatById(
+                        surah?.surahId,
+                        nextAyat?.number
+                    );
+
+                    if (currAyat) {
+                        setAudioUrl(currAyat.audio.primary);
+                        setCurrentAyatId(currAyat.number.inSurah);
+                        setAyatDatas(currAyat);
+                        setIsLoading(false);
+                        setLoadingButton(false);
+                    }
+                }
             }
         };
 
-        audio.addEventListener("ended", handleAudioEnded);
+        fetchDataAndSetData();
+    }, [currentAyat, currentData]);
 
-        // Mulai pemutaran audio pertama
-        audio.play();
-    };
+    // AUDIO AYATS
+    const handlePlay = () => {
+        setIsPlaying(true);
 
-    const playingSound = () => {
-        const audio = document.getElementById("audioPlayer");
+        setTimeout(() => {
+            const audioPlayer = document.getElementById("audioPlayer");
 
-        playSound(audio, repeats);
+            if (audioPlayer.paused) {
+                audioPlayer.play();
+            }
+        }, 500); // Delay 0.5 detik sebelum memulai pemutaran audio
     };
 
     const stopSound = () => {
@@ -292,16 +268,18 @@ export default function MulaiMenghafal({
             <div className="flex justify-center items-start">
                 <div className="w-fit">
                     <button
-                        className={`btn btn-primary text-white py-4 px-4 mx-2 text-md h-fit min-h-fit rounded-lg`}
+                        className={`btn ${
+                            loadingButton || isLoading
+                                ? "btn-accent"
+                                : "btn-primary"
+                        } text-white py-4 px-4 mx-2 text-md h-fit min-h-fit rounded-lg`}
                         type="button"
+                        disabled={loadingButton || isLoading}
                         onClick={() =>
-                            loadingButton || isLoading || isPlaying
-                                ? stopSound()
-                                : playingSound()
+                            !isLoading && isPlaying ? stopSound() : handlePlay()
                         }
-                        // disabled={loadingButton || isLoading || isPlaying}
                     >
-                        {loadingButton || isLoading || isPlaying ? (
+                        {isPlaying ? (
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="16"
@@ -378,6 +356,22 @@ export default function MulaiMenghafal({
                 </button>
             </div>
 
+            {isErrorFetch && (
+                <div className="fixed bottom-3 right-3 shadow-md">
+                    <button
+                        className={`btn ${
+                            isLoading || loadingButton
+                                ? "btn-accent"
+                                : "btn-primary"
+                        } rounded-md dark:bg-primary-ulgreen dark:text-primary dark:hover:bg-primary-lgreen`}
+                        disabled={isLoading || loadingButton}
+                        onClick={async () => await refetchIfError()}
+                    >
+                        Refresh data
+                    </button>
+                </div>
+            )}
+
             {modalVisible && (
                 <SettingsModal
                     {...{
@@ -392,3 +386,63 @@ export default function MulaiMenghafal({
         </section>
     );
 }
+
+MulaiMenghafal.propTypes = {
+    currecurrentData: PropTypes.oneOfType([PropTypes.array, PropTypes.object])
+        .isRequired,
+    nextSurahHandler: PropTypes.func.isRequired,
+    type: PropTypes.string.isRequired,
+    setDoneAll: PropTypes.func.isRequired,
+    getNextUnfinishedSurahByJuz: PropTypes.func.isRequired,
+    getNextUnfinishedAyat: PropTypes.func.isRequired,
+    currentAyat: PropTypes.array.isRequired, // Ganti dengan tipe data yang sesuai
+    setCurrentSurahName: PropTypes.func.isRequired,
+    getSurahName: PropTypes.func.isRequired,
+    repeats: PropTypes.number.isRequired,
+    setRepeats: PropTypes.func.isRequired,
+    showAyatPerPage: PropTypes.number.isRequired,
+};
+
+// DAPETIN SURAH PERTAMA PADA JUZ
+// console.log("=====================", nextUnfinishedAyat);
+
+// if (type == "juz") {
+//     const nextUnfinishedAyat = getNextAyat();
+
+//     if (nextUnfinishedAyat) {
+//         const surah = getNextUnfinishedSurahByJuz();
+//         const nextAyat = getNextUnfinishedAyat(surah.ayats);
+
+//         // LANGSUNG DAPETIN
+//         const currAyat = getSurahAndAyatById(
+//             surah?.surahId,
+//             nextAyat?.number
+//         );
+
+//         // console.log(surah, nextAyat, currAyat);
+
+//         if (currAyat) {
+//             setAudioUrl(currAyat.audio.primary);
+//             setCurrentAyatId(currAyat.number.inSurah);
+//             setAyatDatas(currAyat);
+//             setIsLoading(false);
+//             setLoadingButton(false);
+//         }
+//     }
+// } else if (type == "surah") {
+//     const nextAyat = getNextUnfinishedAyat(currentAyat);
+
+//     // LANGSUNG DAPETIN
+//     const currAyat = getSurahAndAyatById(
+//         currentData?.id,
+//         nextAyat?.number
+//     );
+
+//     // console.log(currAyat);
+//     if (currAyat) {
+//         setAudioUrl(currAyat.audio.primary);
+//         setAyatDatas(currAyat);
+//         setIsLoading(false);
+//         setLoadingButton(false);
+//     }
+// }

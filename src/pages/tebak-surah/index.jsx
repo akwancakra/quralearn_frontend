@@ -12,8 +12,11 @@ import MethodModal from "../../components/modals/MethodModal";
 import juzLists from "../../assets/json/L_juzList.json";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
+import CustomOverlay from "../../components/CustomOverlay";
 
 export default function TebakSurah() {
+    const [isProcess, setIsProcess] = useState(false);
+
     const [modalVisible, setModalVisible] = useState(false);
     const [visibleSurahCount, setVisibleSurahCount] = useState(12);
     const [optionDatas, setOptionDatas] = useState([]);
@@ -101,7 +104,8 @@ export default function TebakSurah() {
         }
     };
 
-    const handleMethodSave = (data) => {
+    const handleMethodChoice = (data) => {
+        setIsProcess(true);
         hideModal();
 
         if (optionDatas?.data?.length > 0) {
@@ -123,10 +127,12 @@ export default function TebakSurah() {
                 );
                 selectedDataVar(optionData);
 
-                navigate("/tebak-surah/mulai");
+                setIsProcess(false);
+                navigate("/tebak-surah/mulai", { state: { accessible: true } });
             }
         }
 
+        setIsProcess(false);
         showToast(optionTexts);
     };
 
@@ -139,6 +145,7 @@ export default function TebakSurah() {
 
     return (
         <>
+            <CustomOverlay visible={isProcess} />
             <Navbar />
 
             <section className="relative h-screen max-h-[600px]">
@@ -281,7 +288,7 @@ export default function TebakSurah() {
             </section>
 
             {modalVisible && (
-                <MethodModal {...{ hideModal, handleMethodSave }} />
+                <MethodModal {...{ hideModal, handleMethodChoice }} />
             )}
 
             <Footer />
