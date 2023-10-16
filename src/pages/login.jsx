@@ -1,11 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Formik, Form, Field, ErrorMessage, useFormik } from "formik";
+import { useFormik } from "formik";
 import * as Yup from "yup";
+import axios from "axios";
 
 // ASSETS
 import backgroundCta from "../assets/images/aesthetic_bg.jpg";
-import axios from "axios";
 
 const validationSchema = Yup.object().shape({
     username: Yup.string().required("Username wajib diisi"),
@@ -13,6 +13,8 @@ const validationSchema = Yup.object().shape({
 });
 
 export default function Login() {
+    const [isLoading, setIsLoading] = useState(false);
+
     useEffect(() => {
         document.title = "Masuk | QuraLearn";
     }, []);
@@ -43,17 +45,11 @@ export default function Login() {
                             "Content-Type": "application/json",
                         },
                     })
-                    .then((response) => {
-                        if (response.ok) {
-                            // Respon sukses
-                            console.log("Login berhasil!", response);
-                        } else {
-                            // Respon gagal
-                            console.error("Login gagal");
-                        }
+                    .then((res) => {
+                        console.log(res);
                     })
                     .catch((err) => {
-                        console.error("Terjadi kesalahan:", error);
+                        console.error("Terjadi kesalahan:", err);
                     });
             } catch (error) {
                 console.error("Terjadi kesalahan:", error);
@@ -153,8 +149,13 @@ export default function Login() {
                                         </div>
                                     </div>
                                     <button
-                                        className="btn btn-primary text-white text-sm font-semibold px-3 py-2 min-h-fit h-10 font-poppins w-full mb-3"
+                                        className={`btn ${
+                                            isLoading
+                                                ? "btn-accent"
+                                                : "btn-primary"
+                                        } px-3 py-2 text-sm min-h-fit h-10 font-poppins w-full mb-3`}
                                         type="submit"
+                                        disabled={isLoading}
                                     >
                                         Masuk
                                     </button>
