@@ -190,7 +190,7 @@ export default function MulaiSambung({
                     console.log("Kesamaan", sim);
 
                     const date = new Date();
-                    downloadAudio(audioBlob, `audio${date.getSeconds}.wav`);
+                    downloadAudio(audioBlob, `audio${date.getSeconds()}.wav`);
                 } else {
                     console.error("Gagal mengirim file audio");
                     // Tambahkan logika lainnya jika diperlukan
