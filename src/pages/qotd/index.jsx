@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 import { Link } from "react-router-dom";
+import { LazyLoadImage } from "react-lazy-load-image-component";
 
 // ASSETS
 import backgroundCta from "../../assets/images/quote_bg.png";
@@ -18,7 +19,7 @@ export default function Qotd() {
 
             <section className="relative h-screen max-h-[600px]">
                 <div className="flex justify-center absolute inset-0 -z-10">
-                    <img
+                    <LazyLoadImage
                         src={backgroundCta}
                         alt="Al-qur'an background"
                         className="h-full w-full max-w-[2000px] object-cover"

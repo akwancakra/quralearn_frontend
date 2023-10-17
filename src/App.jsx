@@ -1,10 +1,11 @@
 import { useReactiveVar } from "@apollo/client";
-import { Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 // import * as Middleware from "./middleware/App";
 // import { useReactiveVar } from "@apollo/client";
 import { themeVar } from "./assets/js/themeState";
 import { Toaster } from "sonner";
+import { SkeletonTheme } from "react-loading-skeleton";
 import "regenerator-runtime/runtime";
 
 // LOCAL PAGES
@@ -25,7 +26,6 @@ import QotdDetil from "./pages/qotd/[id]";
 import QotdCreate from "./pages/qotd/create";
 import Login from "./pages/login";
 import Register from "./pages/register";
-import { SkeletonTheme } from "react-loading-skeleton";
 
 // const pages = import.meta.glob("./pages/**/*.jsx", { eager: true });
 

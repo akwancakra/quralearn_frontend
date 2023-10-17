@@ -7,8 +7,9 @@ import stringSimilarity from "string-similarity";
 import axios from "axios";
 
 // ASSETS
-import memphisCircle from "../../assets/images/assets/eclipse.png";
+// import memphisCircle from "../../assets/images/assets/eclipse.png";
 import { fetchData } from "../../assets/js/quranApi";
+import { apiBackendUrl } from "../../env";
 
 export default function MulaiSambung({
     currentSurahId,
@@ -27,6 +28,9 @@ export default function MulaiSambung({
     const [ayatDatas, setAyatDatas] = useState([]);
     const [currentAyat, setCurrentAyat] = useState([]);
     const [audioUrl, setAudioUrl] = useState("");
+
+    const [answerText, setAnswerText] = useState("");
+    const [similarity, setSimilarity] = useState(0);
 
     const nextAyatHandler = () => {
         setIsLoading(true);
@@ -97,6 +101,7 @@ export default function MulaiSambung({
 
         fetchDataAsync();
     }, [currentAyat, currentSurahId]);
+    // getNextRandomAyat, type
 
     const refetchIfError = async () => {
         setIsLoading(true);
@@ -161,21 +166,18 @@ export default function MulaiSambung({
         console.log(audioBlob, formData);
 
         axios
-            .post(
-                "https://7741-125-164-17-152.ngrok-free.app/api/v1/quran/recognizer",
-                formData,
-                {
-                    headers: {
-                        "Content-Type": "multipart/form-data",
-                    },
-                }
-            )
+            .post(`${apiBackendUrl}/api/v1/quran/recognizer`, formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            })
             .then((response) => {
                 if (response.status === 200) {
                     console.log("File audio berhasil terkirim");
                     // Tambahkan logika lainnya jika diperlukan
 
                     const text = response.data; // Ambil teks dari respons
+                    setAnswerText(text?.message);
                     console.log(text);
 
                     // Lakukan apa pun yang perlu Anda lakukan dengan teks respons di sini
@@ -184,7 +186,11 @@ export default function MulaiSambung({
                         ayatDatas?.text?.arab
                     );
 
+                    setSimilarity(sim * 100);
                     console.log("Kesamaan", sim);
+
+                    const date = new Date();
+                    downloadAudio(audioBlob, `audio${date.getSeconds}.wav`);
                 } else {
                     console.error("Gagal mengirim file audio");
                     // Tambahkan logika lainnya jika diperlukan
@@ -295,26 +301,6 @@ export default function MulaiSambung({
                         />
                     </svg>
                 </button>
-                {/* <Link
-                    to="/sambung-ayat/fun-facts"
-                    className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit"
-                >
-                    Lewati
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth="1.5"
-                        stroke="currentColor"
-                        className="w-5 h-5 text-white"
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"
-                        />
-                    </svg>
-                </Link> */}
             </div>
             <div className="flex justify-end sm:justify-between sm:items-start mb-5">
                 <button
@@ -464,10 +450,11 @@ export default function MulaiSambung({
                             viewBox="0 0 24 24"
                             fill="currentColor"
                             className={`w-6 h-6 ${
-                                isPlaying ? "text-gray-500" : "text-white"
-                            }${
-                                recorderControls.isRecording &&
-                                " animate-pulse text-red-600"
+                                recorderControls.isRecording
+                                    ? " animate-pulse text-red-600"
+                                    : isPlaying
+                                    ? "text-gray-500"
+                                    : "text-white"
                             }`}
                         >
                             <path d="M8.25 4.5a3.75 3.75 0 117.5 0v8.25a3.75 3.75 0 11-7.5 0V4.5z" />
@@ -529,6 +516,12 @@ export default function MulaiSambung({
             <audio id="audioPlayer" className="hidden">
                 <source src={audioUrl} type="audio/mp3" />
             </audio>
+
+            <div className="flex flex-col items-center">
+                <p>Jawaban Anda</p>
+                <p className="text-3xl my-3">{answerText}</p>
+                <p>{similarity}</p>
+            </div>
 
             <div className="my-3 flex justify-center">
                 <button

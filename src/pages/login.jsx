@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
+import { LazyLoadImage } from "react-lazy-load-image-component";
+import { apiBackendUrl } from "../env";
 
 // ASSETS
 import backgroundCta from "../assets/images/aesthetic_bg.jpg";
@@ -26,9 +28,9 @@ export default function Login() {
         },
         validationSchema,
         onSubmit: async (values) => {
+            setIsLoading(true);
             try {
-                const apiUrl =
-                    "https://7741-125-164-17-152.ngrok-free.app/api/v1/auth/login";
+                const apiUrl = `${apiBackendUrl}/api/v1/auth/login`;
 
                 // const formData = new FormData();
                 // formData.append("username", values.username);
@@ -51,8 +53,10 @@ export default function Login() {
                     .catch((err) => {
                         console.error("Terjadi kesalahan:", err);
                     });
+                setIsLoading(false);
             } catch (error) {
                 console.error("Terjadi kesalahan:", error);
+                setIsLoading(false);
             }
         },
     });
@@ -62,7 +66,7 @@ export default function Login() {
             <div className="w-full min-h-screen sm:h-screen flex sm:overflow-y-hidden">
                 <div className="w-1/2 h-full relative hidden sm:block">
                     <span className="h-full w-full bg-black opacity-30 absolute" />
-                    <img
+                    <LazyLoadImage
                         src={backgroundCta}
                         alt="Gambar login"
                         className="object-cover h-full"
@@ -81,7 +85,7 @@ export default function Login() {
 
                                 <form onSubmit={formik.handleSubmit}>
                                     <div className="mb-3">
-                                        <div className="relative">
+                                        <div className="relative mb-3">
                                             <div className="w-8 h-8 bg-primary-lgreen rounded-lg absolute top-2 left-2 flex items-center justify-center text-primary-green">
                                                 <svg
                                                     xmlns="http://www.w3.org/2000/svg"
@@ -105,11 +109,11 @@ export default function Login() {
                                                 onChange={formik.handleChange}
                                                 onBlur={formik.handleBlur}
                                                 placeholder="Username..."
-                                                className="input input-bordered w-full h-12 mb-3 rounded-lg ps-12 border-primary-green transition ease-in-out duration-150"
+                                                className="input input-bordered w-full h-12 rounded-lg ps-12 border-primary-green transition ease-in-out duration-150"
                                             />
                                             {formik.touched.username &&
                                                 formik.errors.username && (
-                                                    <div className="text-xs text-error">
+                                                    <div className="text-xs text-error mt-2">
                                                         {formik.errors.username}
                                                     </div>
                                                 )}
@@ -142,7 +146,7 @@ export default function Login() {
                                             />
                                             {formik.touched.password &&
                                                 formik.errors.password && (
-                                                    <div className="text-xs text-error">
+                                                    <div className="text-xs text-error mt-2">
                                                         {formik.errors.password}
                                                     </div>
                                                 )}
