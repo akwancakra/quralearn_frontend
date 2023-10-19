@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useReactiveVar } from "@apollo/client";
 import { LazyLoadImage } from "react-lazy-load-image-component";
+// import { useReactiveVar } from "@apollo/client";
 
 // IMAGES
 import Navbar from "../components/Navbar";
@@ -10,31 +10,32 @@ import backgroundCta from "../assets/images/quran-reading.jpg";
 import imgQuran from "../assets/images/quran-landing.jpg";
 import imgQuran2 from "../assets/images/quran-cta.jpg";
 import imgQuran3 from "../assets/images/quran-mothernchild.jpg";
-import { themeVar } from "../assets/js/themeState";
+// import { themeVar } from "../assets/js/themeState";
 
 export default function LandingPage() {
-    const themes = useReactiveVar(themeVar);
+    // const themes = useReactiveVar(themeVar);
 
     useEffect(() => {
         document.title = "Beranda | QuraLearn";
     }, []);
 
-    const handleTheme = () => {
-        let selectedTheme;
-        if (themes == "light") {
-            selectedTheme = "dark";
-        } else {
-            selectedTheme = "light";
-        }
+    // const handleTheme = () => {
+    //     let selectedTheme;
+    //     if (themes == "light") {
+    //         selectedTheme = "dark";
+    //     } else {
+    //         selectedTheme = "light";
+    //     }
 
-        localStorage.setItem("theme", selectedTheme);
-        themeVar(selectedTheme);
-    };
+    //     localStorage.setItem("theme", selectedTheme);
+    //     themeVar(selectedTheme);
+    // };
 
     return (
         <>
             <Navbar />
 
+            {/* 
             <div className="fixed z-10 bottom-5 right-5">
                 <button
                     className="btn btn-primary p-3 h-fit min-h-fit rounded-full text-sm"
@@ -72,7 +73,7 @@ export default function LandingPage() {
                         </svg>
                     )}
                 </button>
-            </div>
+            </div> */}
 
             <section className="relative h-screen max-h-[600px]">
                 <div className="flex justify-center absolute inset-0 -z-10">
@@ -393,7 +394,7 @@ export default function LandingPage() {
             <section className="container mx-auto mb-20 p-2 sm:p-0">
                 <div>
                     <p className="text-center font-poppins font-semibold mb-10 text-2xl md:text-4xl">
-                        Pertanyaan
+                        Hal yang sering ditanyakan
                     </p>
                     <div className="max-w-lg mx-auto">
                         <div className="collapse collapse-arrow">
@@ -403,30 +404,49 @@ export default function LandingPage() {
                                 defaultChecked="checked"
                             />
                             <div className="collapse-title font-semibold">
-                                Click to open this one and close others
+                                Apa itu QuraLearn?
                             </div>
                             <div className="collapse-content !pb-1">
-                                <p>hello</p>
+                                <p>
+                                    QuraLearn adalah sebuah aplikasi yang
+                                    dirancang khusus untuk membantu pengguna
+                                    dalam memahami, mempelajari, dan menghafal
+                                    Al-Qur&apos;an. Aplikasi ini menyediakan
+                                    berbagai fitur seperti pembelajaran ayat,
+                                    juz, serta latihan untuk membantu Anda dalam
+                                    mengembangkan pemahaman Al-Qur&apos;an.
+                                </p>
                             </div>
                             <div className="divider my-0" />
                         </div>
                         <div className="collapse collapse-arrow">
                             <input type="radio" name="my-accordion-2" />
                             <div className="collapse-title font-semibold">
-                                Click to open this one and close others
+                                Apakah QuraLearn tersedia secara gratis?
                             </div>
                             <div className="collapse-content !pb-1">
-                                <p>hello</p>
+                                <p>
+                                    Ya, QuraLearn dapat diunduh dan digunakan
+                                    secara gratis. Kami menyediakan pilihan
+                                    berlangganan premium dengan fitur tambahan,
+                                    tetapi versi dasarnya dapat digunakan tanpa
+                                    biaya.
+                                </p>
                             </div>
                             <div className="divider my-0" />
                         </div>
                         <div className="collapse collapse-arrow">
                             <input type="radio" name="my-accordion-2" />
                             <div className="collapse-title font-semibold">
-                                Click to open this one and close others
+                                Bagaimana saya dapat menggunakan QuraLearn?
                             </div>
                             <div className="collapse-content !pb-1">
-                                <p>hello</p>
+                                <p>
+                                    Anda dapat langsung mengakses website
+                                    QuraLearn untuk menggunakan aplikasi ini,
+                                    dan Anda akan dapat menjelajahi fitur-fitur
+                                    yang tersedia. Selamat menghafal!
+                                </p>
                             </div>
                             <div className="divider my-0" />
                         </div>
