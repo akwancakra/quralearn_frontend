@@ -1,6 +1,8 @@
 import PropTypes from "prop-types";
 import { LazyLoadImage } from "react-lazy-load-image-component";
+import { useRef, useState } from "react";
 
+// LOCAL COMPONENTS
 import bg1 from "../../assets/images/assets/qotd (5).png";
 import bg2 from "../../assets/images/assets/qotd (6).png";
 import bg3 from "../../assets/images/assets/qotd (7).png";
@@ -9,12 +11,27 @@ import bg5 from "../../assets/images/assets/qotd (9).png";
 import bg6 from "../../assets/images/assets/qotd (10).png";
 import bg7 from "../../assets/images/assets/qotd (11).png";
 import bg8 from "../../assets/images/assets/qotd (12).png";
-import { useRef } from "react";
 
 const backgroundImages = [bg1, bg2, bg3, bg4, bg5, bg6, bg7, bg8];
 
 export default function ImageOptionModal({ hideModal, setBackground }) {
+    const [backgroundImage, setBackgroundImage] = useState(null);
     const formRef = useRef();
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+
+        if (file) {
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                const imageUrl = e.target.result;
+                setBackgroundImage(imageUrl); // Mengatur gambar sebagai latar belakang
+            };
+
+            reader.readAsDataURL(file);
+        }
+    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -52,16 +69,36 @@ export default function ImageOptionModal({ hideModal, setBackground }) {
                     <div className="grid grid-cols-3 gap-0">
                         <label
                             htmlFor="uploadBackground"
-                            className="w-full h-full flex justify-center items-center transition duration-75 ease-in-out cursor-pointer bg-gray-300 hover:bg-gray-400 dark:bg-gray-500 dark:hover:bg-gray-600"
+                            className={`w-full h-full flex justify-center items-center transition duration-75 ease-in-out cursor-pointer ${
+                                backgroundImage != "" &&
+                                "bg-gray-300 hover:bg-gray-400 dark:bg-gray-500 dark:hover:bg-gray-600"
+                            }`}
+                            style={{
+                                backgroundImage: `url(${backgroundImage})`, // Mengatur gambar latar belakang
+                                backgroundSize: "cover",
+                                backgroundPosition: "center",
+                            }}
                         >
-                            <p>Unggah gambar</p>
-                            <input
-                                id="uploadBackground"
-                                className="hidden"
-                                type="file"
-                                accept="image/*"
-                                // onChange={handleFileChange}
-                            />
+                            <div
+                                className={
+                                    backgroundImage != ""
+                                        ? "bg-black/40 w-full h-full flex justify-center items-center"
+                                        : ""
+                                }
+                            >
+                                <p className="text-center text-sm sm:text-base">
+                                    {backgroundImage != ""
+                                        ? "Siap diunggah"
+                                        : "Unggah gambar"}
+                                </p>
+                                <input
+                                    id="uploadBackground"
+                                    className="hidden"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleFileChange}
+                                />
+                            </div>
                         </label>
                         {backgroundImages &&
                             backgroundImages.map((img, key) => (
