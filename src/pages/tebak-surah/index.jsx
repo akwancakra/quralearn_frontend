@@ -183,8 +183,8 @@ export default function TebakSurah() {
                         {juzLists.slice(0, visibleSurahCount).map((juz) => (
                             <div key={juz.id}>
                                 <input
-                                    type="checkbox"
                                     id={juz.id}
+                                    type="checkbox"
                                     className="hidden peer"
                                 />
                                 <label

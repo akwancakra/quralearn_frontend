@@ -3,11 +3,24 @@ import { fabric } from "fabric";
 import PropTypes from "prop-types";
 import WebFont from "webfontloader";
 
+// LOCAL ASSETS
+import ImageOptionModal from "./modals/ImageOptionModal";
+
 export default function FabricImageEditor({ canvas }) {
+    const [modalVisible, setModalVisible] = useState(false);
+
     const [color, setColor] = useState("#000");
     const [isBold, setIsBold] = useState(false);
     const [isItalic, setIsItalic] = useState(false);
     const [selectedFont, setSelectedFont] = useState("Arial");
+
+    const showModal = () => {
+        setModalVisible(true);
+    };
+
+    const hideModal = () => {
+        setModalVisible(false);
+    };
 
     const canvasRef = useRef(null);
 
@@ -78,6 +91,8 @@ export default function FabricImageEditor({ canvas }) {
             reader.readAsDataURL(file);
 
             e.target.value = null;
+        } else if (e) {
+            console.log(e);
         }
     };
 
@@ -93,51 +108,57 @@ export default function FabricImageEditor({ canvas }) {
         canvas.current.add(imgInstance);
     };
 
-    const setBackground = (e) => {
-        const file = e.target.files[0];
-        if (file) {
+    const setBackground = (fileBackground) => {
+        // const file = e?.target?.files[0];
+        const file = fileBackground;
+        if (typeof file !== "string") {
             const reader = new FileReader();
             reader.onload = (e) => {
                 const imageUrl = e.target.result;
-
-                fabric.Image.fromURL(imageUrl, (img) => {
-                    const canvasWidth = canvas.current.width;
-                    const canvasHeight = canvas.current.height;
-
-                    // Hitung skala yang diperlukan agar gambar selalu mencakup seluruh canvas
-                    const scaleX = canvasWidth / img.width;
-                    const scaleY = canvasHeight / img.height;
-                    const scale = Math.max(scaleX, scaleY);
-
-                    // Hitung posisi X dan Y agar gambar selalu berada di tengah canvas
-                    const centerX = canvasWidth / 2;
-                    const centerY = canvasHeight / 2;
-
-                    // Setel skala, posisi X, dan posisi Y untuk gambar latar belakang
-                    img.set({
-                        scaleX: scale,
-                        scaleY: scale,
-                        left: centerX,
-                        top: centerY,
-                        originX: "center",
-                        originY: "center",
-                    });
-
-                    // Set the image as background
-                    canvas.current.setBackgroundImage(
-                        img,
-                        canvas.current.renderAll.bind(canvas.current),
-                        {
-                            left: centerX,
-                            top: centerY,
-                            originX: "center",
-                            originY: "center",
-                        }
-                    );
-                });
+                saveBackground(imageUrl);
             };
             reader.readAsDataURL(file);
+        } else {
+            saveBackground(fileBackground);
         }
+    };
+
+    const saveBackground = (imageUrl) => {
+        fabric.Image.fromURL(imageUrl, (img) => {
+            const canvasWidth = canvas.current.width;
+            const canvasHeight = canvas.current.height;
+
+            // Hitung skala yang diperlukan agar gambar selalu mencakup seluruh canvas
+            const scaleX = canvasWidth / img.width;
+            const scaleY = canvasHeight / img.height;
+            const scale = Math.max(scaleX, scaleY);
+
+            // Hitung posisi X dan Y agar gambar selalu berada di tengah canvas
+            const centerX = canvasWidth / 2;
+            const centerY = canvasHeight / 2;
+
+            // Setel skala, posisi X, dan posisi Y untuk gambar latar belakang
+            img.set({
+                scaleX: scale,
+                scaleY: scale,
+                left: centerX,
+                top: centerY,
+                originX: "center",
+                originY: "center",
+            });
+
+            // Set the image as background
+            canvas.current.setBackgroundImage(
+                img,
+                canvas.current.renderAll.bind(canvas.current),
+                {
+                    left: centerX,
+                    top: centerY,
+                    originX: "center",
+                    originY: "center",
+                }
+            );
+        });
     };
 
     const handleCopy = (e) => {
@@ -372,7 +393,14 @@ export default function FabricImageEditor({ canvas }) {
                             onChange={handleImageUpload}
                         />
                     </label>
-                    <label
+
+                    <button
+                        onClick={showModal}
+                        className="btn btn-primary py-2 px-2 text-sm h-fit min-h-fit"
+                    >
+                        Background
+                    </button>
+                    {/* <label
                         htmlFor="uploadBackground"
                         className="btn btn-primary"
                     >
@@ -384,7 +412,7 @@ export default function FabricImageEditor({ canvas }) {
                             accept="image/*"
                             onChange={setBackground}
                         />
-                    </label>
+                    </label> */}
                 </div>
 
                 {/* MOBILE VERSION */}
@@ -458,6 +486,13 @@ export default function FabricImageEditor({ canvas }) {
                     </select>
                 </div>
             </div>
+
+            {modalVisible && (
+                <ImageOptionModal
+                    hideModal={hideModal}
+                    setBackground={setBackground}
+                />
+            )}
         </div>
     );
 }
