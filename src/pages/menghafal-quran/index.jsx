@@ -186,7 +186,7 @@ export default function MenghafalQuran() {
         <>
             <Navbar />
 
-            <section className="container mx-auto mb-5 mt-14 p-2 sm:p-0">
+            <section className="container mx-auto mb-5 mt-14 p-2 max-w-4xl">
                 <div className="text-center flex flex-col items-center mb-5">
                     <p className="font-poppins font-semibold mb-2 text-2xl md:text-4xl">
                         Menghafal qur&apos;an
@@ -370,7 +370,7 @@ export default function MenghafalQuran() {
                 )}
             </div> */}
 
-            <section className="container mx-auto mb-10 mt-10 p-2 sm:p-0">
+            <section className="container mx-auto mb-10 mt-10 p-2 max-w-4xl">
                 {isLoading ? (
                     <>
                         <Skeleton className="w-60 h-10 mb-3" />

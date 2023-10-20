@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
@@ -16,7 +16,7 @@ export default function MulaiSambung({
     getNextRandomAyat,
     nextSurahHandler,
     type,
-    setDoneAll,
+    // setDoneAll,
     setIsProcess,
 }) {
     const [isErrorFetch, setIsErrorFetch] = useState(false);
@@ -27,10 +27,13 @@ export default function MulaiSambung({
     const [showText, setShowText] = useState(true);
     const [ayatDatas, setAyatDatas] = useState([]);
     const [currentAyat, setCurrentAyat] = useState([]);
-    const [audioUrl, setAudioUrl] = useState("");
 
     const [answerText, setAnswerText] = useState("");
     const [similarity, setSimilarity] = useState(0);
+
+    const [audioUrl, setAudioUrl] = useState("");
+    const [oldAudioUrl, setOldAudioUrl] = useState("");
+    const audioRef = useRef(null);
 
     const nextAyatHandler = () => {
         setIsLoading(true);
@@ -128,29 +131,6 @@ export default function MulaiSambung({
         }
     };
 
-    // AUDIO AYATS
-    const handlePlay = () => {
-        setIsPlaying(true);
-
-        setTimeout(() => {
-            const audioPlayer = document.getElementById("audioPlayer");
-
-            if (audioPlayer.paused) {
-                audioPlayer.play();
-            }
-        }, 500); // Delay 0.5 detik sebelum memulai pemutaran audio
-    };
-
-    const stopSound = () => {
-        const audio = document.getElementById("audioPlayer");
-
-        if (audio) {
-            audio.pause();
-            audio.currentTime = 0;
-            setIsPlaying(false);
-        }
-    };
-
     const recorderControls = useAudioRecorder();
 
     const handleRecordingComplete = (audioBlob) => {
@@ -186,7 +166,14 @@ export default function MulaiSambung({
                         ayatDatas?.text?.arab
                     );
 
-                    setSimilarity(sim * 100);
+                    const similarityPercentage = (sim * 100).toLocaleString(
+                        undefined,
+                        {
+                            maximumFractionDigits: 1,
+                        }
+                    );
+
+                    setSimilarity(similarityPercentage);
                     console.log("Kesamaan", sim);
 
                     const date = new Date();
@@ -220,30 +207,51 @@ export default function MulaiSambung({
         window.URL.revokeObjectURL(url);
     };
 
-    useEffect(() => {
-        const audioPlayer = document.getElementById("audioPlayer");
+    // AUDIO AYATS
+    const playAudio = () => {
+        if (!audioRef.current || audioUrl !== oldAudioUrl) {
+            if (audioRef.current) {
+                audioRef.current.pause();
+                audioRef.current.currentTime = 0;
+            }
 
-        // Set the audio source when audioUrl changes
-        audioPlayer.src = audioUrl;
+            audioRef.current = new Audio(audioUrl);
+            setOldAudioUrl(audioUrl);
+        }
 
-        // Create a named function for the event handler
-        const handleAudioEnded = () => {
+        setTimeout(() => {
+            audioRef.current.play();
+            audioRef.current.onended = () => {
+                setIsPlaying(false);
+            };
+        }, 500); // Delay 0.5 detik sebelum memulai pemutaran audio
+    };
+
+    const handlePlay = () => {
+        if (audioRef.current && isPlaying) {
+            audioRef.current.pause();
             setIsPlaying(false);
-        };
+        } else {
+            setIsPlaying(true);
+            playAudio();
+        }
+    };
 
-        // Add the event listener for audio ending
-        audioPlayer.addEventListener("ended", handleAudioEnded);
-
-        // Remove the event listeners when the component unmounts
-        return () => {
-            audioPlayer.removeEventListener("ended", handleAudioEnded);
-        };
-    }, [audioUrl]);
+    const stopSound = () => {
+        console.log(audioRef.current);
+        if (audioRef.current) {
+            console.log("Pause stop nih");
+            audioRef.current.pause();
+            // audioPlayer.currentTime = 0;
+            setIsPlaying(!isPlaying);
+        }
+    };
 
     return (
-        <section className="container mx-auto my-10 p-2 sm:p-0">
+        <section className="container mx-auto my-10 p-2 max-w-4xl sm:p-2">
             <div className="flex justify-between items-center mb-5">
-                <button
+                <div className="invisible"></div>
+                {/* <button
                     className={`btn${
                         loadingButton || isLoading || isPlaying
                             ? " btn-accent disabled cursor-not-allowed"
@@ -270,7 +278,7 @@ export default function MulaiSambung({
                         />
                     </svg>
                     Kembali
-                </button>
+                </button> */}
                 <p className="font-poppins font-semibold text-sm text-center sm:text-base">
                     Lanjutkan ayat berikut
                 </p>
@@ -353,7 +361,7 @@ export default function MulaiSambung({
                             </div>
                         ) : (
                             <p
-                                className={`text-3xl text-end sm:text-4xl ${
+                                className={`text-3xl !leading-[50px] sm:!leading-[60px] text-end font-uthman sm:text-4xl ${
                                     showText ? "" : "skeleton-text"
                                 }`}
                             >
@@ -367,7 +375,15 @@ export default function MulaiSambung({
                     )}
                 </div>
             </div>
-            <div></div>
+
+            {/* JAWABAN ANDA */}
+            <div>
+                <p className="text-center">Jawaban Anda</p>
+                <p className="text-3xl my-3 text-end">{answerText}</p>
+                <p className="text-center">{similarity}</p>
+            </div>
+
+            {/* JAWAB AYAT SELANJUTNYA */}
             <p className="text-center font-poppins font-semibold">Jawab</p>
             <div className="flex justify-center items-start">
                 <div className="w-fit">
@@ -463,12 +479,16 @@ export default function MulaiSambung({
                     </button>
                     <button
                         className={`btn ${
-                            isLoading
+                            recorderControls.isRecording || loadingButton
                                 ? "btn-accent bg-gray-400 cursor-not-allowed"
                                 : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
                         } py-2 px-2 text-sm h-fit min-h-fit me-2`}
                         type="button"
-                        disabled={loadingButton || isLoading}
+                        disabled={
+                            recorderControls.isRecording ||
+                            loadingButton ||
+                            isLoading
+                        }
                         onClick={() =>
                             !isLoading && isPlaying ? stopSound() : handlePlay()
                         }
@@ -480,7 +500,7 @@ export default function MulaiSambung({
                                 height="16"
                                 fill="currentColor"
                                 className={`bi bi-stop-circle w-6 h-6 ${
-                                    isLoading
+                                    recorderControls.isRecording || isLoading
                                         ? "text-gray-500"
                                         : "text-primary-green dark:text-white"
                                 }`}
@@ -497,7 +517,7 @@ export default function MulaiSambung({
                                 strokeWidth="1.5"
                                 stroke="currentColor"
                                 className={`w-6 h-6 ${
-                                    isLoading
+                                    recorderControls.isRecording || isLoading
                                         ? "text-gray-500"
                                         : "text-primary-green dark:text-white"
                                 }`}
@@ -513,24 +533,14 @@ export default function MulaiSambung({
                 </div>
             </div>
 
-            <audio id="audioPlayer" className="hidden">
-                <source src={audioUrl} type="audio/mp3" />
-            </audio>
-
-            <div className="flex flex-col items-center">
-                <p>Jawaban Anda</p>
-                <p className="text-3xl my-3">{answerText}</p>
-                <p>{similarity}</p>
-            </div>
-
-            <div className="my-3 flex justify-center">
+            {/* <div className="my-3 flex justify-center">
                 <button
                     className="btn btn-outline"
                     onClick={() => setDoneAll()}
                 >
                     Selesai
                 </button>
-            </div>
+            </div> */}
 
             {isErrorFetch && (
                 <div className="fixed bottom-3 right-3 shadow-md">
@@ -556,6 +566,6 @@ MulaiSambung.propTypes = {
     getNextRandomAyat: PropTypes.func.isRequired,
     nextSurahHandler: PropTypes.func.isRequired,
     type: PropTypes.string.isRequired,
-    setDoneAll: PropTypes.func.isRequired,
+    // setDoneAll: PropTypes.func.isRequired,
     setIsProcess: PropTypes.func.isRequired,
 };

@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
-import PropTypes, { oneOfType } from "prop-types";
+import PropTypes from "prop-types";
 
 // ASSETS
-import memphisCircle from "../../assets/images/assets/eclipse.png";
+// import memphisCircle from "../../assets/images/assets/eclipse.png";
 import SettingsModal from "../modals/SettingsModal";
 import { fetchData } from "../../assets/js/quranApi";
 
@@ -28,11 +28,15 @@ export default function MulaiMenghafal({
     const [isLoading, setIsLoading] = useState(true);
     const [loadingButton, setLoadingButton] = useState(true);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [disableButton, setDisableButton] = useState(true);
 
     const [modalVisible, setModalVisible] = useState(false);
     const [ayatDatas, setAyatDatas] = useState([]);
-    const [audioUrl, setAudioUrl] = useState("");
     const [currentAyatId, setCurrentAyatId] = useState(0);
+
+    const [audioUrl, setAudioUrl] = useState("");
+    const [oldAudioUrl, setOldAudioUrl] = useState("");
+    const audioRef = useRef(null);
 
     const showModal = () => {
         setModalVisible(true);
@@ -164,61 +168,72 @@ export default function MulaiMenghafal({
         fetchDataAndSetData();
     }, [currentAyat, currentData]);
 
-    // AUDIO AYATS
-    const handlePlay = () => {
-        setIsPlaying(true);
+    useEffect(() => {
+        // Nonaktifkan tombol selama 10 detik setiap kali ayatDatas berubah
+        if (currentAyat.length > 0) {
+            setDisableButton(true);
+            const disableTimer = setTimeout(() => {
+                setDisableButton(false);
+            }, 10000); // 10 detik
+
+            // Hentikan timer jika komponen dibongkar
+            return () => {
+                clearTimeout(disableTimer);
+            };
+        }
+    }, [currentAyat]);
+
+    const playAudio = (repeatNow) => {
+        if (!audioRef.current || audioUrl !== oldAudioUrl) {
+            if (audioRef.current) {
+                audioRef.current.pause();
+                audioRef.current.currentTime = 0;
+            }
+
+            audioRef.current = new Audio(audioUrl);
+            setOldAudioUrl(audioUrl);
+        }
 
         setTimeout(() => {
-            const audioPlayer = document.getElementById("audioPlayer");
+            audioRef.current.play();
 
-            if (audioPlayer.paused) {
-                audioPlayer.play();
-            }
+            audioRef.current.onended = () => {
+                if (repeatNow > 1) {
+                    playAudio(repeatNow - 1);
+                    console.log("Play " + repeatNow);
+                } else {
+                    setIsPlaying(false);
+                }
+            };
         }, 500); // Delay 0.5 detik sebelum memulai pemutaran audio
     };
 
-    const stopSound = () => {
-        const audio = document.getElementById("audioPlayer");
-
-        if (audio) {
-            audio.pause();
-            audio.currentTime = 0;
+    const handlePlay = (repeatNow = 1) => {
+        if (audioRef.current && isPlaying) {
+            audioRef.current.pause();
             setIsPlaying(false);
+        } else {
+            setIsPlaying(true);
+            playAudio(repeatNow);
+        }
+    };
+
+    const stopSound = () => {
+        console.log(audioRef.current);
+        if (audioRef.current) {
+            console.log("Pause stop nih");
+            audioRef.current.pause();
+            // audioPlayer.currentTime = 0;
+            setIsPlaying(!isPlaying);
         }
     };
 
     return (
-        <section className="container mx-auto my-10 p-2 sm:p-0">
+        <section className="container mx-auto my-10 p-2 max-w-4xl sm:p-2">
             {/* NAVIGASI */}
             <div className="flex justify-between items-center mb-5">
-                <button
-                    className={`btn${
-                        loadingButton || isLoading || isPlaying
-                            ? " btn-accent disabled cursor-not-allowed"
-                            : " bg-primary-ulgreen text-primary hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
-                    } py-2 px-3 h-fit min-h-fit text-sm`}
-                    disabled={loadingButton || isLoading || isPlaying}
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth="1.5"
-                        stroke="currentColor"
-                        className={`w-5 h-5${
-                            loadingButton || isLoading || isPlaying
-                                ? ""
-                                : " text-primary-green dark:text-white"
-                        }`}
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M6.75 15.75L3 12m0 0l3.75-3.75M3 12h18"
-                        />
-                    </svg>
-                    Kembali
-                </button>
+                <div className="invisible"></div>
+
                 <p className="font-poppins font-semibold text-sm text-center sm:text-base">
                     Hafalkan ayat berikut
                 </p>
@@ -228,8 +243,10 @@ export default function MulaiMenghafal({
                             ? " btn-accent disabled cursor-not-allowed"
                             : " btn-primary"
                     } py-2 px-3 h-fit min-h-fit text-sm`}
-                    disabled={loadingButton || isLoading || isPlaying}
-                    onClick={() => nextAyatHandler()}
+                    disabled={
+                        disableButton || loadingButton || isLoading || isPlaying
+                    }
+                    onClick={() => !disableButton && nextAyatHandler()}
                 >
                     Lanjut
                     <svg
@@ -269,14 +286,18 @@ export default function MulaiMenghafal({
                 <div className="w-fit">
                     <button
                         className={`btn ${
-                            loadingButton || isLoading
+                            isPlaying
+                                ? "bg-primary-ulgreen hover:bg-primary-lgreen text-primary"
+                                : loadingButton || isLoading
                                 ? "btn-accent"
                                 : "btn-primary"
                         } text-white py-4 px-4 mx-2 text-md h-fit min-h-fit rounded-lg`}
                         type="button"
                         disabled={loadingButton || isLoading}
                         onClick={() =>
-                            !isLoading && isPlaying ? stopSound() : handlePlay()
+                            !isLoading && isPlaying
+                                ? stopSound()
+                                : handlePlay(repeats)
                         }
                     >
                         {isPlaying ? (
@@ -285,7 +306,11 @@ export default function MulaiMenghafal({
                                 width="16"
                                 height="16"
                                 fill="currentColor"
-                                className="bi bi-stop-circle w-6 h-6 text-primary-green dark:text-white"
+                                className={`bi bi-stop-circle w-6 h-6 ${
+                                    isPlaying
+                                        ? "animate-pulse text-red-500"
+                                        : "text-primary-green dark:text-white"
+                                }`}
                                 viewBox="0 0 16 16"
                             >
                                 <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
@@ -338,15 +363,6 @@ export default function MulaiMenghafal({
                 </div>
             </div>
 
-            {/* AUDIO HERE */}
-            <audio
-                id="audioPlayer"
-                className="hidden"
-                onCanPlay={() => setIsLoading(false)}
-                src={audioUrl}
-                preload="auto"
-            />
-
             <div className="my-3 flex justify-center">
                 <button
                     className="btn btn-outline"
@@ -388,7 +404,7 @@ export default function MulaiMenghafal({
 }
 
 MulaiMenghafal.propTypes = {
-    currecurrentData: PropTypes.oneOfType([PropTypes.array, PropTypes.object])
+    currentData: PropTypes.oneOfType([PropTypes.array, PropTypes.object])
         .isRequired,
     nextSurahHandler: PropTypes.func.isRequired,
     type: PropTypes.string.isRequired,
@@ -401,6 +417,8 @@ MulaiMenghafal.propTypes = {
     repeats: PropTypes.number.isRequired,
     setRepeats: PropTypes.func.isRequired,
     showAyatPerPage: PropTypes.number.isRequired,
+    setShowAyatPerPage: PropTypes.func.isRequired,
+    setIsProcess: PropTypes.func.isRequired,
 };
 
 // DAPETIN SURAH PERTAMA PADA JUZ
@@ -446,3 +464,62 @@ MulaiMenghafal.propTypes = {
 //         setLoadingButton(false);
 //     }
 // }
+
+// ===========================================================================
+// BUTTON BACK
+{
+    /* <button
+    className={`btn${
+        loadingButton || isLoading || isPlaying
+            ? " btn-accent disabled cursor-not-allowed"
+            : " bg-primary-ulgreen text-primary hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
+    } py-2 px-3 h-fit min-h-fit text-sm`}
+    disabled={loadingButton || isLoading || isPlaying}
+>
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth="1.5"
+        stroke="currentColor"
+        className={`w-5 h-5${
+            loadingButton || isLoading || isPlaying
+                ? ""
+                : " text-primary-green dark:text-white"
+        }`}
+    >
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M6.75 15.75L3 12m0 0l3.75-3.75M3 12h18"
+        />
+    </svg>
+    Kembali
+</button> */
+}
+
+// ===========================================================================
+// AUDIO
+
+// // AUDIO AYATS
+// const handlePlay = () => {
+//     setIsPlaying(true);
+
+//     setTimeout(() => {
+//         const audioPlayer = document.getElementById("audioPlayer");
+
+//         if (audioPlayer.paused) {
+//             audioPlayer.play();
+//         }
+//     }, 500); // Delay 0.5 detik sebelum memulai pemutaran audio
+// };
+
+// const stopSound = () => {
+//     const audio = document.getElementById("audioPlayer");
+
+//     if (audio) {
+//         audio.pause();
+//         audio.currentTime = 0;
+//         setIsPlaying(false);
+//     }
+// };

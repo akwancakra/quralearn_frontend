@@ -1,27 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
 import { useReactiveVar } from "@apollo/client";
+import axios from "axios";
 
+// LOCAL COMPS
 import { themeVar } from "../assets/js/themeState";
-
-// function navMobile(setShow) {
-//     var mobileMenu = document.getElementById("mobile-menu");
-
-//     if (mobileMenu.classList.contains("h-0")) {
-//         mobileMenu.classList.remove("h-0");
-//         mobileMenu.classList.add("h-fit");
-//         setShow(true);
-//     } else {
-//         mobileMenu.classList.remove("h-fit");
-//         mobileMenu.classList.add("h-0");
-//         setShow(false);
-//     }
-// }
+import { checkAuthVar } from "../assets/js/authState";
+import { apiBackendUrl } from "../env";
+import ImgDefault from "../assets/images/user.webp";
 
 export default function Navbar({ classAdds = "" }) {
+    const [authData, setAuthData] = useState(null);
     const [show, setShow] = useState(false);
     const themes = useReactiveVar(themeVar);
+    const [, setIsLoading] = useState(false);
+
+    const checkAuthenticate = useReactiveVar(checkAuthVar);
 
     const handleTheme = () => {
         let selectedTheme;
@@ -34,6 +29,42 @@ export default function Navbar({ classAdds = "" }) {
         localStorage.setItem("theme", selectedTheme);
         themeVar(selectedTheme);
     };
+
+    const handleLogout = async () => {
+        setIsLoading(true);
+
+        const apiUrl = `${apiBackendUrl}/api/v1/auth/logout`;
+        await axios
+            .post(
+                apiUrl,
+                { refresh_token: authData?.refresh_token },
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            )
+            .then((res) => {
+                console.log(res);
+
+                setIsLoading(false);
+                localStorage.removeItem("usrdat");
+                checkAuthVar([]);
+                setAuthData(null);
+            })
+            .catch((err) => {
+                console.error("Terjadi kesalahan:", err);
+                // setMessage(err?.response?.data?.detail || err.message);
+                setIsLoading(false);
+            });
+    };
+
+    useEffect(() => {
+        if (checkAuthenticate) {
+            setAuthData(checkAuthenticate);
+            // console.log(checkAuthenticate);
+        }
+    }, [checkAuthenticate]);
 
     return (
         <>
@@ -131,7 +162,7 @@ export default function Navbar({ classAdds = "" }) {
                                         </div>
                                         <ul
                                             tabIndex={0}
-                                            className="dropdown-content z-10 menu p-2 shadow bg-base-100 rounded-box w-52"
+                                            className="dropdown-content z-10 menu p-2 shadow-md bg-base-100 rounded-box w-52"
                                         >
                                             <li>
                                                 <Link to="/sambung-ayat">
@@ -171,7 +202,7 @@ export default function Navbar({ classAdds = "" }) {
                                         </div>
                                         <ul
                                             tabIndex={0}
-                                            className="dropdown-content z-10 menu p-2 shadow bg-base-100 rounded-box w-52"
+                                            className="dropdown-content z-10 menu p-2 shadow-md bg-base-100 rounded-box w-52"
                                         >
                                             <li>
                                                 <Link to="/qotd">
@@ -190,54 +221,147 @@ export default function Navbar({ classAdds = "" }) {
                         </div>
                         <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-end">
                             <div className="hidden items-center gap-2 sm:flex">
-                                <Link
-                                    to="/login"
-                                    className="btn btn-ghost text-gray-600 py-2 px-3 text-sm h-fit min-h-fit dark:text-gray-400"
-                                >
-                                    Masuk
-                                </Link>
-                                <Link
-                                    to="/register"
-                                    className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit"
-                                >
-                                    Daftar
-                                </Link>
-                                <button
-                                    className="btn p-2 h-fit min-h-fit rounded-full text-sm"
-                                    onClick={() => handleTheme()}
-                                >
-                                    {themes == "light" ? (
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            strokeWidth={1.5}
-                                            stroke="currentColor"
-                                            className="w-5 h-5 "
+                                {authData?.isLoggedIn ? (
+                                    <div className="dropdown dropdown-end !ml-0 cursor-pointer">
+                                        <div className="flex items-center w-full h-full">
+                                            <label
+                                                tabIndex={0}
+                                                // className="p-2 shadow-md menu menu-compact dropdown-content bg-base-100 rounded-lg w-52"
+                                                className="btn btn-ghost btn-circle avatar rounded-full cursor-pointer transition-all ease-in-out p-0 h-12 min-h-12"
+                                            >
+                                                <div className="w-8 rounded-full">
+                                                    <img
+                                                        src={ImgDefault}
+                                                        alt="Profile photo"
+                                                    />
+                                                </div>
+                                            </label>
+                                        </div>
+                                        <ul
+                                            tabIndex={0}
+                                            className="dropdown-content z-10 menu p-2 shadow-md bg-base-100 rounded-box w-52"
                                         >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
-                                            />
-                                        </svg>
-                                    ) : (
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            strokeWidth={1.5}
-                                            stroke="currentColor"
-                                            className="w-5 h-5"
+                                            <li>
+                                                <button
+                                                    onClick={() =>
+                                                        handleTheme()
+                                                    }
+                                                >
+                                                    {themes == "light" ? (
+                                                        <svg
+                                                            xmlns="http://www.w3.org/2000/svg"
+                                                            fill="none"
+                                                            viewBox="0 0 24 24"
+                                                            strokeWidth={1.5}
+                                                            stroke="currentColor"
+                                                            className="w-5 h-5 "
+                                                        >
+                                                            <path
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                                d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
+                                                            />
+                                                        </svg>
+                                                    ) : (
+                                                        <svg
+                                                            xmlns="http://www.w3.org/2000/svg"
+                                                            fill="none"
+                                                            viewBox="0 0 24 24"
+                                                            strokeWidth={1.5}
+                                                            stroke="currentColor"
+                                                            className="w-5 h-5"
+                                                        >
+                                                            <path
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                                d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
+                                                            />
+                                                        </svg>
+                                                    )}
+                                                    <p>
+                                                        {themes == "light"
+                                                            ? "Tema terang"
+                                                            : "Tema gelap"}
+                                                    </p>
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button
+                                                    onClick={() =>
+                                                        handleLogout()
+                                                    }
+                                                >
+                                                    <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        fill="none"
+                                                        viewBox="0 0 24 24"
+                                                        strokeWidth={1.5}
+                                                        stroke="currentColor"
+                                                        className="w-5 h-5"
+                                                    >
+                                                        <path
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"
+                                                        />
+                                                    </svg>
+                                                    <p>Keluar</p>
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <Link
+                                            to="/login"
+                                            className="btn btn-ghost text-gray-600 py-2 px-3 text-sm h-fit min-h-fit dark:text-gray-400"
                                         >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
-                                            />
-                                        </svg>
-                                    )}
-                                </button>
+                                            Masuk
+                                        </Link>
+                                        <Link
+                                            to="/register"
+                                            className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit"
+                                        >
+                                            Daftar
+                                        </Link>
+                                        <button
+                                            className="btn p-2 h-fit min-h-fit rounded-full text-sm"
+                                            onClick={() => handleTheme()}
+                                        >
+                                            {themes == "light" ? (
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    strokeWidth={1.5}
+                                                    stroke="currentColor"
+                                                    className="w-5 h-5 "
+                                                >
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
+                                                    />
+                                                </svg>
+                                            ) : (
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    strokeWidth={1.5}
+                                                    stroke="currentColor"
+                                                    className="w-5 h-5"
+                                                >
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
+                                                    />
+                                                </svg>
+                                            )}
+                                        </button>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -328,7 +452,7 @@ export default function Navbar({ classAdds = "" }) {
                             className="flex justify-between cursor-pointer text-gray-700 rounded-md mb-2 px-3 py-2 transition-all duration-75 ease-in-out text-sm hover:bg-gray-100 dark:hover:bg-base-200 dark:text-gray-400"
                             onClick={() => handleTheme()}
                         >
-                            <p>Tema Gelap</p>
+                            <p>Tema {themes == "light" ? "Terang" : "Gelap"}</p>
                             {themes == "light" ? (
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -362,18 +486,29 @@ export default function Navbar({ classAdds = "" }) {
                             )}
                         </div>
                         <span className="grid grid-cols-2 gap-2">
-                            <Link
-                                to="/login"
-                                className="btn btn-ghost hover:bg-gray-700 hover:text-white text-gray-600 py-2 px-3 text-sm h-fit min-h-fit dark:text-gray-300"
-                            >
-                                Masuk
-                            </Link>
-                            <Link
-                                to="/register"
-                                className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit"
-                            >
-                                Daftar
-                            </Link>
+                            {authData?.isLoggedIn ? (
+                                <button
+                                    className="btn btn-ghost hover:bg-gray-700 hover:text-white col-span-2 text-gray-600 py-2 px-3 text-sm h-fit min-h-fit dark:text-gray-300"
+                                    onClick={handleLogout}
+                                >
+                                    Keluar
+                                </button>
+                            ) : (
+                                <>
+                                    <Link
+                                        to="/login"
+                                        className="btn btn-ghost hover:bg-gray-700 hover:text-white text-gray-600 py-2 px-3 text-sm h-fit min-h-fit dark:text-gray-300"
+                                    >
+                                        Masuk
+                                    </Link>
+                                    <Link
+                                        to="/register"
+                                        className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit"
+                                    >
+                                        Daftar
+                                    </Link>
+                                </>
+                            )}
                         </span>
                     </div>
                 </div>

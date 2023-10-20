@@ -169,7 +169,7 @@ export default function TebakSurah() {
                 </div>
             </section>
 
-            <section className="container mx-auto mb-5 mt-10 p-2 sm:p-0">
+            <section className="container mx-auto mb-5 mt-10 p-2 max-w-4xl">
                 <div className="text-center flex flex-col items-center mb-5">
                     <p className="font-poppins font-semibold mb-2 text-2xl md:text-4xl">
                         Menebak surah
@@ -224,7 +224,7 @@ export default function TebakSurah() {
                 </form>
             </section>
 
-            <section className="container mx-auto mb-5 mt-10 p-2 sm:p-0">
+            <section className="container mx-auto mb-5 mt-10 p-2 max-w-4xl">
                 <div className="text-center flex flex-col items-center mb-5">
                     <p className="font-poppins font-semibold mb-2 text-2xl md:text-4xl">
                         Cara bermain

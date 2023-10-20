@@ -1,14 +1,37 @@
-import { useEffect } from "react";
-import Footer from "../../components/Footer";
-import Navbar from "../../components/Navbar";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { LazyLoadImage } from "react-lazy-load-image-component";
+import axios from "axios";
 
-// ASSETS
+// LOCAL FILES AND ASSETS
+import Footer from "../../components/Footer";
+import Navbar from "../../components/Navbar";
 import backgroundCta from "../../assets/images/quote_bg.png";
 import imgPreview from "../../assets/images/assets/qotd (1).png";
+import { apiBackendUrl } from "../../env";
 
 export default function Qotd() {
+    const [message, setMessage] = useState(null);
+    const [quotes, setQuotes] = useState([]);
+
+    const initializeQuotes = () => {
+        axios
+            .get(`${apiBackendUrl}/api/v1/inspiration/funfacts`, {
+                headers: {
+                    "Content-Type": "application/json",
+                    "ngrok-skip-browser-warning": null,
+                },
+            })
+            .then((res) => {
+                console.log(res);
+                console.log(res.data);
+            })
+            .catch((err) => {
+                console.error("Terjadi kesalahan:", err);
+                setMessage(err?.response?.data?.detail || err.message);
+            });
+    };
+
     useEffect(() => {
         document.title = "Quotes of the day | QuraLearn";
     }, []);
@@ -40,11 +63,17 @@ export default function Qotd() {
                         >
                             Buat punyamu
                         </Link>
+                        <button
+                            className="btn btn-primary"
+                            onClick={initializeQuotes}
+                        >
+                            Ambil data
+                        </button>
                     </div>
                 </div>
             </section>
 
-            <section className="container mx-auto mb-5 mt-10 p-2 sm:p-0">
+            <section className="container mx-auto mb-5 mt-10 p-2 max-w-4xl sm:p-0">
                 <div className="text-center flex flex-col items-center mb-5">
                     <p className="font-poppins font-semibold mb-2 text-2xl md:text-4xl">
                         Viral hari ini

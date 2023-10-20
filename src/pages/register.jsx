@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import { apiBackendUrl } from "../env";
@@ -29,7 +29,10 @@ const validationSchema = Yup.object().shape({
 });
 
 export default function Register() {
+    const [message, setMessage] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+
+    const navigate = useNavigate();
 
     useEffect(() => {
         document.title = "Buat akun | QuraLearn";
@@ -38,7 +41,7 @@ export default function Register() {
     const formik = useFormik({
         initialValues: {
             username: "",
-            fullName: "Jan Coek",
+            fullName: "John Doe",
             password: "",
             passwordConfirmation: "",
         },
@@ -62,11 +65,12 @@ export default function Register() {
                             "Content-Type": "application/json",
                         },
                     })
-                    .then((res) => {
-                        console.log(res);
+                    .then(() => {
+                        navigate("/login");
                     })
                     .catch((err) => {
                         console.error("Terjadi kesalahan:", err);
+                        setMessage(err?.response?.data?.detail || err.message);
                     });
 
                 setIsLoading(false);
@@ -102,6 +106,30 @@ export default function Register() {
                                             berikut
                                         </p>
                                     </div>
+
+                                    {message && (
+                                        <div
+                                            className="px-4 py-3 w-full max-w-lg mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-0 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
+                                            role="alert"
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth={1.5}
+                                                stroke="currentColor"
+                                                className="w-6 h-6"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                                />
+                                            </svg>
+                                            {message}
+                                        </div>
+                                    )}
+
                                     <div className="mb-3">
                                         <div className="relative mb-3">
                                             <div className="w-8 h-8 bg-primary-lgreen rounded-lg absolute top-2 left-2 flex items-center justify-center text-primary-green">
@@ -220,6 +248,9 @@ export default function Register() {
                                         type="submit"
                                         disabled={isLoading}
                                     >
+                                        {isLoading && (
+                                            <span className="loading loading-spinner loading-sm"></span>
+                                        )}
                                         Buat Akun
                                     </button>
                                 </form>
@@ -227,22 +258,28 @@ export default function Register() {
                             <div className="divider text-sm">ATAU</div>
                             <div>
                                 <div className="mb-3">
-                                    <button className="btn btn-outline w-full border-gray-500 text-gray-500 px-3 py-2 min-h-[2.5rem] h-10 hover:bg-transparent hover:text-gray-700">
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            width={24}
-                                            height={24}
-                                            viewBox="0 0 24 24"
-                                            style={{
-                                                transform: "",
-                                                msfilter: "",
-                                            }}
-                                            className="fill-gray-500 hover:fill-gray-700 me-1"
+                                    <div
+                                        className="w-full tooltip tooltip-warning"
+                                        data-tip="Dalam proses"
+                                    >
+                                        <button
+                                            className="btn bg-accent w-full py-2 px-3 text-sm h-fit min-h-fit"
+                                            disabled
                                         >
-                                            <path d="M20.283 10.356h-8.327v3.451h4.792c-.446 2.193-2.313 3.453-4.792 3.453a5.27 5.27 0 0 1-5.279-5.28 5.27 5.27 0 0 1 5.279-5.279c1.259 0 2.397.447 3.29 1.178l2.6-2.599c-1.584-1.381-3.615-2.233-5.89-2.233a8.908 8.908 0 0 0-8.934 8.934 8.907 8.907 0 0 0 8.934 8.934c4.467 0 8.529-3.249 8.529-8.934 0-.528-.081-1.097-.202-1.625z" />
-                                        </svg>
-                                        Google
-                                    </button>
+                                            {/* bg-primary-ulgreen text-primary hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400*/}
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width={24}
+                                                height={24}
+                                                viewBox="0 0 24 24"
+                                                className="fill-gray-300 dark:fill-gray-700"
+                                                // fill-primary dark:fill-gray-200
+                                            >
+                                                <path d="M20.283 10.356h-8.327v3.451h4.792c-.446 2.193-2.313 3.453-4.792 3.453a5.27 5.27 0 0 1-5.279-5.28 5.27 5.27 0 0 1 5.279-5.279c1.259 0 2.397.447 3.29 1.178l2.6-2.599c-1.584-1.381-3.615-2.233-5.89-2.233a8.908 8.908 0 0 0-8.934 8.934 8.907 8.907 0 0 0 8.934 8.934c4.467 0 8.529-3.249 8.529-8.934 0-.528-.081-1.097-.202-1.625z" />
+                                            </svg>
+                                            Google
+                                        </button>
+                                    </div>
                                 </div>
                                 <div className="text-center mb-3">
                                     <p className="text-sm">

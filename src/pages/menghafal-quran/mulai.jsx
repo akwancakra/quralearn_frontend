@@ -382,7 +382,7 @@ export default function MenghafalQuranMulai() {
                         draggable="false"
                     />
                 </div> */}
-                <div className="container mx-auto py-10 px-2 sm:px-0">
+                <div className="container mx-auto py-10 px-2 max-w-4xl sm:px-2">
                     <div
                         className={`text-white flex items-center gap-2${
                             isReady ? " mb-5" : ""

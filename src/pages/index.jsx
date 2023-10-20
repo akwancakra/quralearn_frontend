@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { LazyLoadImage } from "react-lazy-load-image-component";
-// import { useReactiveVar } from "@apollo/client";
 
 // IMAGES
 import Navbar from "../components/Navbar";
@@ -10,70 +9,15 @@ import backgroundCta from "../assets/images/quran-reading.jpg";
 import imgQuran from "../assets/images/quran-landing.jpg";
 import imgQuran2 from "../assets/images/quran-cta.jpg";
 import imgQuran3 from "../assets/images/quran-mothernchild.jpg";
-// import { themeVar } from "../assets/js/themeState";
 
 export default function LandingPage() {
-    // const themes = useReactiveVar(themeVar);
-
     useEffect(() => {
         document.title = "Beranda | QuraLearn";
     }, []);
 
-    // const handleTheme = () => {
-    //     let selectedTheme;
-    //     if (themes == "light") {
-    //         selectedTheme = "dark";
-    //     } else {
-    //         selectedTheme = "light";
-    //     }
-
-    //     localStorage.setItem("theme", selectedTheme);
-    //     themeVar(selectedTheme);
-    // };
-
     return (
         <>
             <Navbar />
-
-            {/* 
-            <div className="fixed z-10 bottom-5 right-5">
-                <button
-                    className="btn btn-primary p-3 h-fit min-h-fit rounded-full text-sm"
-                    onClick={() => handleTheme()}
-                >
-                    {themes == "light" ? (
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            strokeWidth={1.5}
-                            stroke="currentColor"
-                            className="w-5 h-5 "
-                        >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
-                            />
-                        </svg>
-                    ) : (
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            strokeWidth={1.5}
-                            stroke="currentColor"
-                            className="w-5 h-5"
-                        >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
-                            />
-                        </svg>
-                    )}
-                </button>
-            </div> */}
 
             <section className="relative h-screen max-h-[600px]">
                 <div className="flex justify-center absolute inset-0 -z-10">
@@ -115,7 +59,7 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            <section className="container mx-auto mb-20 mt-14 p-2 overflow-x-hidden sm:p-0">
+            <section className="container mx-auto mb-20 mt-14 p-2 overflow-x-hidden">
                 <div className="text-center flex flex-col items-center">
                     <p className="font-poppins font-semibold text-2xl md:text-4xl">
                         Tentang kami
@@ -150,7 +94,7 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            <section className="container mx-auto mb-20 p-2 sm:p-0">
+            <section className="container mx-auto mb-20 p-2 max-w-4xl">
                 <div className="text-center">
                     <p className="font-poppins font-semibold text-2xl md:text-4xl">
                         Fitur-fitur
@@ -426,8 +370,8 @@ export default function LandingPage() {
                             </div>
                             <div className="collapse-content !pb-1">
                                 <p>
-                                    Ya, QuraLearn dapat diunduh dan digunakan
-                                    secara gratis. Kami menyediakan pilihan
+                                    Ya, QuraLearn dapat dan digunakan secara
+                                    gratis. Kami menyediakan pilihan
                                     berlangganan premium dengan fitur tambahan,
                                     tetapi versi dasarnya dapat digunakan tanpa
                                     biaya.

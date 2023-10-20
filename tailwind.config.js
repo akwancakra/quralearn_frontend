@@ -9,7 +9,8 @@ export default {
     fontFamily: {
       sans: ['Inter', 'sans-serif'],
       'poppins': ['Poppins', 'sans-serif'],
-      'noorehidayat': ['Noorehidayat', 'sans-serif'],
+      'uthman': ['Uthman', 'sans-serif'],
+      // 'noorehidayat': ['Noorehidayat', 'sans-serif'],
     },
     extend: {
       colors: {

@@ -576,7 +576,7 @@ export default function TebakSurahMulai() {
                         draggable="false"
                     />
                 </div> */}
-                <div className="container mx-auto py-10 px-2 sm:px-0">
+                <div className="container mx-auto py-10 px-2 sm:px-2">
                     <div className="text-white flex items-center gap-2 mb-5">
                         <div>
                             {isErrorFetch || isLoading || loadingButton ? (
@@ -602,7 +602,7 @@ export default function TebakSurahMulai() {
             </section>
 
             {!isDone && (
-                <section className="container mx-auto my-10 p-2 sm:p-0">
+                <section className="container mx-auto my-10 p-2 max-w-4xl sm:p-2">
                     <div className="flex justify-center items-center mb-5">
                         {/* <button
                             className={`btn${
@@ -661,6 +661,8 @@ export default function TebakSurahMulai() {
                             </svg>
                         </button> */}
                     </div>
+
+                    {/* TEXT QURAN */}
                     <div className="flex justify-end items-start mb-5">
                         <div>
                             {!isLoading ? (
@@ -682,6 +684,8 @@ export default function TebakSurahMulai() {
                             )}
                         </div>
                     </div>
+
+                    {/* BUTTONS */}
                     <div className="flex justify-center items-center gap-2 my-3">
                         <button
                             className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit"

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
@@ -8,6 +8,7 @@ import { apiBackendUrl } from "../env";
 
 // ASSETS
 import backgroundCta from "../assets/images/aesthetic_bg.jpg";
+import { checkAuthVar } from "../assets/js/authState";
 
 const validationSchema = Yup.object().shape({
     username: Yup.string().required("Username wajib diisi"),
@@ -15,7 +16,10 @@ const validationSchema = Yup.object().shape({
 });
 
 export default function Login() {
+    const [message, setMessage] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+
+    const navigate = useNavigate();
 
     useEffect(() => {
         document.title = "Masuk | QuraLearn";
@@ -31,10 +35,6 @@ export default function Login() {
             setIsLoading(true);
             try {
                 const apiUrl = `${apiBackendUrl}/api/v1/auth/login`;
-
-                // const formData = new FormData();
-                // formData.append("username", values.username);
-                // formData.append("password", values.password);
                 const requestData = {
                     username: values.username,
                     password: values.password,
@@ -48,10 +48,19 @@ export default function Login() {
                         },
                     })
                     .then((res) => {
-                        console.log(res);
+                        // console.log(usrdat);
+                        const usrdat = res?.data?.data;
+                        localStorage.setItem(
+                            "usrdat",
+                            JSON.stringify({ ...usrdat, isLoggedIn: true })
+                        );
+                        checkAuthVar({ ...usrdat, isLoggedIn: true });
+
+                        navigate("/");
                     })
                     .catch((err) => {
                         console.error("Terjadi kesalahan:", err);
+                        setMessage(err?.response?.data?.detail || err.message);
                     });
                 setIsLoading(false);
             } catch (error) {
@@ -82,6 +91,29 @@ export default function Login() {
                                     </p>
                                     <p>Selamat datang, silakan masuk</p>
                                 </div>
+
+                                {message && (
+                                    <div
+                                        className="px-4 py-3 w-full max-w-lg mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-0 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
+                                        role="alert"
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            strokeWidth={1.5}
+                                            stroke="currentColor"
+                                            className="w-6 h-6"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                            />
+                                        </svg>
+                                        {message}
+                                    </div>
+                                )}
 
                                 <form onSubmit={formik.handleSubmit}>
                                     <div className="mb-3">
@@ -161,6 +193,9 @@ export default function Login() {
                                         type="submit"
                                         disabled={isLoading}
                                     >
+                                        {isLoading && (
+                                            <span className="loading loading-spinner loading-sm"></span>
+                                        )}
                                         Masuk
                                     </button>
                                 </form>
@@ -168,18 +203,28 @@ export default function Login() {
                             <div className="divider text-sm">ATAU</div>
                             <div>
                                 <div className="mb-3">
-                                    <button className="btn btn-outline w-full border-gray-500 text-gray-500 px-3 py-2 min-h-[2.5rem] h-10 hover:bg-transparent hover:text-gray-700">
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            width={24}
-                                            height={24}
-                                            viewBox="0 0 24 24"
-                                            className="fill-gray-500 hover:fill-gray-700 me-1"
+                                    <div
+                                        className="w-full tooltip tooltip-warning"
+                                        data-tip="Dalam proses"
+                                    >
+                                        <button
+                                            className="btn bg-accent w-full py-2 px-3 text-sm h-fit min-h-fit"
+                                            disabled
                                         >
-                                            <path d="M20.283 10.356h-8.327v3.451h4.792c-.446 2.193-2.313 3.453-4.792 3.453a5.27 5.27 0 0 1-5.279-5.28 5.27 5.27 0 0 1 5.279-5.279c1.259 0 2.397.447 3.29 1.178l2.6-2.599c-1.584-1.381-3.615-2.233-5.89-2.233a8.908 8.908 0 0 0-8.934 8.934 8.907 8.907 0 0 0 8.934 8.934c4.467 0 8.529-3.249 8.529-8.934 0-.528-.081-1.097-.202-1.625z" />
-                                        </svg>
-                                        Google
-                                    </button>
+                                            {/* bg-primary-ulgreen text-primary hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400*/}
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width={24}
+                                                height={24}
+                                                viewBox="0 0 24 24"
+                                                className="fill-gray-300 dark:fill-gray-700"
+                                                // fill-primary dark:fill-gray-200
+                                            >
+                                                <path d="M20.283 10.356h-8.327v3.451h4.792c-.446 2.193-2.313 3.453-4.792 3.453a5.27 5.27 0 0 1-5.279-5.28 5.27 5.27 0 0 1 5.279-5.279c1.259 0 2.397.447 3.29 1.178l2.6-2.599c-1.584-1.381-3.615-2.233-5.89-2.233a8.908 8.908 0 0 0-8.934 8.934 8.907 8.907 0 0 0 8.934 8.934c4.467 0 8.529-3.249 8.529-8.934 0-.528-.081-1.097-.202-1.625z" />
+                                            </svg>
+                                            Google
+                                        </button>
+                                    </div>
                                 </div>
                                 <div className="text-center mb-3">
                                     <p className="text-sm">

@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import Select from "react-select";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import PropTypes, { oneOfType } from "prop-types";
+import PropTypes from "prop-types";
 
 // LOCAL ASSETS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
-import { fetchData } from "../../assets/js/quranApi";
 import surahList from "../../assets/json/L_surahList.json";
 
 const validationSchema = Yup.object().shape({

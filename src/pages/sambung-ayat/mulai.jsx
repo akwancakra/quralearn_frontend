@@ -4,7 +4,7 @@ import Select from "react-select";
 import { useLocation, useNavigate } from "react-router-dom";
 
 // ASSETS
-import memphisCircle from "../../assets/images/assets/eclipse.png";
+// import memphisCircle from "../../assets/images/assets/eclipse.png";
 
 // LOCAL COMPS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
@@ -13,7 +13,7 @@ import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 import MulaiSambung from "../../components/sambung-ayat/MulaiSambung";
 import MulaiAwal from "../../components/sambung-ayat/MulaiAwal";
-import MulaiFunFacts from "../../components/sambung-ayat/MulaiFunFacts";
+// import MulaiFunFacts from "../../components/sambung-ayat/MulaiFunFacts";
 import CustomOverlay from "../../components/CustomOverlay";
 
 const options = [
@@ -356,64 +356,64 @@ export default function SambungAyatMulai() {
         return selectedDatas.data.find((data) => !data.finished);
     };
 
-    const setDoneAll = () => {
-        setIsReady(false);
-        setIsFinished(true);
+    // const setDoneAll = () => {
+    //     setIsReady(false);
+    //     setIsFinished(true);
 
-        // BANYAKNYA JUZ/SURAH
-        const dataCount = selectedDatas.data.length;
+    //     // BANYAKNYA JUZ/SURAH
+    //     const dataCount = selectedDatas.data.length;
 
-        // Menghitung jumlah ayat per juz
-        if (selectedDatas.type == "juz") {
-            // AYAT PADA JUZ
-            const jumlahAyatPerJuz = {};
-            // AYAT PADA JUZ YANG TELAH SELESAI
-            const jumlahAyatPerJuzFinished = {};
+    //     // Menghitung jumlah ayat per juz
+    //     if (selectedDatas.type == "juz") {
+    //         // AYAT PADA JUZ
+    //         const jumlahAyatPerJuz = {};
+    //         // AYAT PADA JUZ YANG TELAH SELESAI
+    //         const jumlahAyatPerJuzFinished = {};
 
-            selectedDatas.data.forEach((juz) => {
-                const jumlahAyat = juz.ayats?.length;
-                jumlahAyatPerJuz[juz.juzId] = jumlahAyat;
+    //         selectedDatas.data.forEach((juz) => {
+    //             const jumlahAyat = juz.ayats?.length;
+    //             jumlahAyatPerJuz[juz.juzId] = jumlahAyat;
 
-                // Menggunakan metode filter untuk mendapatkan data yang finished = true
-                const finishedData = juz.ayats?.filter(
-                    (it) => it.finished == true
-                );
-                jumlahAyatPerJuzFinished[juz.juzId] = finishedData?.length;
-            });
+    //             // Menggunakan metode filter untuk mendapatkan data yang finished = true
+    //             const finishedData = juz.ayats?.filter(
+    //                 (it) => it.finished == true
+    //             );
+    //             jumlahAyatPerJuzFinished[juz.juzId] = finishedData?.length;
+    //         });
 
-            const result = {
-                dataCount,
-                jumlahAyatPerJuz,
-                jumlahAyatPerJuzFinished,
-            };
+    //         const result = {
+    //             dataCount,
+    //             jumlahAyatPerJuz,
+    //             jumlahAyatPerJuzFinished,
+    //         };
 
-            console.log("Hasil akhir: ", result);
-        } else {
-            // AYAT PADA SURAH
-            const jumlahAyatPerSurah = {};
-            // AYAT PADA SURAH YANG TELAH SELESAI
-            const jumlahAyatPerSurahFinished = {};
+    //         console.log("Hasil akhir: ", result);
+    //     } else {
+    //         // AYAT PADA SURAH
+    //         const jumlahAyatPerSurah = {};
+    //         // AYAT PADA SURAH YANG TELAH SELESAI
+    //         const jumlahAyatPerSurahFinished = {};
 
-            selectedDatas.data.forEach((surah) => {
-                const jumlahAyat = surah.ayats?.length;
-                jumlahAyatPerSurah[surah.id] = jumlahAyat;
+    //         selectedDatas.data.forEach((surah) => {
+    //             const jumlahAyat = surah.ayats?.length;
+    //             jumlahAyatPerSurah[surah.id] = jumlahAyat;
 
-                // Menggunakan metode filter untuk mendapatkan data yang finished = true
-                const finishedData = surah.ayats?.filter(
-                    (it) => it.finished == true
-                );
-                jumlahAyatPerSurahFinished[surah.id] = finishedData?.length;
-            });
+    //             // Menggunakan metode filter untuk mendapatkan data yang finished = true
+    //             const finishedData = surah.ayats?.filter(
+    //                 (it) => it.finished == true
+    //             );
+    //             jumlahAyatPerSurahFinished[surah.id] = finishedData?.length;
+    //         });
 
-            const result = {
-                dataCount,
-                jumlahAyatPerSurah,
-                jumlahAyatPerSurahFinished,
-            };
+    //         const result = {
+    //             dataCount,
+    //             jumlahAyatPerSurah,
+    //             jumlahAyatPerSurahFinished,
+    //         };
 
-            console.log("Hasil akhir: ", result);
-        }
-    };
+    //         console.log("Hasil akhir: ", result);
+    //     }
+    // };
 
     useEffect(() => {
         document.title = "Sambung ayat | QuraLearn";
@@ -472,7 +472,7 @@ export default function SambungAyatMulai() {
                         draggable="false"
                     />
                 </div> */}
-                <div className="container mx-auto py-10 px-2 sm:px-0">
+                <div className="container mx-auto py-10 px-2 max-w-4xl sm:px-2">
                     <div
                         className={`text-white flex items-center gap-2${
                             isReady ? " mb-5" : ""
@@ -557,7 +557,7 @@ export default function SambungAyatMulai() {
                         getNextRandomAyat,
                         nextSurahHandler,
                         type: selectedDatas?.type === "juz" ? "juz" : "surah",
-                        setDoneAll,
+                        // setDoneAll,
                         setIsProcess,
                     }}
                 />

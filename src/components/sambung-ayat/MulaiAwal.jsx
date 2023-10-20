@@ -103,7 +103,7 @@ export default function MulaiAwal({
     });
 
     return (
-        <section className="container mx-auto my-28 p-2 sm:p-0">
+        <section className="container mx-auto my-28 p-2 sm:p-2">
             <div className="flex flex-col justify-center items-center">
                 <p className="font-semibold text-xl font-poppins">
                     {type == "surah"
@@ -208,7 +208,7 @@ export default function MulaiAwal({
                             <div className="form-control my-1 w-full">
                                 <label
                                     htmlFor="selectAyat"
-                                    className="block text-sm font-medium text-gray-500"
+                                    className="block text-sm font-medium text-gray-500 dark:text-gray-300"
                                 >
                                     Pilih metode
                                 </label>

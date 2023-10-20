@@ -46,8 +46,7 @@ export default function SambungAyat() {
     const getRandomAyatFromSurah = (
         method = "acak",
         minStartAyat,
-        maxEndAyat,
-        surahId
+        maxEndAyat
     ) => {
         // Menghitung minAyatCount dan maxAyatCount berdasarkan maxEndAyat
         let minAyatCount, maxAyatCount;
@@ -394,7 +393,7 @@ export default function SambungAyat() {
             <CustomOverlay visible={isProcess} />
             <Navbar />
 
-            <section className="container mx-auto mb-5 mt-14 p-2 sm:p-0">
+            <section className="container mx-auto mb-5 mt-14 p-2 max-w-4xl">
                 <div className="text-center flex flex-col items-center mb-5">
                     <p className="font-poppins font-semibold mb-2 text-2xl md:text-4xl">
                         Sambung ayat
@@ -549,7 +548,7 @@ export default function SambungAyat() {
             </section>
 
             {/* HISTORY SAMBUNG AYAT */}
-            <section className="container mx-auto mb-10 mt-10 p-2 sm:p-0">
+            <section className="container mx-auto mb-10 mt-10 p-2 max-w-4xl">
                 {isLoading ? (
                     <>
                         <Skeleton className="w-60 h-10 mb-3" />
