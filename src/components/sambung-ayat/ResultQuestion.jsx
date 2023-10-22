@@ -154,7 +154,7 @@ export default function ResultQuestion({
                                 >
                                     Ulang
                                 </button>
-                                {recordCount > 2 && (
+                                {recordCount > 1 && (
                                     <button
                                         className={`btn ${
                                             result
