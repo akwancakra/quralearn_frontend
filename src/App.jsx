@@ -26,6 +26,7 @@ import QotdDetil from "./pages/qotd/[id]";
 import QotdCreate from "./pages/qotd/create";
 import Login from "./pages/login";
 import Register from "./pages/register";
+import NotFound from "./pages/notfound";
 
 // const pages = import.meta.glob("./pages/**/*.jsx", { eager: true });
 
@@ -102,6 +103,7 @@ const App = () => {
                     {/* <Suspense fallback={<div>Loading...</div>}> */}
                     <Routes>
                         <Route path="/" element={<LandingPage />}></Route>
+                        <Route path="*" element={<NotFound />}></Route>
                         <Route
                             path="/sambung-ayat"
                             element={<SambungAyat />}

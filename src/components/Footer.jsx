@@ -28,8 +28,12 @@ export default function Footer() {
                                     </span>
                                 </div>
                                 <div className="flex gap-4 text-sm">
-                                    <span>Bantuan</span>
-                                    <span>Privasi</span>
+                                    <span>
+                                        <Link to="https://forms.gle/YSuzaYuxgnojkpoD6">
+                                            Saran & Masukan
+                                        </Link>
+                                    </span>
+                                    <span>Disclaimer</span>
                                 </div>
                             </div>
                         </div>
