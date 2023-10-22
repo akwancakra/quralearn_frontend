@@ -456,6 +456,7 @@ export default function MulaiSambung({
             <p className="text-center font-poppins font-semibold mb-2">
                 {isAnswered ? "Hasil anda" : "Jawab"}
             </p>
+            <p className="text-center text-3xl font-uthman">{answerText}</p>
             {isAnswered && (
                 <ResultQuestion
                     {...{
