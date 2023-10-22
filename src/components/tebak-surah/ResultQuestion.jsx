@@ -4,7 +4,7 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
 // LOCAL ASSETS
-import { fetchData } from "../../assets/js/quranApi";
+// import { fetchData } from "../../assets/js/quranApi";
 import surahList from "../../assets/json/L_surahList.json";
 
 export default function ResultQuestion({

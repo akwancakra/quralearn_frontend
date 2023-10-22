@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { useRef, useState } from "react";
 
 export default function CustomOverlay({ visible = false }) {
@@ -42,3 +43,7 @@ export default function CustomOverlay({ visible = false }) {
         </div>
     );
 }
+
+CustomOverlay.propTypes = {
+    visible: PropTypes.bool.isRequired,
+};

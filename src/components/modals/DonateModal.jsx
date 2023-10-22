@@ -48,7 +48,7 @@ export default function DonateModal({ hideModal }) {
                                 className="w-auto h-6"
                             />
                         </div>
-                        <p>No 0859-6022-4084 a.n QuraLearn</p>
+                        <p>No 0859-6022-4084 a.n Akwan Cakra Tajimalela</p>
                     </div>
                 </div>
                 <div className="modal-action">

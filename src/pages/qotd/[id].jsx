@@ -1,26 +1,40 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { LazyLoadImage } from "react-lazy-load-image-component";
+import { Link, useLocation } from "react-router-dom";
 import { extractColors } from "extract-colors";
 import Tilt from "react-parallax-tilt";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
+// import axios from "axios";
 
 // LOCAL COMPS
 import ShareModal from "../../components/modals/ShareModal";
 import Navbar from "../../components/Navbar";
 
 // ASSETS
-import bgLight from "../../assets/images/assets/qotd (9).png";
 import memphisCircle from "../../assets/images/assets/eclipse.png";
 import react1 from "../../assets/images/assets/react (1).png";
 import react2 from "../../assets/images/assets/react (2).png";
 import react3 from "../../assets/images/assets/react (3).png";
 import react4 from "../../assets/images/assets/react (4).png";
+import { apiBackendUrl } from "../../env";
+import CustomOverlay from "../../components/CustomOverlay";
+import QotdCardDetail from "../../components/cards/QotdCardDetail";
+// import { apiBackendUrl } from "../../env";
 
-export default function QotdDetil() {
+export default function Card() {
+    const [isProcess, setIsProcess] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [modalVisible, setModalVisible] = useState(false);
     const [textColor, setTextColor] = useState("#0E1111");
     const [bgColor, setBgColor] = useState("#FFFFFF");
     const [bgColorTransparent, setBgColorTransparent] = useState("#FFFFFF");
+    const [imgUrl, setImgUrl] = useState(null);
+
+    const [quote, setQuote] = useState([]);
+    // const [message, setMessage] = useState(null);
+
+    const location = useLocation();
+    const receivedData = location.state;
 
     const showModal = () => {
         setModalVisible(true);
@@ -30,9 +44,16 @@ export default function QotdDetil() {
         setModalVisible(false);
     };
 
-    useEffect(() => {
-        document.title = "Quotes of the day | QuraLearn";
+    function blobToDataURL(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+    }
 
+    async function fetchAndExtractColors(imageUrl) {
         const options = {
             pixels: 64000,
             distance: 0.5,
@@ -42,34 +63,210 @@ export default function QotdDetil() {
             hueDistance: 0.083333333,
         };
 
-        extractColors(bgLight, options)
-            .then((res) => {
-                const rgbaColor = `rgba(${res[0].red}, ${res[0].green}, ${res[0].blue}, 0.5)`;
-                setBgColorTransparent(rgbaColor);
-                setBgColor(res[0].hex);
-                // console.log(res, rgbaColor);
-            })
-            .catch(console.error);
+        try {
+            // Ambil gambar dari URL
+            const response = await fetch(imageUrl);
+            const blob = await response.blob();
 
-        if (bgColor) {
-            const calculateBrightness = () => {
-                const hex = bgColor.replace("#", "");
-                const r = parseInt(hex.substring(0, 2), 16);
-                const g = parseInt(hex.substring(2, 4), 16);
-                const b = parseInt(hex.substring(4, 6), 16);
-                const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-                return brightness;
+            // Konversi blob ke data URL
+            const dataUrl = await blobToDataURL(blob);
+            setImgUrl(dataUrl);
+
+            // Gunakan data URL untuk ekstraksi warna
+            const colors = await extractColors(dataUrl, options);
+
+            // Manipulasi warna seperti yang Anda butuhkan
+            const rgbaColor = `rgba(${colors[0].red}, ${colors[0].green}, ${colors[0].blue}, 0.7)`;
+            setBgColorTransparent(rgbaColor);
+            setBgColor(colors[0].hex);
+        } catch (error) {
+            console.error("Terjadi kesalahan:", error);
+        }
+    }
+
+    const handleDownloadClick = async () => {
+        setIsProcess(true);
+
+        const backgroundImage = new Image();
+        backgroundImage.src = imgUrl;
+
+        backgroundImage.onload = async () => {
+            const width = backgroundImage.width;
+            const height = backgroundImage.height;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext("2d");
+
+            context.drawImage(backgroundImage, 0, 0, width, height);
+
+            context.font = 'bold 40px "Poppins", sans-serif';
+            context.textAlign = "center";
+            context.textBaseline = "middle"; // Posisi vertikal di tengah
+
+            // Setel properti latar belakang teks
+            context.fillStyle = bgColorTransparent; // Warna latar belakang
+            context.fillRect(0, 0, width, height); // Isi latar belakang
+
+            context.fillStyle = textColor;
+
+            const text = quote?.description
+                ? quote?.description
+                : "Tidak ada deskripsi"; // Teks yang akan ditampilkan
+            const x = width / 2; // Posisi horizontal di tengah
+            const y = height / 2; // Posisi vertikal di tengah
+
+            // Membuat fungsi untuk memotong teks yang melebihi lebar canvas
+            const fitTextToCanvas = (text) => {
+                let maxWidth = width - 40; // Margin kiri dan kanan
+                let lines = [];
+                let line = "";
+                const words = text.split(" ");
+
+                for (let i = 0; i < words.length; i++) {
+                    let testLine = line + words[i] + " ";
+                    let metrics = context.measureText(testLine);
+                    let testWidth = metrics.width;
+
+                    if (testWidth > maxWidth && i > 0) {
+                        lines.push(line);
+                        line = words[i] + " ";
+                    } else {
+                        line = testLine;
+                    }
+                }
+                lines.push(line);
+
+                return lines;
             };
 
-            const isDarkBackground = calculateBrightness() < 128;
-            const textColor = isDarkBackground ? "#FFFFFF" : "#0E1111 ";
-            setTextColor(textColor);
+            // Memotong teks jika melebihi lebar canvas
+            const lines = fitTextToCanvas(text);
+
+            // Menampilkan teks di canvas
+            for (let i = 0; i < lines.length; i++) {
+                context.fillText(lines[i], x, y - (lines.length / 2 - i) * 60); // Posisi vertikal di tengah dengan pergeseran berdasarkan jumlah baris
+            }
+
+            // Mengonversi canvas menjadi gambar
+            const dataURL = canvas.toDataURL("image/png");
+
+            // Mengubah data URL menjadi blob
+            // const blob = await (await fetch(dataURL)).blob();
+
+            // // Mengubah blob menjadi data URL lagi
+            // const finalDataUrl = await blobToDataURL(blob);
+
+            // Buat elemen tautan unduhan yang disembunyikan
+            const downloadLink = document.createElement("a");
+            downloadLink.href = dataURL;
+            downloadLink.download = quote?.title + ".png";
+            downloadLink.style.display = "none";
+
+            // Menambahkan elemen tautan ke body
+            document.body.appendChild(downloadLink);
+
+            // Klik tautan unduhan untuk memulai unduhan otomatis
+            downloadLink.click();
+
+            // Hapus elemen tautan setelah selesai
+            document.body.removeChild(downloadLink);
+
+            setIsProcess(false);
+        };
+    };
+
+    const getNextQuote = () => {
+        setIsLoading(true);
+        const quotes = receivedData.quotes;
+        const currentIndex = quotes.findIndex((qt) => qt.id === quote.id);
+        const nextIndex =
+            currentIndex === -1 || currentIndex === quotes.length - 1
+                ? 0
+                : currentIndex + 1;
+
+        // Mengambil kutipan selanjutnya berdasarkan indeks
+        const nextQuote = quotes[nextIndex];
+        setQuote(nextQuote);
+        setIsLoading(false);
+    };
+
+    // const getDetilQuote = async () => {
+    //     setIsLoading(true);
+
+    //     await axios
+    //         .get(
+    //             `${apiBackendUrl}/api/v1/inspiration/quote/${receivedData?.id}`,
+    //             {
+    //                 headers: {
+    //                     "Content-Type": "application/json",
+    //                 },
+    //             }
+    //         )
+    //         .then((res) => {
+    //             setQuote(res?.data?.data);
+    //             setIsLoading(false);
+    //         })
+    //         .catch((err) => {
+    //             console.error("Terjadi kesalahan:", err);
+    //             setMessage(err?.response?.data?.detail || err.message);
+    //             setIsLoading(false);
+    //         });
+
+    //     // Sekarang Anda dapat mengakses quotes yang baru di dalam quotes.
+    //     if (quote) {
+    //         console.log(quote);
+    //     }
+    // };
+
+    useEffect(() => {
+        setIsLoading(true);
+        if (receivedData?.quote) {
+            setQuote(receivedData.quote);
+        } else {
+            const getQuote = JSON.parse(localStorage.getItem("quote"));
+            setQuote(getQuote);
         }
-    }, [bgColor]);
+        setIsLoading(false);
+        // async function fetchData() {
+        //     try {
+        //         await getDetilQuote();
+        //     } catch (err) {
+        //         console.log(err);
+        //     }
+        // }
+
+        // fetchData();
+    }, [receivedData]);
+
+    useEffect(() => {
+        document.title = "Quotes of the day | QuraLearn";
+
+        if (quote?.image) {
+            fetchAndExtractColors(apiBackendUrl + quote?.image);
+
+            if (bgColor) {
+                const calculateBrightness = () => {
+                    const hex = bgColor.replace("#", "");
+                    const r = parseInt(hex.substring(0, 2), 16);
+                    const g = parseInt(hex.substring(2, 4), 16);
+                    const b = parseInt(hex.substring(4, 6), 16);
+                    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+                    return brightness;
+                };
+
+                const isDarkBackground = calculateBrightness() < 128;
+                const textColor = isDarkBackground ? "#FFFFFF" : "#0E1111 ";
+                setTextColor(textColor);
+            }
+        }
+    }, [quote, bgColor]);
 
     return (
         <>
             <div className="bg-primary-dgreen min-h-screen z-0 overflow-hidden relative">
+                <CustomOverlay visible={isLoading} />
                 <Navbar classAdds="bg-base-100" />
 
                 <div className="absolute right-16 -top-8 -z-10">
@@ -114,37 +311,53 @@ export default function QotdDetil() {
                             </svg>
                         </Link>
                         <p className="font-poppins font-semibold text-lg sm:text-2xl">
-                            Allah maha mengetahui dalam segala aspek
+                            {quote?.title ? quote?.title : "Title"}
                         </p>
                         <div />
                     </div>
                     <div className="flex flex-col justify-center items-center gap-y-3">
+                        {/* {message && (
+                            <div
+                                className="px-4 py-3 w-full max-w-lg mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-30 dark:bg-yellow-600 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
+                                role="alert"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    strokeWidth={1.5}
+                                    stroke="currentColor"
+                                    className="w-6 h-6"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                    />
+                                </svg>
+                                {message}
+                            </div>
+                        )} */}
+
                         <div
                             className="min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden"
                             style={{
                                 backgroundColor: bgColorTransparent,
                             }}
                         >
-                            <LazyLoadImage
-                                src={bgLight}
-                                alt="Preview image"
-                                className="w-full"
-                                draggable={false}
-                            />
-                            <div className="absolute text-center min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] flex justify-center !items-center">
-                                <p className="font-semibold font-poppins text-center text-lg sm:text-2xl">
-                                    <span
-                                        className="backdrop-blur"
-                                        style={{
-                                            backgroundColor: bgColorTransparent,
-                                            color: textColor,
-                                        }}
-                                    >
-                                        Jangan lupa sholat asdsa dasdsa dsa dsad
-                                        sad asd asd asd sad asdasd asd asd s
-                                    </span>
-                                </p>
-                            </div>
+                            {isLoading ? (
+                                <div className="min-h-[500px] max-h-[550px] grid grid-cols-1 w-full h-full">
+                                    <Skeleton className="w-full h-full" />
+                                </div>
+                            ) : (
+                                <QotdCardDetail
+                                    {...{
+                                        quote,
+                                        textColor,
+                                        bgColorTransparent,
+                                    }}
+                                />
+                            )}
                         </div>
 
                         <div className="mb-3">
@@ -222,7 +435,15 @@ export default function QotdDetil() {
                                 </svg>
                             </button>
                         </div>
-                        <button className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit">
+                        <button
+                            className={`btn${
+                                isLoading || isProcess
+                                    ? " btn-accent disabled cursor-not-allowed"
+                                    : " btn-primary"
+                            } py-2 px-3 h-fit min-h-fit text-sm`}
+                            disabled={isLoading || isProcess}
+                            onClick={getNextQuote}
+                        >
                             Selanjutnya
                         </button>
                     </div>
@@ -249,7 +470,21 @@ export default function QotdDetil() {
                 </div>
             </div>
 
-            {modalVisible && <ShareModal hideModal={hideModal} />}
+            {modalVisible && (
+                <ShareModal
+                    hideModal={hideModal}
+                    handleDownloadClick={handleDownloadClick}
+                />
+            )}
         </>
     );
 }
+
+// extractColors(apiBackendUrl + quote?.image, options)
+//     .then((res) => {
+//         const rgbaColor = `rgba(${res[0].red}, ${res[0].green}, ${res[0].blue}, 0.5)`;
+//         setBgColorTransparent(rgbaColor);
+//         setBgColor(res[0].hex);
+//         // console.log(res, rgbaColor);
+//     })
+//     .catch(console.error);

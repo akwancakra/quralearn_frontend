@@ -63,6 +63,7 @@ export default function Register() {
                     .post(apiUrl, registData, {
                         headers: {
                             "Content-Type": "application/json",
+                            "ngrok-skip-browser-warning": true,
                         },
                     })
                     .then(() => {

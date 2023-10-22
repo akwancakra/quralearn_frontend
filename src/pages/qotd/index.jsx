@@ -1,43 +1,93 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import axios from "axios";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
 
 // LOCAL FILES AND ASSETS
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 import backgroundCta from "../../assets/images/quote_bg.png";
-import imgPreview from "../../assets/images/assets/qotd (1).png";
 import { apiBackendUrl } from "../../env";
+import CustomOverlay from "../../components/CustomOverlay";
+import QotdCard from "../../components/cards/QotdCard";
 
 export default function Qotd() {
+    const [isProcess, setIsProcess] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [message, setMessage] = useState(null);
     const [quotes, setQuotes] = useState([]);
+    const [remainingQuotesToFetch, setRemainingQuotesToFetch] = useState(0);
 
-    const initializeQuotes = () => {
-        axios
-            .get(`${apiBackendUrl}/api/v1/inspiration/funfacts`, {
+    const navigate = useNavigate();
+
+    const truncateText = (text, maxLength = 20) => {
+        if (text?.length > maxLength) {
+            return text.substring(0, maxLength - 3) + "...";
+        } else {
+            return text;
+        }
+    };
+
+    const getQuotes = async (countQuotes = 8) => {
+        setRemainingQuotesToFetch(remainingQuotesToFetch + countQuotes);
+        setIsProcess(true);
+
+        await axios
+            .get(`${apiBackendUrl}/api/v1/inspiration/quotes/${countQuotes}`, {
                 headers: {
                     "Content-Type": "application/json",
-                    "ngrok-skip-browser-warning": null,
+                    "ngrok-skip-browser-warning": true,
                 },
             })
             .then((res) => {
-                console.log(res);
-                console.log(res.data);
+                setQuotes((prevQuotes) => [...prevQuotes, ...res?.data?.data]);
+                setIsProcess(false);
             })
             .catch((err) => {
                 console.error("Terjadi kesalahan:", err);
                 setMessage(err?.response?.data?.detail || err.message);
+                setIsProcess(false);
             });
+
+        // Sekarang Anda dapat mengakses quotes yang baru di dalam quotes.
+        // if (quotes) {
+        //     console.log(quotes);
+        // }
+    };
+
+    const detailQuoteHandler = (quote) => {
+        const scrollPosition = window.pageYOffset;
+
+        localStorage.setItem("quote", JSON.stringify(quote));
+        navigate("/qotd/detil", { state: { scrollPosition, quotes, quote } });
     };
 
     useEffect(() => {
         document.title = "Quotes of the day | QuraLearn";
+
+        async function fetchData() {
+            await getQuotes();
+            setIsLoading(false);
+        }
+
+        if (quotes.length < 1) {
+            fetchData();
+        }
     }, []);
+
+    // const handleScrollPosition = () => {
+    //     const scrollPosition = sessionStorage.getItem("scrollPosition");
+    //     if (scrollPosition) {
+    //         window.scrollTo(0, parseInt(scrollPosition));
+    //         sessionStorage.removeItem("scrollPosition");
+    //     }
+    // };
 
     return (
         <>
+            <CustomOverlay visible={isLoading || isProcess} />
             <Navbar />
 
             <section className="relative h-screen max-h-[600px]">
@@ -63,20 +113,14 @@ export default function Qotd() {
                         >
                             Buat punyamu
                         </Link>
-                        <button
-                            className="btn btn-primary"
-                            onClick={initializeQuotes}
-                        >
-                            Ambil data
-                        </button>
                     </div>
                 </div>
             </section>
 
-            <section className="container mx-auto mb-5 mt-10 p-2 max-w-4xl sm:p-0">
+            <section className="container mx-auto mb-5 mt-10 p-2 max-w-4xl">
                 <div className="text-center flex flex-col items-center mb-5">
                     <p className="font-poppins font-semibold mb-2 text-2xl md:text-4xl">
-                        Viral hari ini
+                        Quotes untukmu
                     </p>
                 </div>
                 <div className="mb-5">
@@ -103,78 +147,77 @@ export default function Qotd() {
                             </svg>
                         </div>
                         <p className="font-semibold font-poppins text-lg">
-                            Top 4
+                            Latest
                         </p>
                     </div>
+
+                    {message && (
+                        <div
+                            className="px-4 py-3 w-full mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-30 dark:bg-yellow-600 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
+                            role="alert"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                strokeWidth={1.5}
+                                stroke="currentColor"
+                                className="w-6 h-6"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                />
+                            </svg>
+                            {message}
+                        </div>
+                    )}
+
                     <div className="grid grid-cols-2 gap-2 relative sm:grid-cols-4">
-                        <Link
-                            to="/qotd/detil"
-                            className="relative rounded-lg bg-red-300 h-80 overflow-hidden sm:h-96"
-                        >
-                            <img
-                                src={imgPreview}
-                                alt="Quote image"
-                                draggable="false"
-                                className="h-full w-full object-cover"
-                            />
-                            <div className="absolute bottom-0 w-full flex items-end bg-gradient-to-t from-black to-transparent">
-                                <p className="p-3 font-poppins font-semibold text-white">
-                                    Allah mencukupkan
-                                </p>
-                            </div>
-                        </Link>
-                        <Link
-                            to="/qotd/detil"
-                            className="relative rounded-lg bg-red-300 h-80 overflow-hidden sm:h-96"
-                        >
-                            <img
-                                src={imgPreview}
-                                alt="Quote image"
-                                draggable="false"
-                                className="h-full w-full object-cover"
-                            />
-                            <div className="absolute bottom-0 w-full flex items-end bg-gradient-to-t from-black to-transparent">
-                                <p className="p-3 font-poppins font-semibold text-white">
-                                    Jangan putus asa
-                                </p>
-                            </div>
-                        </Link>
-                        <Link
-                            to="/qotd/detil"
-                            className="relative rounded-lg bg-red-300 h-80 overflow-hidden sm:h-96"
-                        >
-                            <img
-                                src={imgPreview}
-                                alt="Quote image"
-                                draggable="false"
-                                className="h-full w-full object-cover"
-                            />
-                            <div className="absolute bottom-0 w-full flex items-end bg-gradient-to-t from-black to-transparent">
-                                <p className="p-3 font-poppins font-semibold text-white">
-                                    Jadilah orang sabar
-                                </p>
-                            </div>
-                        </Link>
-                        <Link
-                            to="/qotd/detil"
-                            className="relative rounded-lg bg-red-300 h-80 overflow-hidden sm:h-96"
-                        >
-                            <img
-                                src={imgPreview}
-                                alt="Quote image"
-                                draggable="false"
-                                className="h-full w-full object-cover"
-                            />
-                            <div className="absolute bottom-0 w-full flex items-end bg-gradient-to-t from-black to-transparent">
-                                <p className="p-3 font-poppins font-semibold text-white">
-                                    Adil dalam berbicara
-                                </p>
-                            </div>
-                        </Link>
+                        {isLoading ? (
+                            <>
+                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                            </>
+                        ) : (
+                            quotes?.length >= 1 &&
+                            quotes.map((quote, key) => (
+                                <QotdCard
+                                    key={key}
+                                    {...{
+                                        quote,
+                                        detailQuoteHandler,
+                                        truncateText,
+                                    }}
+                                />
+                            ))
+                        )}
+                    </div>
+                    <div className="flex justify-center my-3">
+                        {remainingQuotesToFetch < 40 && (
+                            <button
+                                className={`btn${
+                                    isLoading
+                                        ? " btn-accent disabled cursor-not-allowed"
+                                        : " btn-primary"
+                                } py-2 px-3 h-fit min-h-fit text-sm`}
+                                disabled={isLoading}
+                                onClick={async () => await getQuotes(4)}
+                            >
+                                Muat lebih
+                            </button>
+                        )}
                     </div>
                     {/* <img src="" alt="Gambar quotes" /> */}
                 </div>
-                <div>
+                {/* <div>
                     <div className="flex justify-between items-center gap-2 mb-3">
                         <div className="flex items-center gap-2">
                             <div className="font-poppins font-semibold p-2 w-10 h-10 flex justify-center items-center bg-primary text-white rounded-md">
@@ -314,7 +357,7 @@ export default function Qotd() {
                             Muat lebih
                         </button>
                     </div>
-                </div>
+                </div> */}
             </section>
 
             <Footer />

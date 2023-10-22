@@ -10,6 +10,8 @@ import axios from "axios";
 // import memphisCircle from "../../assets/images/assets/eclipse.png";
 import { fetchData } from "../../assets/js/quranApi";
 import { apiBackendUrl } from "../../env";
+import surahList from "../../assets/json/L_surahList.json";
+import ResultQuestion from "./ResultQuestion";
 
 export default function MulaiSambung({
     currentSurahId,
@@ -23,25 +25,33 @@ export default function MulaiSambung({
     const [isLoading, setIsLoading] = useState(true);
     const [loadingButton, setLoadingButton] = useState(true);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [isAnswered, setIsAnswered] = useState(false);
+    const [recordCount, setRecordCount] = useState(0);
 
     const [showText, setShowText] = useState(true);
     const [ayatDatas, setAyatDatas] = useState([]);
     const [currentAyat, setCurrentAyat] = useState([]);
 
     const [answerText, setAnswerText] = useState("");
+    const [correctAnswer, setCorrectAnswer] = useState([]);
     const [similarity, setSimilarity] = useState(0);
 
     const [audioUrl, setAudioUrl] = useState("");
     const [oldAudioUrl, setOldAudioUrl] = useState("");
     const audioRef = useRef(null);
 
-    const nextAyatHandler = () => {
+    const nextAyatHandler = (correct) => {
+        setRecordCount(0);
+        setIsAnswered(false);
         setIsLoading(true);
         setLoadingButton(true);
         setIsProcess(true);
 
+        console.log("Malah di submit tai");
+        console.log(correct);
+
         try {
-            nextSurahHandler();
+            nextSurahHandler({ correct, attempts: recordCount });
 
             const nextUnfinishedAyat = getNextRandomAyat();
             console.log("=====================", nextUnfinishedAyat);
@@ -61,6 +71,57 @@ export default function MulaiSambung({
 
             setIsLoading(false);
             setIsProcess(false);
+        }
+    };
+
+    const getNextAyatByCurrentAyat = async () => {
+        try {
+            let nextSurahId;
+            let nextAyatNumber;
+            let SURAH_INDEX = 114;
+
+            const surahId =
+                type === "surah" ? currentSurahId : currentAyat?.surahId;
+
+            if (currentAyat && surahId) {
+                // Mendapatkan jumlah ayat dalam surah saat ini
+                // const currentSurah = await fetchData(surahId);
+                const currentSurah = surahList.find(
+                    (surah) => surah.surahId == surahId
+                );
+                const currentSurahIndex = surahList.findIndex(
+                    (surah) => surah.surahId == surahId
+                );
+                const totalAyatInSurah = currentSurah.ayatCount;
+
+                if (currentAyat.number < totalAyatInSurah) {
+                    // Ayat selanjutnya adalah dalam surah yang sama
+                    nextSurahId = surahId;
+                    nextAyatNumber = currentAyat.number + 1;
+                } else {
+                    // Ayat saat ini adalah ayat terakhir dalam surah saat ini
+                    // Cari surah selanjutnya
+                    if (currentSurahIndex < SURAH_INDEX) {
+                        // Masih ada surah selanjutnya
+                        nextSurahId = surahList[currentSurahIndex + 1].id;
+                        nextAyatNumber = 1; // Ayat pertama dalam surah selanjutnya
+                    } else {
+                        // Anda sudah di surah terakhir
+                        console.log("Tidak ada ayat selanjutnya.");
+                        return;
+                    }
+                }
+            }
+
+            // Lakukan permintaan data untuk ayat selanjutnya
+            const { data } = await fetchData(nextSurahId, nextAyatNumber);
+
+            // Lakukan apa pun yang perlu Anda lakukan dengan data ayat selanjutnya di sini
+            console.log("Ayat Selanjutnya:", data);
+            return data;
+        } catch (err) {
+            console.log("Terjadi kesalahan: ", err);
+            return null;
         }
     };
 
@@ -132,9 +193,9 @@ export default function MulaiSambung({
     };
 
     const recorderControls = useAudioRecorder();
-
     const handleRecordingComplete = (audioBlob) => {
         // Mengirim file audio ke API
+        setRecordCount(recordCount + 1);
         setIsProcess(true);
         sendAudioToAPI(audioBlob);
     };
@@ -142,30 +203,39 @@ export default function MulaiSambung({
     const sendAudioToAPI = (audioBlob) => {
         const formData = new FormData();
         formData.append("sounds", audioBlob, "audio.wav");
-
-        console.log(audioBlob, formData);
+        // console.log(audioBlob, formData);
 
         axios
             .post(`${apiBackendUrl}/api/v1/quran/recognizer`, formData, {
                 headers: {
                     "Content-Type": "multipart/form-data",
+                    "ngrok-skip-browser-warning": true,
                 },
             })
-            .then((response) => {
+            .then(async (response) => {
                 if (response.status === 200) {
                     console.log("File audio berhasil terkirim");
+                    // GANTI JADI SUDAH DIJAWAB
+                    setIsAnswered(true);
+
+                    // DAPETING AYAT SELANJUTNYA
+                    const nextAyat = await getNextAyatByCurrentAyat();
+                    setCorrectAnswer(nextAyat);
+                    console.log(nextAyat);
                     // Tambahkan logika lainnya jika diperlukan
 
+                    // DAPATKAN AYAT JAWABANNYA
                     const text = response.data; // Ambil teks dari respons
                     setAnswerText(text?.message);
-                    console.log(text);
+                    // console.log(text);
 
-                    // Lakukan apa pun yang perlu Anda lakukan dengan teks respons di sini
+                    // BANDINGKAN AYAT JAWABAN USER DENGAN JAWABAN YANG BENAR
                     const sim = stringSimilarity.compareTwoStrings(
                         text?.message,
-                        ayatDatas?.text?.arab
+                        nextAyat?.text?.arab
                     );
 
+                    // CEK KESAMAANNYA DIKALIKAN DENGAN 100
                     const similarityPercentage = (sim * 100).toLocaleString(
                         undefined,
                         {
@@ -173,9 +243,11 @@ export default function MulaiSambung({
                         }
                     );
 
+                    // SIMPAN HASIL KESAMAAN
                     setSimilarity(similarityPercentage);
                     console.log("Kesamaan", sim);
 
+                    // HAPUS NANTI
                     const date = new Date();
                     downloadAudio(audioBlob, `audio${date.getSeconds()}.wav`);
                 } else {
@@ -190,11 +262,6 @@ export default function MulaiSambung({
                 setIsProcess(false);
             });
     };
-
-    // const handleRecordingComplete = (audioBlob) => {
-    //     // Di sini Anda dapat mengunduh audio saat rekaman selesai
-    //     downloadAudio(audioBlob, "audio.wav");
-    // };
 
     const downloadAudio = (audioBlob, fileName) => {
         const url = URL.createObjectURL(audioBlob);
@@ -249,7 +316,7 @@ export default function MulaiSambung({
 
     return (
         <section className="container mx-auto my-10 p-2 max-w-4xl sm:p-2">
-            <div className="flex justify-between items-center mb-5">
+            <div className="flex justify-center items-center mb-5">
                 <div className="invisible"></div>
                 {/* <button
                     className={`btn${
@@ -282,7 +349,7 @@ export default function MulaiSambung({
                 <p className="font-poppins font-semibold text-sm text-center sm:text-base">
                     Lanjutkan ayat berikut
                 </p>
-                <button
+                {/* <button
                     className={`btn${
                         loadingButton || isLoading || isPlaying || isErrorFetch
                             ? " btn-accent disabled cursor-not-allowed"
@@ -308,8 +375,10 @@ export default function MulaiSambung({
                             d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"
                         />
                     </svg>
-                </button>
+                </button> */}
             </div>
+
+            {/* NAVIGASI ATAS */}
             <div className="flex justify-end sm:justify-between sm:items-start mb-5">
                 <button
                     className="btn hidden py-2 px-2 text-sm h-fit min-h-fit me-2 bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
@@ -377,15 +446,38 @@ export default function MulaiSambung({
             </div>
 
             {/* JAWABAN ANDA */}
-            <div>
+            {/* <div>
                 <p className="text-center">Jawaban Anda</p>
                 <p className="text-3xl my-3 text-end">{answerText}</p>
                 <p className="text-center">{similarity}</p>
-            </div>
+            </div> */}
 
             {/* JAWAB AYAT SELANJUTNYA */}
-            <p className="text-center font-poppins font-semibold">Jawab</p>
-            <div className="flex justify-center items-start">
+            <p className="text-center font-poppins font-semibold mb-2">
+                {isAnswered ? "Hasil anda" : "Jawab"}
+            </p>
+            {isAnswered && (
+                <ResultQuestion
+                    {...{
+                        correctAnswer,
+                        answerText,
+                        similarity,
+                        isLoading,
+                        ayatDatas,
+                        nextAyatHandler,
+                        setIsAnswered,
+                        recordCount,
+                    }}
+                />
+            )}
+
+            <div
+                className={`${
+                    isAnswered
+                        ? "hidden invisible"
+                        : "flex justify-center items-start"
+                }`}
+            >
                 <div className="w-fit">
                     <button
                         className="btn py-2 px-2 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:hidden"
@@ -437,9 +529,7 @@ export default function MulaiSambung({
                                     noiseSuppression: true,
                                     echoCancellation: true,
                                 }}
-                                onRecordingComplete={(blob) =>
-                                    handleRecordingComplete(blob)
-                                }
+                                onRecordingComplete={handleRecordingComplete}
                                 recorderControls={recorderControls}
                             />
                         </form>

@@ -82,6 +82,8 @@ export default function MulaiAwal({
                 selectedDatas.data.forEach((surah) => {
                     if (surah.id === currentData.id) {
                         surah.quizStart = formattedDate;
+                        surah.ayatStart = values.startAyat;
+                        surah.ayatEnd = values.endAyat;
                     }
                 });
             } else {

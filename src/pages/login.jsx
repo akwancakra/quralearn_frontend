@@ -45,6 +45,7 @@ export default function Login() {
                     .post(apiUrl, requestData, {
                         headers: {
                             "Content-Type": "application/json",
+                            "ngrok-skip-browser-warning": true,
                         },
                     })
                     .then((res) => {

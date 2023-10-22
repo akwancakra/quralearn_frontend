@@ -1,21 +1,33 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Tilt from "react-parallax-tilt";
+import axios from "axios";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
 
 // LOCAL COMPS
 import ShareModal from "../../components/modals/ShareModal";
 import Navbar from "../../components/Navbar";
 
 // ASSETS
-import imgPreview from "../../assets/images/quran-landing.jpg";
 import memphisCircle from "../../assets/images/assets/eclipse.png";
 import react1 from "../../assets/images/assets/react (1).png";
 import react2 from "../../assets/images/assets/react (2).png";
 import react3 from "../../assets/images/assets/react (3).png";
 import react4 from "../../assets/images/assets/react (4).png";
+import { apiBackendUrl } from "../../env";
+import CustomOverlay from "../../components/CustomOverlay";
+import FunFactsCardDetail from "../../components/cards/FunFactsCardDetail";
+import bgFunFacts from "../../assets/images/assets/bg_fun facts.png";
 
 export default function FunFactsDetil() {
+    const [isProcess, setIsProcess] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [modalVisible, setModalVisible] = useState(false);
+
+    const [funfact, setFunfact] = useState([]);
+    const [message, setMessage] = useState(null);
+    const [imgUrl, setImgUrl] = useState(null);
 
     const showModal = () => {
         setModalVisible(true);
@@ -25,12 +37,176 @@ export default function FunFactsDetil() {
         setModalVisible(false);
     };
 
+    const getFunfact = async () => {
+        setIsLoading(true);
+
+        await axios
+            .get(`${apiBackendUrl}/api/v1/inspiration/funfacts`, {
+                headers: {
+                    "Content-Type": "application/json",
+                    "ngrok-skip-browser-warning": true,
+                },
+            })
+            .then((res) => {
+                setFunfact(res?.data?.data);
+                setIsLoading(false);
+            })
+            .catch((err) => {
+                console.error("Terjadi kesalahan:", err);
+                setMessage(err?.response?.data?.detail || err.message);
+                setIsLoading(false);
+            });
+
+        // Sekarang Anda dapat mengakses quotes yang baru di dalam quotes.
+        // if (funfact) {
+        //     console.log(funfact, apiBackendUrl + funfact?.Image);
+        // }
+    };
+
+    function blobToDataURL(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    async function fetchImage(image) {
+        try {
+            // Ambil gambar dari URL
+            // const imageUrl = apiBackendUrl + funfact?.image;
+            const response = await fetch(image);
+            const blob = await response.blob();
+
+            // Konversi blob ke data URL
+            const dataUrl = await blobToDataURL(blob);
+            setImgUrl(dataUrl);
+        } catch (error) {
+            console.error("Terjadi kesalahan:", error);
+        }
+    }
+
+    const handleDownloadClick = async () => {
+        setIsProcess(true);
+        // Mengambil elemen gambar latar belakang
+        const backgroundImage = new Image();
+        backgroundImage.src = bgFunFacts;
+
+        const additionalImage = new Image();
+        additionalImage.src = imgUrl;
+
+        Promise.all([
+            loadImage(backgroundImage),
+            loadImage(additionalImage),
+        ]).then(([bgImage, addImage]) => {
+            // Mendapatkan dimensi gambar latar belakang
+            const width = backgroundImage.width;
+            const height = backgroundImage.height;
+
+            // Membuat canvas dengan dimensi yang sesuai
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext("2d");
+
+            // Menggambar gambar latar belakang ke canvas
+            context.drawImage(bgImage, 0, 0, width, height);
+            context.drawImage(addImage, 0, 540, width, 1000);
+
+            // Fungsi untuk menggambar teks dengan word break
+            const drawTextWithWordBreak = (
+                text,
+                x,
+                y,
+                maxWidth,
+                lineHeight
+            ) => {
+                const words = text.split(" ");
+                let line = "";
+
+                for (let n = 0; n < words.length; n++) {
+                    const testLine = line + words[n] + " ";
+                    const metrics = context.measureText(testLine);
+                    const testWidth = metrics.width;
+
+                    if (testWidth > maxWidth && n > 0) {
+                        context.fillText(line, x, y);
+                        line = words[n] + " ";
+                        y += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+
+                context.fillText(line, x, y);
+            };
+
+            context.font = '80px "poppins", sans-serif';
+            context.fillStyle = "white";
+            context.textAlign = "center";
+            context.textBaseline = "top";
+
+            const x = width / 2;
+            const yT = 1650;
+            const maxWidth = width - 40; // Lebar maksimum
+
+            // Menggambar teks dengan word break
+            drawTextWithWordBreak(funfact?.description, x, yT, maxWidth, 100);
+
+            // Mengonversi canvas menjadi gambar
+            const dataURL = canvas.toDataURL("image/png");
+
+            // Buat elemen tautan unduhan yang disembunyikan
+            const downloadLink = document.createElement("a");
+            downloadLink.href = dataURL;
+            downloadLink.download = funfact?.id + "-funfact.png"; // Nama file unduhan
+            downloadLink.style.display = "none";
+
+            // Menambahkan elemen tautan ke body
+            document.body.appendChild(downloadLink);
+
+            // Klik tautan unduhan untuk memulai unduhan otomatis
+            downloadLink.click();
+
+            // Hapus elemen tautan setelah selesai
+            document.body.removeChild(downloadLink);
+        });
+        setIsProcess(false);
+    };
+
+    const loadImage = (image) => {
+        return new Promise((resolve) => {
+            image.onload = () => resolve(image);
+        });
+    };
+
     useEffect(() => {
         document.title = "Fun facts | QuraLearn";
+
+        async function fetchData() {
+            await getFunfact();
+        }
+
+        fetchData();
+        setIsLoading(false);
     }, []);
+
+    useEffect(() => {
+        async function fetchData() {
+            await fetchImage(apiBackendUrl + funfact?.image);
+        }
+
+        if (funfact?.image) {
+            fetchData();
+        }
+        setIsProcess(false);
+    }, [funfact]);
 
     return (
         <>
+            <CustomOverlay visible={isLoading || isProcess} />
+
             <div className="bg-primary-dgreen min-h-screen z-0 overflow-hidden relative">
                 <Navbar classAdds="bg-base-100" />
 
@@ -42,7 +218,7 @@ export default function FunFactsDetil() {
                         draggable="false"
                     />
                 </div>
-                <section className="container mx-auto p-2 z-10 sm:p-0">
+                <section className="container mx-auto p-2 z-10">
                     <div className="flex justify-between items-center text-center text-white my-5">
                         <Link
                             to="/fun-facts"
@@ -90,23 +266,42 @@ export default function FunFactsDetil() {
                         </div>
                     </div>
                     <div className="flex flex-col justify-center items-center gap-y-3">
-                        <img
-                            src={imgPreview}
-                            alt="Preview image"
-                            className="sm:max-w-lg max-h-80 object-cover rounded-lg"
-                        />
-                        <p className="text-white text-center sm:max-w-2xl">
-                            Salah satu hal yang menakjubkan tentang Mekkah
-                            adalah bahwa kota ini memiliki ruang sholat yang
-                            berada di ketinggian tertinggi di dunia. Bayangkan,
-                            kamu bisa beribadah di lantai 120 gedung Abraj Al
-                            Bait Towers, yang menjulang hingga 601 meter di atas
-                            tanah. Gedung ini juga memiliki jam raksasa yang
-                            bisa dilihat dari jarak 25 kilometer. Jam ini
-                            memiliki diameter 43 meter dan menunjukkan waktu
-                            sholat bagi jamaah. Subhanallah, betapa indahnya
-                            pemandangan dari ruang sholat ini.
-                        </p>
+                        {message && (
+                            <div
+                                className="px-4 py-3 w-full max-w-lg mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-30 dark:bg-yellow-600 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
+                                role="alert"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    strokeWidth={1.5}
+                                    stroke="currentColor"
+                                    className="w-6 h-6"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                    />
+                                </svg>
+                                {message}
+                            </div>
+                        )}
+
+                        {isLoading ? (
+                            <>
+                                <Skeleton className="h-52 w-80 sm:h-72 sm:w-[500px] rounded-lg" />
+
+                                <div className="flex flex-col items-center">
+                                    <Skeleton className="w-80 h-10 sm:w-[550px] rounded-lg" />
+                                    <Skeleton className="w-80 h-10 sm:w-[500px] rounded-lg" />
+                                </div>
+                            </>
+                        ) : (
+                            <FunFactsCardDetail {...{ funfact }} />
+                        )}
+
                         <div className="mb-3">
                             <p className="text-white text-center font-semibold font-poppins text-xl mb-2">
                                 Reaksi
@@ -160,7 +355,15 @@ export default function FunFactsDetil() {
                         </div>
                     </div>
                     <div className="flex justify-end gap-2 pb-5">
-                        <button className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit">
+                        <button
+                            className={`btn${
+                                isLoading
+                                    ? " btn-accent disabled cursor-not-allowed"
+                                    : " btn-primary"
+                            } py-2 px-3 h-fit min-h-fit text-sm`}
+                            disabled={isLoading}
+                            onClick={getFunfact}
+                        >
                             Selanjutnya
                         </button>
                     </div>
@@ -187,7 +390,12 @@ export default function FunFactsDetil() {
                 </div>
             </div>
 
-            {modalVisible && <ShareModal hideModal={hideModal} />}
+            {modalVisible && (
+                <ShareModal
+                    hideModal={hideModal}
+                    handleDownloadClick={handleDownloadClick}
+                />
+            )}
         </>
     );
 }

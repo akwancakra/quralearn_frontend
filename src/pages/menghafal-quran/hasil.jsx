@@ -104,7 +104,6 @@ export default function MenghafalQuranHasil() {
         return getWholeDuration(quizStart, quizEnd);
     };
 
-    // EXPORT IMAGE
     const handleDownloadClick = () => {
         // Mengambil elemen gambar latar belakang
         const backgroundImage = new Image();
@@ -124,11 +123,38 @@ export default function MenghafalQuranHasil() {
             // Menggambar gambar latar belakang ke canvas
             context.drawImage(backgroundImage, 0, 0, width, height);
 
-            // Menggambar teks atau elemen lainnya ke canvas
-            context.font = 'bold 60px "poppins", sans-serif'; // Font dan ukuran teks
-            context.fillStyle = "white"; // Warna teks
-            context.textAlign = "center"; // Posisi horizontal tengah
-            context.textBaseline = "top"; // Posisi vertikal atas (margin atas)
+            // Fungsi untuk menggambar teks dengan word break
+            const drawTextWithWordBreak = (
+                text,
+                x,
+                y,
+                maxWidth,
+                lineHeight
+            ) => {
+                const words = text.split(" ");
+                let line = "";
+
+                for (let n = 0; n < words.length; n++) {
+                    const testLine = line + words[n] + " ";
+                    const metrics = context.measureText(testLine);
+                    const testWidth = metrics.width;
+
+                    if (testWidth > maxWidth && n > 0) {
+                        context.fillText(line, x, y);
+                        line = words[n] + " ";
+                        y += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+
+                context.fillText(line, x, y);
+            };
+
+            context.font = 'bold 60px "poppins", sans-serif';
+            context.fillStyle = "white";
+            context.textAlign = "center";
+            context.textBaseline = "top";
 
             const textTitle = title;
             const textDuration = duration;
@@ -138,12 +164,14 @@ export default function MenghafalQuranHasil() {
             const yT = 390; // Margin atas
             const yD = 930;
             const yDt = 1365;
+            const maxWidth = width - 40; // Lebar maksimum
 
-            context.fillText(textTitle, x, yT);
-            context.fillText(textDuration, x, yD);
+            // Menggambar teks dengan word break
+            drawTextWithWordBreak(textTitle, x, yT, maxWidth, 70);
+            drawTextWithWordBreak(textDuration, x, yD, maxWidth, 70);
 
-            context.font = '40px "poppins", sans-serif'; // Font dan ukuran teks
-            context.fillText(textDate, x, yDt);
+            context.font = '40px "poppins", sans-serif';
+            drawTextWithWordBreak(textDate, x, yDt, maxWidth, 50);
 
             // Mengonversi canvas menjadi gambar
             const dataURL = canvas.toDataURL("image/png");
@@ -151,7 +179,7 @@ export default function MenghafalQuranHasil() {
             // Buat elemen tautan unduhan yang disembunyikan
             const downloadLink = document.createElement("a");
             downloadLink.href = dataURL;
-            downloadLink.download = "menghafal-quran.png"; // Nama file unduhan
+            downloadLink.download = "menghafal-quranku.png"; // Nama file unduhan
             downloadLink.style.display = "none";
 
             // Menambahkan elemen tautan ke body
@@ -165,7 +193,6 @@ export default function MenghafalQuranHasil() {
         };
     };
 
-    // Fungsi untuk menghapus seluruh data selectedDatas pada useReactiveVar dan localStorage
     const lewatHandler = () => {
         saveData();
 
@@ -501,3 +528,66 @@ export default function MenghafalQuranHasil() {
         </>
     );
 }
+
+// EXPORT IMAGE
+// const handleDownloadClick = () => {
+//     // Mengambil elemen gambar latar belakang
+//     const backgroundImage = new Image();
+//     backgroundImage.src = bgMenghafalQuran;
+
+//     backgroundImage.onload = () => {
+//         // Mendapatkan dimensi gambar latar belakang
+//         const width = backgroundImage.width;
+//         const height = backgroundImage.height;
+
+//         // Membuat canvas dengan dimensi yang sesuai
+//         const canvas = document.createElement("canvas");
+//         canvas.width = width;
+//         canvas.height = height;
+//         const context = canvas.getContext("2d");
+
+//         // Menggambar gambar latar belakang ke canvas
+//         context.drawImage(backgroundImage, 0, 0, width, height);
+
+//         // Menggambar teks atau elemen lainnya ke canvas
+//         context.font = 'bold 60px "poppins", sans-serif'; // Font dan ukuran teks
+//         context.fillStyle = "white"; // Warna teks
+//         context.textAlign = "center"; // Posisi horizontal tengah
+//         context.textBaseline = "top"; // Posisi vertikal atas (margin atas)
+
+//         const textTitle = title;
+//         const textDuration = duration;
+//         const textDate = getLocalDate(selectedDatas?.quizStart);
+
+//         const x = width / 2; // Posisi horizontal tengah
+//         const yT = 390; // Margin atas
+//         const yD = 930;
+//         const yDt = 1365;
+
+//         context.fillText(textTitle, x, yT);
+//         context.fillText(textDuration, x, yD);
+
+//         context.font = '40px "poppins", sans-serif'; // Font dan ukuran teks
+//         context.fillText(textDate, x, yDt);
+
+//         // Mengonversi canvas menjadi gambar
+//         const dataURL = canvas.toDataURL("image/png");
+
+//         // Buat elemen tautan unduhan yang disembunyikan
+//         const downloadLink = document.createElement("a");
+//         downloadLink.href = dataURL;
+//         downloadLink.download = "menghafal-quran.png"; // Nama file unduhan
+//         downloadLink.style.display = "none";
+
+//         // Menambahkan elemen tautan ke body
+//         document.body.appendChild(downloadLink);
+
+//         // Klik tautan unduhan untuk memulai unduhan otomatis
+//         downloadLink.click();
+
+//         // Hapus elemen tautan setelah selesai
+//         document.body.removeChild(downloadLink);
+//     };
+// };
+
+// Fungsi untuk menghapus seluruh data selectedDatas pada useReactiveVar dan localStorage

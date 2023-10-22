@@ -668,7 +668,7 @@ export default function TebakSurahMulai() {
                             {!isLoading ? (
                                 !isErrorFetch ? (
                                     <p
-                                        className={`text-3xl text-end sm:text-4xl`}
+                                        className={`text-3xl font-uthman !leading-[50px] sm:!leading-[60px] text-end sm:text-4xl`}
                                     >
                                         {currentAyatData?.text?.arab}
                                     </p>

@@ -270,7 +270,9 @@ export default function MulaiMenghafal({
             <div className="flex justify-end sm:items-start mb-5 max-w-4xl mx-auto">
                 <div>
                     {!isLoading ? (
-                        <p className={`text-3xl text-end sm:text-4xl`}>
+                        <p
+                            className={`text-3xl text-end font-uthman !leading-[50px] sm:!leading-[60px] sm:text-4xl`}
+                        >
                             {ayatDatas?.text?.arab}
                         </p>
                     ) : (

@@ -89,31 +89,68 @@ export default function SambungAyatHasil() {
         return surah.name;
     };
 
-    const getKetepatanKeterangan = () => {
+    const getKetepatanCategory = () => {
         let correctAyat = 0;
         let wrongAyat = 0;
+        // let attempts = 0;
 
-        selectedDatas.data.forEach((juz) => {
-            correctAyat += juz.correctAyat;
-            wrongAyat += juz.wrongAyat;
+        selectedDatas.data.forEach((item) => {
+            item.ayats.forEach((ayat) => {
+                if (ayat.ketepatan) {
+                    correctAyat++;
+                    // attempts += ayat.attempts || 1;
+                } else {
+                    wrongAyat++;
+                    // attempts++;
+                }
+            });
         });
 
-        const totalAyat = correctAyat + wrongAyat;
-        const accuracy = correctAyat / totalAyat;
+        const ayatCount = correctAyat + wrongAyat;
 
-        let ketepatan = "";
+        let kategori;
 
-        if (accuracy >= 0.9) {
-            ketepatan = "Sangat baik";
-        } else if (accuracy >= 0.7) {
-            ketepatan = "Baik";
-        } else if (accuracy >= 0.5) {
-            ketepatan = "Cukup";
+        // Kategori berdasarkan seberapa banyak ayat yang benar
+        if (correctAyat / ayatCount >= 0.9) {
+            kategori = "Sangat Baik";
+        } else if (correctAyat / ayatCount >= 0.65) {
+            kategori = "Baik";
+        } else if (correctAyat / ayatCount >= 0.5) {
+            kategori = "Cukup";
         } else {
-            ketepatan = "Kurang";
+            kategori = "Kurang";
         }
 
-        return ketepatan;
+        // console.log("Total Ayat:", ayatCount);
+        // console.log("Correct Ayat:", correctAyat);
+        // console.log("Wrong Ayat:", wrongAyat);
+        // console.log("Total Attempts:", attempts);
+        // console.log("Kategori:", kategori);
+
+        setKetepatan(kategori);
+    };
+
+    const getAyatKetepatan = (ayat) => {
+        if (ayat.ketepatan === false) {
+            return "Kurang";
+        } else if (ayat.ketepatan === true && ayat.attempts <= 2) {
+            return "Sangat Baik";
+        } else if (ayat.ketepatan === true && ayat.attempts <= 4) {
+            return "Baik";
+        } else if (ayat.ketepatan === true && ayat.attempts >= 5) {
+            return "Cukup";
+        }
+    };
+
+    const getCorrectAyat = (ayats) => {
+        let correctAyat = 0;
+        ayats.map((ayat) => {
+            if (ayat.ketepatan) {
+                correctAyat++;
+            }
+        });
+
+        return correctAyat;
     };
 
     const getTotalAyatTested = (totalAyat) => {
@@ -270,6 +307,8 @@ export default function SambungAyatHasil() {
                 : "Belum memilih";
         setTitle(titleNew);
         getWholeSpeed();
+        getKetepatanCategory();
+        console.log(selectedDatas, receivedData);
 
         setIsLoading(false);
     }, []);
@@ -336,29 +375,58 @@ export default function SambungAyatHasil() {
             // Menggambar gambar latar belakang ke canvas
             context.drawImage(backgroundImage, 0, 0, width, height);
 
-            // Menggambar teks atau elemen lainnya ke canvas
-            context.font = 'bold 60px "poppins", sans-serif'; // Font dan ukuran teks
-            context.fillStyle = "white"; // Warna teks
-            context.textAlign = "center"; // Posisi horizontal tengah
-            context.textBaseline = "top"; // Posisi vertikal atas (margin atas)
+            // Fungsi untuk menggambar teks dengan word break
+            const drawTextWithWordBreak = (
+                text,
+                x,
+                y,
+                maxWidth,
+                lineHeight
+            ) => {
+                const words = text.split(" ");
+                let line = "";
+
+                for (let n = 0; n < words.length; n++) {
+                    const testLine = line + words[n] + " ";
+                    const metrics = context.measureText(testLine);
+                    const testWidth = metrics.width;
+
+                    if (testWidth > maxWidth && n > 0) {
+                        context.fillText(line, x, y);
+                        line = words[n] + " ";
+                        y += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+
+                context.fillText(line, x, y);
+            };
+
+            context.font = 'bold 60px "poppins", sans-serif';
+            context.fillStyle = "white";
+            context.textAlign = "center";
+            context.textBaseline = "top";
 
             const textTitle = title;
             const textSpeed = allSpeed;
             const textDescription = ketepatan;
             const textDate = getLocalDate(selectedDatas?.quizStart);
 
-            const x = width / 2; // Posisi horizontal tengah
-            const yT = 390; // Margin atas
+            const x = width / 2;
+            const yT = 390;
             const yS = 820;
             const yD = 1050;
             const yDt = 1365;
+            const maxWidth = width - 40; // Lebar maksimum
 
-            context.fillText(textTitle, x, yT);
-            context.fillText(textDescription, x, yS);
-            context.fillText(textSpeed, x, yD);
+            // Menggambar teks dengan word break
+            drawTextWithWordBreak(textTitle, x, yT, maxWidth, 70);
+            drawTextWithWordBreak(textDescription, x, yS, maxWidth, 70);
+            drawTextWithWordBreak(textSpeed, x, yD, maxWidth, 70);
 
-            context.font = '40px "poppins", sans-serif'; // Font dan ukuran teks
-            context.fillText(textDate, x, yDt);
+            context.font = '40px "poppins", sans-serif';
+            drawTextWithWordBreak(textDate, x, yDt, maxWidth, 50);
 
             // Mengonversi canvas menjadi gambar
             const dataURL = canvas.toDataURL("image/png");
@@ -485,8 +553,9 @@ export default function SambungAyatHasil() {
                                                                         )}
                                                                     </td>
                                                                     <td className="font-semibold">
-                                                                        {data.correctAyat ||
-                                                                            "TBD"}
+                                                                        {getCorrectAyat(
+                                                                            data?.ayats
+                                                                        )}
                                                                     </td>
                                                                 </tr>
                                                             </tbody>
@@ -539,9 +608,9 @@ export default function SambungAyatHasil() {
                                                                                 }
                                                                             </td>
                                                                             <td>
-                                                                                {ayat.correct
-                                                                                    ? "Benar"
-                                                                                    : "Salah"}
+                                                                                {getAyatKetepatan(
+                                                                                    ayat
+                                                                                )}
                                                                             </td>
                                                                             <td>
                                                                                 {getAyatSpeed(

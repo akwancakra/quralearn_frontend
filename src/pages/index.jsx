@@ -370,11 +370,8 @@ export default function LandingPage() {
                             </div>
                             <div className="collapse-content !pb-1">
                                 <p>
-                                    Ya, QuraLearn dapat dan digunakan secara
-                                    gratis. Kami menyediakan pilihan
-                                    berlangganan premium dengan fitur tambahan,
-                                    tetapi versi dasarnya dapat digunakan tanpa
-                                    biaya.
+                                    Ya, QuraLearn dapat digunakan seluruhnya
+                                    secara gratis.
                                 </p>
                             </div>
                             <div className="divider my-0" />

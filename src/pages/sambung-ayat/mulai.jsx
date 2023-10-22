@@ -127,17 +127,23 @@ export default function SambungAyatMulai() {
     const receivedData = location.state;
 
     // UNTUK MENGHANDLE KE AYAT SELANJUTNYA PADA SURAH ATAU JUZ
-    const nextSurahHandler = () => {
+    const nextSurahHandler = ({ correct, attempts }) => {
         const currentDate = new Date();
         const formattedDate = currentDate.toISOString();
         const unfinishedAyatIndex = getNextUnfinishedAyatIndex();
 
         // Jika masih ada ayat yang belum selesai
-        console.log("Index: " + unfinishedAyatIndex);
+        console.log("Index: " + unfinishedAyatIndex, correct, attempts);
         if (unfinishedAyatIndex !== -1) {
             // Ubah properti finished menjadi true pada ayat yang selesai
             currentRandomAyat[unfinishedAyatIndex].finished = true;
             currentRandomAyat[unfinishedAyatIndex].quizEnd = formattedDate;
+            if (correct === undefined) {
+                currentRandomAyat[unfinishedAyatIndex].ketepatan = true;
+                currentRandomAyat[unfinishedAyatIndex].attempts = attempts;
+            } else {
+                currentRandomAyat[unfinishedAyatIndex].ketepatan = correct;
+            }
 
             // Perbarui state currentRandomAyat
             setCurrentRandomAyat([...currentRandomAyat]);

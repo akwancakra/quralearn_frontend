@@ -138,6 +138,13 @@ export default function MulaiAwal({
                     values.endAyat,
                     currentData.id
                 );
+
+                selectedDatas.data.forEach((surah) => {
+                    if (surah.id === currentData.id) {
+                        surah.ayatStart = values.startAyat;
+                        surah.ayatEnd = values.endAyat;
+                    }
+                });
             } else {
                 // BUAT DAPETIN SEMUA AYAT BERDASARKAN JUZ ID
                 const allSurah = getAllAyatSurahByJuz(currentData.id);
