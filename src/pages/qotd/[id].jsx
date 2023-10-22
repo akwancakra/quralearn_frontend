@@ -19,7 +19,7 @@ import react4 from "../../assets/images/assets/react (4).png";
 import { apiBackendUrl } from "../../env";
 import CustomOverlay from "../../components/CustomOverlay";
 import QotdCardDetail from "../../components/cards/QotdCardDetail";
-import axios from "axios";
+// import axios from "axios";
 // import { apiBackendUrl } from "../../env";
 
 export default function Card() {

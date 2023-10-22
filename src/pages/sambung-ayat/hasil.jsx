@@ -6,22 +6,28 @@ import "react-loading-skeleton/dist/skeleton.css";
 
 // LOCAL COMPS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
+import { checkAuthVar } from "../../assets/js/authState";
 import ShareModal from "../../components/modals/ShareModal";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import bgSambungAyat from "../../assets/images/assets/bg-sambung-ayat.png";
 import surahList from "../../assets/json/L_surahList.json";
 import CustomOverlay from "../../components/CustomOverlay";
+import axios from "axios";
+import { apiBackendUrl } from "../../env";
 
 export default function SambungAyatHasil() {
     const [isLoading, setIsLoading] = useState(false);
     const [isProcess, setIsProcess] = useState(false);
 
+    const [message, setMessage] = useState(null);
+    const [authData, setAuthData] = useState(null);
     const [modalVisible, setModalVisible] = useState(false);
     const [title, setTitle] = useState("TBD");
     const [allSpeed, setAllSpeed] = useState("TBD");
     const [ketepatan, setKetepatan] = useState("TBD");
 
+    const checkAuthenticate = useReactiveVar(checkAuthVar);
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
     const location = useLocation();
@@ -33,18 +39,6 @@ export default function SambungAyatHasil() {
 
     const hideModal = () => {
         setModalVisible(false);
-    };
-
-    // Fungsi untuk menghapus seluruh data selectedDatas pada useReactiveVar dan localStorage
-    const lewatHandler = () => {
-        setIsProcess(true);
-        saveData();
-
-        localStorage.removeItem("selectedData");
-        selectedDataVar(null);
-
-        setIsProcess(false);
-        navigate("/sambung-ayat");
     };
 
     const getMaxDisplayItems = () => {
@@ -313,18 +307,29 @@ export default function SambungAyatHasil() {
         setIsLoading(false);
     }, []);
 
-    const saveData = () => {
-        if (title && allSpeed) {
-            // Mengambil data lama dari localStorage (jika ada)
-            const oldData =
-                JSON.parse(localStorage.getItem("sambung-ayat")) || [];
+    useEffect(() => {
+        if (checkAuthenticate) {
+            setAuthData(checkAuthenticate);
+            // console.log(checkAuthenticate);
+        }
+    }, [checkAuthenticate]);
 
-            // Mencari ID yang belum digunakan
-            let newId = 1;
-            while (oldData.some((item) => item.id === newId)) {
-                newId++;
-            }
+    // Fungsi untuk menghapus seluruh data selectedDatas pada useReactiveVar dan localStorage
+    const lewatHandler = async () => {
+        setIsProcess(true);
+        const res = await saveData();
+        setIsProcess(false);
 
+        if (res) {
+            localStorage.removeItem("selectedData");
+            selectedDataVar(null);
+
+            navigate("/sambung-ayat");
+        }
+    };
+
+    const saveData = async () => {
+        try {
             const rightTitle =
                 selectedDatas?.data.length > 1 || selectedDatas?.type == "juz"
                     ? "Selesai"
@@ -333,23 +338,63 @@ export default function SambungAyatHasil() {
                       "-" +
                       selectedDatas?.data[0].ayatEnd;
 
-            // Membuat objek data baru dengan ID yang unik
-            const description = ketepatan; // getKetepatanKeterangan();
-            const date = getLocalDate(selectedDatas?.quizStart);
-            const newData = {
-                id: newId,
-                title,
-                rightTitle,
-                allSpeed,
-                description,
-                date,
-            };
+            if (authData?.isLoggedIn) {
+                const formData = {
+                    judul: title,
+                    kecepatan: allSpeed,
+                    ketepatan: ketepatan,
+                    tipe: "SAMBUNG_AYAT",
+                };
 
-            // Menggabungkan data lama dengan data baru
-            oldData.push(newData);
+                await axios.post(
+                    `${apiBackendUrl}/api/v1/quran/kuis`,
+                    formData,
+                    {
+                        headers: {
+                            "Content-Type": "application/json",
+                            "ngrok-skip-browser-warning": true,
+                        },
+                    }
+                );
+            } else {
+                if (title && allSpeed) {
+                    // Mengambil data lama dari localStorage (jika ada)
+                    const oldData =
+                        JSON.parse(localStorage.getItem("sambung-ayat")) || [];
 
-            // Menyimpan data yang sudah digabungkan kembali ke localStorage
-            localStorage.setItem("sambung-ayat", JSON.stringify(oldData));
+                    // Mencari ID yang belum digunakan
+                    let newId = 1;
+                    while (oldData.some((item) => item.id === newId)) {
+                        newId++;
+                    }
+
+                    // Membuat objek data baru dengan ID yang unik
+                    const description = ketepatan; // getKetepatanKeterangan();
+                    const date = getLocalDate(selectedDatas?.quizStart);
+                    const newData = {
+                        id: newId,
+                        title,
+                        rightTitle,
+                        allSpeed,
+                        description,
+                        date,
+                    };
+
+                    // Menggabungkan data lama dengan data baru
+                    oldData.push(newData);
+
+                    // Menyimpan data yang sudah digabungkan kembali ke localStorage
+                    localStorage.setItem(
+                        "sambung-ayat",
+                        JSON.stringify(oldData)
+                    );
+                }
+            }
+            return true;
+        } catch (err) {
+            console.error("Terjadi kesalahan:", err);
+            setMessage(err?.response?.data?.detail || err.message);
+            return false;
         }
     };
 
@@ -479,6 +524,29 @@ export default function SambungAyatHasil() {
                         Lewati & simpan
                     </button>
                 </div>
+
+                {message && (
+                    <div
+                        className="px-4 py-3 w-full mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-0 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
+                        role="alert"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth={1.5}
+                            stroke="currentColor"
+                            className="w-6 h-6"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                            />
+                        </svg>
+                        {message}
+                    </div>
+                )}
 
                 {/* RESULTS TABLE */}
                 <div>

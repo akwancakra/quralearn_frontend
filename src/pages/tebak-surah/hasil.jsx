@@ -1,22 +1,31 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useReactiveVar } from "@apollo/client";
+import axios from "axios";
 
 // LOCAL COMPS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
+import { checkAuthVar } from "../../assets/js/authState";
 import bgTebakSurah from "../../assets/images/assets/bg-tebak-surah.png";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import ShareModal from "../../components/modals/ShareModal";
 import surahList from "../../assets/json/L_surahList.json";
+import { apiBackendUrl } from "../../env";
+import CustomOverlay from "../../components/CustomOverlay";
 
 export default function TebakSurahHasil() {
+    const [isLoading, setIsLoading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
     const [title, setTitle] = useState("TBD");
     const [resultDatas, setResultDatas] = useState([]);
     const [finalResults, setFinalResults] = useState([]);
     const [allSpeed, setAllSpeed] = useState("TBD");
 
+    const [authData, setAuthData] = useState(null);
+    const [message, setMessage] = useState(null);
+
+    const checkAuthenticate = useReactiveVar(checkAuthVar);
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
     const location = useLocation();
@@ -29,16 +38,6 @@ export default function TebakSurahHasil() {
 
     const hideModal = () => {
         setModalVisible(false);
-    };
-
-    // Fungsi untuk menghapus seluruh data selectedDatas pada useReactiveVar dan localStorage
-    const lewatHandler = () => {
-        saveData();
-
-        localStorage.removeItem("selectedData");
-        selectedDataVar(null);
-
-        navigate("/tebak-surah");
     };
 
     // Fungsi untuk mengelompokkan data resultDatas
@@ -187,34 +186,80 @@ export default function TebakSurahHasil() {
         return surah.name;
     };
 
-    const saveData = () => {
-        if (title && allSpeed) {
-            // Mengambil data lama dari localStorage (jika ada)
-            const oldData =
-                JSON.parse(localStorage.getItem("tebak-surah")) || [];
+    // Fungsi untuk menghapus seluruh data selectedDatas pada useReactiveVar dan localStorage
+    const lewatHandler = async () => {
+        setIsLoading(true);
+        const res = await saveData();
+        setIsLoading(false);
 
-            // Mencari ID yang belum digunakan
-            let newId = 1;
-            while (oldData.some((item) => item.id === newId)) {
-                newId++;
+        if (res) {
+            localStorage.removeItem("selectedData");
+            selectedDataVar(null);
+
+            navigate("/tebak-surah");
+        }
+    };
+
+    const saveData = async () => {
+        try {
+            const description = getKetepatanKeterangan();
+
+            if (authData?.isLoggedIn) {
+                const formData = {
+                    judul: title,
+                    kecepatan: allSpeed,
+                    ketepatan: description,
+                    tipe: "TEBAK_SURAH",
+                };
+
+                await axios.post(
+                    `${apiBackendUrl}/api/v1/quran/kuis`,
+                    formData,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${authData?.access_token}`,
+                            "Content-Type": "application/json",
+                        },
+                    }
+                );
+            } else {
+                if (title && allSpeed) {
+                    // Mengambil data lama dari localStorage (jika ada)
+                    const oldData =
+                        JSON.parse(localStorage.getItem("tebak-surah")) || [];
+
+                    // Mencari ID yang belum digunakan
+                    let newId = 1;
+                    while (oldData.some((item) => item.id === newId)) {
+                        newId++;
+                    }
+
+                    // Membuat objek data baru dengan ID yang unik
+                    const date = getLocalDate(selectedDatas?.quizStart);
+                    const newData = {
+                        id: newId,
+                        title,
+                        allSpeed,
+                        description,
+                        date,
+                    };
+
+                    // Menggabungkan data lama dengan data baru
+                    oldData.push(newData);
+
+                    // Menyimpan data yang sudah digabungkan kembali ke localStorage
+                    localStorage.setItem(
+                        "tebak-surah",
+                        JSON.stringify(oldData)
+                    );
+                }
             }
 
-            // Membuat objek data baru dengan ID yang unik
-            const description = getKetepatanKeterangan();
-            const date = getLocalDate(selectedDatas?.quizStart);
-            const newData = {
-                id: newId,
-                title,
-                allSpeed,
-                description,
-                date,
-            };
-
-            // Menggabungkan data lama dengan data baru
-            oldData.push(newData);
-
-            // Menyimpan data yang sudah digabungkan kembali ke localStorage
-            localStorage.setItem("tebak-surah", JSON.stringify(oldData));
+            return true;
+        } catch (err) {
+            console.error("Terjadi kesalahan:", err);
+            setMessage(err?.response?.data?.detail || err.message);
+            return false;
         }
     };
 
@@ -241,6 +286,13 @@ export default function TebakSurahHasil() {
             getWholeSpeed();
         }
     }, [resultDatas]);
+
+    useEffect(() => {
+        if (checkAuthenticate) {
+            setAuthData(checkAuthenticate);
+            console.log(checkAuthenticate);
+        }
+    }, [checkAuthenticate]);
 
     const handleDownloadClick = () => {
         // Mengambil elemen gambar latar belakang
@@ -341,6 +393,7 @@ export default function TebakSurahHasil() {
 
     return (
         <>
+            <CustomOverlay visible={isLoading} />
             <Navbar />
 
             <section className="container mx-auto mb-6 mt-14 p-2 sm:p-0">
@@ -362,6 +415,30 @@ export default function TebakSurahHasil() {
                         Lewati & simpan
                     </button>
                 </div>
+
+                {message && (
+                    <div
+                        className="px-4 py-3 w-full mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-0 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
+                        role="alert"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth={1.5}
+                            stroke="currentColor"
+                            className="w-6 h-6"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                            />
+                        </svg>
+                        {message}
+                    </div>
+                )}
+
                 <div>
                     <p className="font-poppins font-semibold text-xl mb-3">
                         Rangkuman
@@ -493,7 +570,7 @@ export default function TebakSurahHasil() {
                         </div>
                         <div>
                             <p className="text-xs sm:text-sm text-end">
-                                {selectedDatas.quizStart
+                                {selectedDatas?.quizStart
                                     ? getLocalDate(selectedDatas.quizStart)
                                     : "Tanggal tidak valid"}
                             </p>

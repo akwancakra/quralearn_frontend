@@ -264,7 +264,7 @@ export default function TebakSurahMulai() {
                 const shuffledGroup = shuffleArray(group);
 
                 // Potong data jika lebih dari 12 ayat
-                const trimmedGroup = shuffledGroup.slice(0, 12);
+                const trimmedGroup = shuffledGroup.slice(0, 2); // GANTI KE 12
 
                 return trimmedGroup;
             }

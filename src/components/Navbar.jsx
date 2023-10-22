@@ -13,9 +13,9 @@ import ImgDefault from "../assets/images/user.webp";
 export default function Navbar({ classAdds = "" }) {
     const [authData, setAuthData] = useState(null);
     const [show, setShow] = useState(false);
-    const themes = useReactiveVar(themeVar);
     const [, setIsLoading] = useState(false);
 
+    const themes = useReactiveVar(themeVar);
     const checkAuthenticate = useReactiveVar(checkAuthVar);
 
     const handleTheme = () => {
