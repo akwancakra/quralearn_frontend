@@ -248,8 +248,8 @@ export default function MulaiSambung({
                     console.log("Kesamaan", sim);
 
                     // HAPUS NANTI
-                    const date = new Date();
-                    downloadAudio(audioBlob, `audio${date.getSeconds()}.wav`);
+                    // const date = new Date();
+                    // downloadAudio(audioBlob, `audio${date.getSeconds()}.wav`);
                 } else {
                     console.error("Gagal mengirim file audio");
                     // Tambahkan logika lainnya jika diperlukan
