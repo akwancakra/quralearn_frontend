@@ -201,7 +201,7 @@ export default function Qotd() {
                         )}
                     </div>
                     <div className="flex justify-center my-3">
-                        {remainingQuotesToFetch < 40 && (
+                        {!message && remainingQuotesToFetch < 40 && (
                             <button
                                 className={`btn${
                                     isLoading
