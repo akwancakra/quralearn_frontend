@@ -73,6 +73,7 @@ export default function Card() {
                 },
             };
             const response = await fetch(imageUrl, requestOptions);
+            // console.log(response);
             const blob = await response.blob();
 
             // Konversi blob ke data URL
