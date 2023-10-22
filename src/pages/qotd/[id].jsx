@@ -19,6 +19,7 @@ import react4 from "../../assets/images/assets/react (4).png";
 import { apiBackendUrl } from "../../env";
 import CustomOverlay from "../../components/CustomOverlay";
 import QotdCardDetail from "../../components/cards/QotdCardDetail";
+import axios from "axios";
 // import { apiBackendUrl } from "../../env";
 
 export default function Card() {
@@ -65,7 +66,13 @@ export default function Card() {
 
         try {
             // Ambil gambar dari URL
-            const response = await fetch(imageUrl);
+            const requestOptions = {
+                headers: {
+                    "Content-Type": "application/json",
+                    "ngrok-skip-browser-warning": true,
+                },
+            };
+            const response = await fetch(imageUrl, requestOptions);
             const blob = await response.blob();
 
             // Konversi blob ke data URL

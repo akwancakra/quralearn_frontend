@@ -76,7 +76,13 @@ export default function FunFactsDetil() {
         try {
             // Ambil gambar dari URL
             // const imageUrl = apiBackendUrl + funfact?.image;
-            const response = await fetch(image);
+            const requestOptions = {
+                headers: {
+                    "Content-Type": "application/json",
+                    "ngrok-skip-browser-warning": true,
+                },
+            };
+            const response = await fetch(image, requestOptions);
             const blob = await response.blob();
 
             // Konversi blob ke data URL
