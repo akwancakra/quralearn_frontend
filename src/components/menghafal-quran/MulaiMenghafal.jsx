@@ -12,7 +12,6 @@ export default function MulaiMenghafal({
     currentData,
     nextSurahHandler,
     type,
-    setDoneAll,
     getNextUnfinishedSurahByJuz,
     getNextUnfinishedAyat,
     currentAyat,
@@ -182,6 +181,15 @@ export default function MulaiMenghafal({
             };
         }
     }, [currentAyat]);
+
+    useEffect(() => {
+        // Hentikan audio ketika komponen tidak terlihat
+        return () => {
+            if (audioRef.current) {
+                audioRef.current.pause();
+            }
+        };
+    }, []);
 
     const playAudio = (repeatNow) => {
         if (!audioRef.current || audioUrl !== oldAudioUrl) {
@@ -363,15 +371,6 @@ export default function MulaiMenghafal({
                         </svg>
                     </button>
                 </div>
-            </div>
-
-            <div className="my-3 flex justify-center">
-                <button
-                    className="btn btn-outline"
-                    onClick={() => setDoneAll()}
-                >
-                    Selesai
-                </button>
             </div>
 
             {isErrorFetch && (

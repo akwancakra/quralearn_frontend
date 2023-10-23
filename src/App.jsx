@@ -69,10 +69,10 @@ import VisitModal from "./components/modals/VisitModal";
 // );
 
 const App = () => {
-    // const theme = useReactiveVar(themeVar);
+    const [showVisitModal, setShowVisitModal] = useState(false);
+
     const theme = useReactiveVar(themeVar);
     const ngrokVisit = useReactiveVar(ngrokVisitVar);
-    const [showVisitModal, setShowVisitModal] = useState(false);
 
     const showModal = () => {
         setShowVisitModal(true);

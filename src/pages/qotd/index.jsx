@@ -10,11 +10,11 @@ import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 import backgroundCta from "../../assets/images/quote_bg.png";
 import { apiBackendUrl } from "../../env";
-import CustomOverlay from "../../components/CustomOverlay";
 import QotdCard from "../../components/cards/QotdCard";
+// import CustomOverlay from "../../components/CustomOverlay";
 
 export default function Qotd() {
-    const [isProcess, setIsProcess] = useState(false);
+    const [, setIsProcess] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [message, setMessage] = useState(null);
     const [quotes, setQuotes] = useState([]);
@@ -34,24 +34,34 @@ export default function Qotd() {
         setRemainingQuotesToFetch(remainingQuotesToFetch + countQuotes);
         setIsProcess(true);
 
-        await axios
-            .get(`${apiBackendUrl}/api/v1/inspiration/quotes/${countQuotes}`, {
-                headers: {
-                    "Content-Type": "application/json",
-                    "ngrok-skip-browser-warning": true,
-                },
-            })
-            .then((res) => {
-                console.log("Got quotes");
-                setQuotes((prevQuotes) => [...prevQuotes, ...res?.data?.data]);
+        try {
+            const response = await axios.get(
+                `${apiBackendUrl}/api/v1/inspiration/quotes/${countQuotes}`,
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                        "ngrok-skip-browser-warning": true,
+                    },
+                }
+            );
+
+            if (response.status === 200) {
+                const newQuotes = response.data?.data || [];
+                setQuotes((prevQuotes) => [...prevQuotes, ...newQuotes]);
                 setMessage(null);
                 setIsProcess(false);
-            })
-            .catch((err) => {
-                console.error("Terjadi kesalahan quotes:", err);
-                setMessage(err?.response?.data?.detail || err.message);
+            } else {
+                console.error(
+                    `Terjadi kesalahan quotes - Status respons: ${response.status}`
+                );
+                setMessage("Terjadi kesalahan saat mengambil kutipan.");
                 setIsProcess(false);
-            });
+            }
+        } catch (err) {
+            console.error("Terjadi kesalahan quotes:", err);
+            setMessage(err?.response?.data?.detail || err.message);
+            setIsProcess(false);
+        }
 
         // Sekarang Anda dapat mengakses quotes yang baru di dalam quotes.
         // if (quotes) {

@@ -57,7 +57,7 @@ export default function MenghafalQuranMulai() {
         const unfinishedSurahIndex = getUnfinishedSurahIndex();
         const unfinishedAyatIndex = getUnfinishedAyatIndex();
 
-        console.log(unfinishedSurahIndex, unfinishedAyatIndex);
+        // console.log(unfinishedSurahIndex, unfinishedAyatIndex);
 
         // INI BUAT PERBARUI DATA AYATNYA
         if (selectedDatas.type == "juz" && unfinishedAyatIndex !== -1) {
@@ -174,10 +174,6 @@ export default function MenghafalQuranMulai() {
 
             selectedDatas.data = updatedData;
         }
-    };
-
-    const setDoneAll = () => {
-        console.log("done all");
     };
 
     const getNextAyat = () => {
@@ -459,7 +455,6 @@ export default function MenghafalQuranMulai() {
                         currentData,
                         nextSurahHandler,
                         type: selectedDatas?.type === "juz" ? "juz" : "surah",
-                        setDoneAll,
                         getNextUnfinishedSurahByJuz,
                         getNextUnfinishedAyat,
                         currentAyat,

@@ -265,6 +265,16 @@ export default function MulaiSambung({
     // };
 
     // AUDIO AYATS
+
+    useEffect(() => {
+        // Hentikan audio ketika komponen tidak terlihat
+        return () => {
+            if (audioRef.current) {
+                audioRef.current.pause();
+            }
+        };
+    }, []);
+
     const playAudio = () => {
         if (!audioRef.current || audioUrl !== oldAudioUrl) {
             if (audioRef.current) {
@@ -295,9 +305,7 @@ export default function MulaiSambung({
     };
 
     const stopSound = () => {
-        console.log(audioRef.current);
         if (audioRef.current) {
-            console.log("Pause stop nih");
             audioRef.current.pause();
             // audioPlayer.currentTime = 0;
             setIsPlaying(!isPlaying);

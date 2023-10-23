@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Select from "react-select";
 import { useReactiveVar } from "@apollo/client";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -49,12 +49,12 @@ export default function TebakSurahMulai() {
     const [currentAyatData, setCurrentAyatData] = useState([]);
     const [audioUrl, setAudioUrl] = useState("");
     const [oldAudioUrl, setOldAudioUrl] = useState("");
-    const [audio, setAudio] = useState(null);
 
     const [isPaused, setIsPaused] = useState(false);
     const [isDone, setIsDone] = useState(false);
 
     // const reactSelectRef = useRef();
+    const audioRef = useRef(null);
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
     const location = useLocation();
@@ -169,15 +169,15 @@ export default function TebakSurahMulai() {
         return arr.sort(() => Math.random() - 0.5);
     }
 
-    const getNextAyat = () => {
-        const currSurahByJuz = currentAyat.find((data) => !data.finished);
+    // const getNextAyat = () => {
+    //     const currSurahByJuz = currentAyat.find((data) => !data.finished);
 
-        if (currSurahByJuz) {
-            return currSurahByJuz.ayats.find((data) => !data.finished) || null;
-        } else {
-            return null;
-        }
-    };
+    //     if (currSurahByJuz) {
+    //         return currSurahByJuz.ayats.find((data) => !data.finished) || null;
+    //     } else {
+    //         return null;
+    //     }
+    // };
 
     // UNTUK DIPAKAI PADA REACT SELECT SURAH
     const groupSurahsByJuz = (juzData) => {
@@ -334,55 +334,91 @@ export default function TebakSurahMulai() {
     // ========================
     // PLAYING AUDIO
     // ========================
-    const playSound = (numberOfTimes = 1) => {
-        setIsPlaying(true); // Toggle the playing state
-        setOldAudioUrl(audioUrl);
-
-        let playCount = 0;
-        if (!isPlaying) {
-            if (!audio || audioUrl != oldAudioUrl) {
-                const newAudio = new Audio(audioUrl);
-                setAudio(newAudio);
-
-                newAudio.addEventListener("ended", () => {
-                    if (numberOfTimes > 1) {
-                        playCount++;
-                        if (playCount < numberOfTimes) {
-                            newAudio.play();
-                        } else {
-                            setIsPlaying(false);
-                        }
-                    }
-                });
-
-                newAudio.play();
-            } else if (audio && audioUrl == oldAudioUrl) {
-                // Gunakan audio yang sudah ada
-                audio.addEventListener("ended", () => {
-                    if (numberOfTimes > 1) {
-                        playCount++;
-                        if (playCount < numberOfTimes) {
-                            audio.play();
-                        } else {
-                            setIsPlaying(false);
-                        }
-                    }
-                });
-
-                audio.play();
+    const playAudio = () => {
+        if (!audioRef.current || audioUrl !== oldAudioUrl) {
+            if (audioRef.current) {
+                audioRef.current.pause();
+                audioRef.current.currentTime = 0;
             }
+
+            audioRef.current = new Audio(audioUrl);
+            setOldAudioUrl(audioUrl);
+        }
+
+        setTimeout(() => {
+            audioRef.current.play();
+            audioRef.current.onended = () => {
+                setIsPlaying(false);
+            };
+        }, 500); // Delay 0.5 detik sebelum memulai pemutaran audio
+    };
+
+    const handlePlay = () => {
+        if (audioRef.current && isPlaying) {
+            audioRef.current.pause();
+            setIsPlaying(false);
         } else {
-            audio.pause();
+            setIsPlaying(true);
+            playAudio();
         }
     };
 
     const stopSound = () => {
-        if (audio) {
-            audio.pause();
-            audio.currentTime = 0;
-            setIsPlaying(false);
+        if (audioRef.current) {
+            audioRef.current.pause();
+            setIsPlaying(!isPlaying);
         }
     };
+
+    // const playSound = (numberOfTimes = 1) => {
+    //     setIsPlaying(true); // Toggle the playing state
+    //     setOldAudioUrl(audioUrl);
+
+    //     let playCount = 0;
+    //     if (!isPlaying) {
+    //         if (!audio || audioUrl != oldAudioUrl) {
+    //             const newAudio = new Audio(audioUrl);
+    //             setAudio(newAudio);
+
+    //             newAudio.addEventListener("ended", () => {
+    //                 if (numberOfTimes > 1) {
+    //                     playCount++;
+    //                     if (playCount < numberOfTimes) {
+    //                         newAudio.play();
+    //                     } else {
+    //                         setIsPlaying(false);
+    //                     }
+    //                 }
+    //             });
+
+    //             newAudio.play();
+    //         } else if (audio && audioUrl == oldAudioUrl) {
+    //             // Gunakan audio yang sudah ada
+    //             audio.addEventListener("ended", () => {
+    //                 if (numberOfTimes > 1) {
+    //                     playCount++;
+    //                     if (playCount < numberOfTimes) {
+    //                         audio.play();
+    //                     } else {
+    //                         setIsPlaying(false);
+    //                     }
+    //                 }
+    //             });
+
+    //             audio.play();
+    //         }
+    //     } else {
+    //         audio.pause();
+    //     }
+    // };
+
+    // const stopSound = () => {
+    //     if (audio) {
+    //         audio.pause();
+    //         audio.currentTime = 0;
+    //         setIsPlaying(false);
+    //     }
+    // };
 
     // CHECKING THE ANSWER
     const handleSelectChange = (selected) => {
@@ -548,14 +584,21 @@ export default function TebakSurahMulai() {
         }
 
         fetchData();
+
+        // Hentikan audio ketika komponen tidak terlihat
+        return () => {
+            if (audioRef.current) {
+                audioRef.current.pause();
+            }
+        };
     }, []);
 
     useEffect(() => {
         async function fetchData() {
             await initializeNextAyat();
-            if (audio) {
-                audio.pause();
-                audio.currentTime = 0;
+            if (audioRef.current) {
+                audioRef.current.pause();
+                audioRef.current.currentTime = 0;
             }
         }
 
@@ -704,7 +747,12 @@ export default function TebakSurahMulai() {
                                 loadingButton || isLoading || isErrorFetch
                             }
                             onClick={() =>
-                                isPlaying ? stopSound() : playSound()
+                                (!loadingButton ||
+                                    !isLoading ||
+                                    !isErrorFetch) &&
+                                isPlaying
+                                    ? stopSound()
+                                    : handlePlay()
                             }
                         >
                             {isPlaying ? (
