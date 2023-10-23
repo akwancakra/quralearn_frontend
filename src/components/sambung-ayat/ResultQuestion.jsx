@@ -26,7 +26,6 @@ export default function ResultQuestion({
     // SHOWING MODAL
     const showModal = () => {
         setModalVisible(true);
-        console.log(modalVisible);
     };
 
     const hideModal = () => {

@@ -1,12 +1,15 @@
 import { useReactiveVar } from "@apollo/client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-// import * as Middleware from "./middleware/App";
-// import { useReactiveVar } from "@apollo/client";
-import { themeVar } from "./assets/js/themeState";
 import { Toaster } from "sonner";
 import { SkeletonTheme } from "react-loading-skeleton";
 import "regenerator-runtime/runtime";
+
+// import * as Middleware from "./middleware/App";
+// import { useReactiveVar } from "@apollo/client";
+import { themeVar } from "./assets/js/themeState";
+import { apiBackendUrl } from "./env";
+import { ngrokVisitVar } from "./assets/js/ngrokVisitState";
 
 // LOCAL PAGES
 import LandingPage from "./pages";
@@ -27,6 +30,7 @@ import QotdCreate from "./pages/qotd/create";
 import Login from "./pages/login";
 import Register from "./pages/register";
 import NotFound from "./pages/notfound";
+import VisitModal from "./components/modals/VisitModal";
 
 // const pages = import.meta.glob("./pages/**/*.jsx", { eager: true });
 
@@ -67,6 +71,28 @@ import NotFound from "./pages/notfound";
 const App = () => {
     // const theme = useReactiveVar(themeVar);
     const theme = useReactiveVar(themeVar);
+    const ngrokVisit = useReactiveVar(ngrokVisitVar);
+    const [showVisitModal, setShowVisitModal] = useState(false);
+
+    const showModal = () => {
+        setShowVisitModal(true);
+    };
+
+    const visitHanlder = () => {
+        localStorage.setItem(
+            "ngrokVisit",
+            JSON.stringify({ visited: true, url: apiBackendUrl })
+        );
+        ngrokVisitVar({ visited: true, url: apiBackendUrl });
+        setShowVisitModal(false);
+    };
+
+    useEffect(() => {
+        console.log(ngrokVisit);
+        if (apiBackendUrl !== ngrokVisit?.url || !ngrokVisit) {
+            showModal(); // Tampilkan modal jika kondisi terpenuhi
+        }
+    }, [ngrokVisit]);
 
     useEffect(() => {
         const prefersDarkTheme =
@@ -157,6 +183,8 @@ const App = () => {
                     {/* </Suspense> */}
                 </Router>
             </SkeletonTheme>
+
+            {showVisitModal && <VisitModal visitHanlder={visitHanlder} />}
         </div>
     );
 };

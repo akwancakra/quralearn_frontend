@@ -26,6 +26,7 @@ export default function FunFactsDetil() {
     const [modalVisible, setModalVisible] = useState(false);
 
     const [funfact, setFunfact] = useState([]);
+    const [funfactOld, setFunfactOld] = useState(null);
     const [message, setMessage] = useState(null);
     const [imgUrl, setImgUrl] = useState(null);
 
@@ -38,6 +39,7 @@ export default function FunFactsDetil() {
     };
 
     const getFunfact = async () => {
+        setFunfactOld(funfact?.image);
         setIsLoading(true);
 
         await axios
@@ -49,11 +51,12 @@ export default function FunFactsDetil() {
             })
             .then((res) => {
                 setFunfact(res?.data?.data);
-                setIsLoading(false);
             })
             .catch((err) => {
                 console.error("Terjadi kesalahan:", err);
                 setMessage(err?.response?.data?.detail || err.message);
+            })
+            .finally(() => {
                 setIsLoading(false);
             });
 
@@ -88,8 +91,10 @@ export default function FunFactsDetil() {
             // Konversi blob ke data URL
             const dataUrl = await blobToDataURL(blob);
             setImgUrl(dataUrl);
-        } catch (error) {
-            console.error("Terjadi kesalahan:", error);
+            setMessage(null);
+        } catch (err) {
+            console.error("Terjadi kesalahan:", err);
+            setMessage(err?.response?.data?.detail || err.message);
         }
     }
 
@@ -100,85 +105,92 @@ export default function FunFactsDetil() {
         backgroundImage.src = bgFunFacts;
 
         const additionalImage = new Image();
+        // additionalImage.src = imgUrl;
         additionalImage.src = imgUrl;
 
-        Promise.all([
-            loadImage(backgroundImage),
-            loadImage(additionalImage),
-        ]).then(([bgImage, addImage]) => {
-            // Mendapatkan dimensi gambar latar belakang
-            const width = backgroundImage.width;
-            const height = backgroundImage.height;
+        Promise.all([loadImage(backgroundImage), loadImage(additionalImage)])
+            .then(([bgImage, addImage]) => {
+                // Mendapatkan dimensi gambar latar belakang
+                const width = backgroundImage.width;
+                const height = backgroundImage.height;
 
-            // Membuat canvas dengan dimensi yang sesuai
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const context = canvas.getContext("2d");
+                // Membuat canvas dengan dimensi yang sesuai
+                const canvas = document.createElement("canvas");
+                canvas.width = width;
+                canvas.height = height;
+                const context = canvas.getContext("2d");
 
-            // Menggambar gambar latar belakang ke canvas
-            context.drawImage(bgImage, 0, 0, width, height);
-            context.drawImage(addImage, 0, 540, width, 1000);
+                // Menggambar gambar latar belakang ke canvas
+                context.drawImage(bgImage, 0, 0, width, height);
+                context.drawImage(addImage, 0, 540, width, 1000);
 
-            // Fungsi untuk menggambar teks dengan word break
-            const drawTextWithWordBreak = (
-                text,
-                x,
-                y,
-                maxWidth,
-                lineHeight
-            ) => {
-                const words = text.split(" ");
-                let line = "";
+                // Fungsi untuk menggambar teks dengan word break
+                const drawTextWithWordBreak = (
+                    text,
+                    x,
+                    y,
+                    maxWidth,
+                    lineHeight
+                ) => {
+                    const words = text.split(" ");
+                    let line = "";
 
-                for (let n = 0; n < words.length; n++) {
-                    const testLine = line + words[n] + " ";
-                    const metrics = context.measureText(testLine);
-                    const testWidth = metrics.width;
+                    for (let n = 0; n < words.length; n++) {
+                        const testLine = line + words[n] + " ";
+                        const metrics = context.measureText(testLine);
+                        const testWidth = metrics.width;
 
-                    if (testWidth > maxWidth && n > 0) {
-                        context.fillText(line, x, y);
-                        line = words[n] + " ";
-                        y += lineHeight;
-                    } else {
-                        line = testLine;
+                        if (testWidth > maxWidth && n > 0) {
+                            context.fillText(line, x, y);
+                            line = words[n] + " ";
+                            y += lineHeight;
+                        } else {
+                            line = testLine;
+                        }
                     }
-                }
 
-                context.fillText(line, x, y);
-            };
+                    context.fillText(line, x, y);
+                };
 
-            context.font = '80px "poppins", sans-serif';
-            context.fillStyle = "white";
-            context.textAlign = "center";
-            context.textBaseline = "top";
+                context.font = '80px "poppins", sans-serif';
+                context.fillStyle = "white";
+                context.textAlign = "center";
+                context.textBaseline = "top";
 
-            const x = width / 2;
-            const yT = 1650;
-            const maxWidth = width - 40; // Lebar maksimum
+                const x = width / 2;
+                const yT = 1650;
+                const maxWidth = width - 40; // Lebar maksimum
 
-            // Menggambar teks dengan word break
-            drawTextWithWordBreak(funfact?.description, x, yT, maxWidth, 100);
+                // Menggambar teks dengan word break
+                drawTextWithWordBreak(
+                    funfact?.description,
+                    x,
+                    yT,
+                    maxWidth,
+                    100
+                );
 
-            // Mengonversi canvas menjadi gambar
-            const dataURL = canvas.toDataURL("image/png");
+                // Mengonversi canvas menjadi gambar
+                const dataURL = canvas.toDataURL("image/png");
 
-            // Buat elemen tautan unduhan yang disembunyikan
-            const downloadLink = document.createElement("a");
-            downloadLink.href = dataURL;
-            downloadLink.download = funfact?.id + "-funfact.png"; // Nama file unduhan
-            downloadLink.style.display = "none";
+                // Buat elemen tautan unduhan yang disembunyikan
+                const downloadLink = document.createElement("a");
+                downloadLink.href = dataURL;
+                downloadLink.download = funfact?.id + "-funfact.png"; // Nama file unduhan
+                downloadLink.style.display = "none";
 
-            // Menambahkan elemen tautan ke body
-            document.body.appendChild(downloadLink);
+                // Menambahkan elemen tautan ke body
+                document.body.appendChild(downloadLink);
 
-            // Klik tautan unduhan untuk memulai unduhan otomatis
-            downloadLink.click();
+                // Klik tautan unduhan untuk memulai unduhan otomatis
+                downloadLink.click();
 
-            // Hapus elemen tautan setelah selesai
-            document.body.removeChild(downloadLink);
-        });
-        setIsProcess(false);
+                // Hapus elemen tautan setelah selesai
+                document.body.removeChild(downloadLink);
+            })
+            .finally(() => {
+                setIsProcess(false);
+            });
     };
 
     const loadImage = (image) => {
@@ -189,29 +201,38 @@ export default function FunFactsDetil() {
 
     useEffect(() => {
         document.title = "Fun facts | QuraLearn";
+        setIsLoading(true);
 
         async function fetchData() {
             await getFunfact();
+            setIsLoading(false);
         }
 
         fetchData();
-        setIsLoading(false);
     }, []);
 
     useEffect(() => {
+        setIsLoading(true);
         async function fetchData() {
-            await fetchImage(apiBackendUrl + funfact?.image);
+            if (
+                (funfactOld && funfactOld != funfact?.image) ||
+                (funfact?.image && !imgUrl)
+            ) {
+                await fetchImage(apiBackendUrl + funfact?.image);
+            }
+            setIsLoading(false);
         }
 
         if (funfact?.image) {
             fetchData();
         }
+
         setIsProcess(false);
     }, [funfact]);
 
     return (
         <>
-            <CustomOverlay visible={isLoading || isProcess} />
+            <CustomOverlay visible={isProcess} />
 
             <div className="bg-primary-dgreen min-h-screen z-0 overflow-hidden relative">
                 <Navbar classAdds="bg-base-100" />
@@ -251,8 +272,13 @@ export default function FunFactsDetil() {
                         <div className="flex justify-center items-center gap-2">
                             <p className="font-semibold">Bagikan</p>
                             <button
+                                className={`btn ${
+                                    isLoading
+                                        ? "btn-accent cursor-not-allowed"
+                                        : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
+                                } py-2 px-2 text-sm h-fit min-h-fit me-2`}
+                                disabled={isLoading}
                                 onClick={showModal}
-                                className="btn bg-primary-ulgreen text-primary py-2 px-2 text-sm h-fit min-h-fit hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
                             >
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -272,7 +298,7 @@ export default function FunFactsDetil() {
                         </div>
                     </div>
                     <div className="flex flex-col justify-center items-center gap-y-3">
-                        {message && (
+                        {message ? (
                             <div
                                 className="px-4 py-3 w-full max-w-lg mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-30 dark:bg-yellow-600 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
                                 role="alert"
@@ -293,9 +319,7 @@ export default function FunFactsDetil() {
                                 </svg>
                                 {message}
                             </div>
-                        )}
-
-                        {isLoading ? (
+                        ) : isLoading ? (
                             <>
                                 <Skeleton className="h-52 w-80 sm:h-72 sm:w-[500px] rounded-lg" />
 
@@ -305,7 +329,8 @@ export default function FunFactsDetil() {
                                 </div>
                             </>
                         ) : (
-                            <FunFactsCardDetail {...{ funfact }} />
+                            // <FunFactsCardDetail {...{ funfact, imgUrl }} />
+                            <FunFactsCardDetail {...{ funfact, imgUrl }} />
                         )}
 
                         <div className="mb-3">

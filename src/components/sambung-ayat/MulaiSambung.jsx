@@ -193,86 +193,76 @@ export default function MulaiSambung({
     };
 
     const recorderControls = useAudioRecorder();
-    const handleRecordingComplete = (audioBlob) => {
+    const handleRecordingComplete = async (audioBlob) => {
         // Mengirim file audio ke API
         setRecordCount(recordCount + 1);
         setIsProcess(true);
-        sendAudioToAPI(audioBlob);
+        await sendAudioToAPI(audioBlob);
     };
 
-    const sendAudioToAPI = (audioBlob) => {
-        const formData = new FormData();
-        formData.append("sounds", audioBlob, "audio.wav");
-        // console.log(audioBlob, formData);
+    const sendAudioToAPI = async (audioBlob) => {
+        setIsProcess(true);
 
-        axios
-            .post(`${apiBackendUrl}/api/v1/quran/recognizer`, formData, {
-                headers: {
-                    "Content-Type": "multipart/form-data",
-                    "ngrok-skip-browser-warning": true,
-                },
-            })
-            .then(async (response) => {
-                if (response.status === 200) {
-                    console.log("File audio berhasil terkirim");
-                    // GANTI JADI SUDAH DIJAWAB
-                    setIsAnswered(true);
+        try {
+            const formData = new FormData();
+            formData.append("sounds", audioBlob, "audio.wav");
 
-                    // DAPETING AYAT SELANJUTNYA
-                    const nextAyat = await getNextAyatByCurrentAyat();
-                    setCorrectAnswer(nextAyat);
-                    console.log(nextAyat);
-                    // Tambahkan logika lainnya jika diperlukan
-
-                    // DAPATKAN AYAT JAWABANNYA
-                    const text = response.data; // Ambil teks dari respons
-                    setAnswerText(text?.message);
-                    // console.log(text);
-
-                    // BANDINGKAN AYAT JAWABAN USER DENGAN JAWABAN YANG BENAR
-                    const sim = stringSimilarity.compareTwoStrings(
-                        text?.message,
-                        nextAyat?.text?.arab
-                    );
-
-                    // CEK KESAMAANNYA DIKALIKAN DENGAN 100
-                    const similarityPercentage = (sim * 100).toLocaleString(
-                        undefined,
-                        {
-                            maximumFractionDigits: 1,
-                        }
-                    );
-
-                    // SIMPAN HASIL KESAMAAN
-                    setSimilarity(similarityPercentage);
-                    console.log("Kesamaan", sim);
-
-                    // HAPUS NANTI
-                    // const date = new Date();
-                    // downloadAudio(audioBlob, `audio${date.getSeconds()}.wav`);
-                } else {
-                    console.error("Gagal mengirim file audio");
-                    // Tambahkan logika lainnya jika diperlukan
+            const response = await axios.post(
+                `${apiBackendUrl}/api/v1/quran/recognizer`,
+                formData,
+                {
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                        "ngrok-skip-browser-warning": true,
+                    },
                 }
-            })
-            .catch((error) => {
-                console.error("Terjadi kesalahan:", error);
-            })
-            .finally(() => {
-                setIsProcess(false);
-            });
+            );
+
+            if (response.status === 200) {
+                console.log("File audio berhasil terkirim");
+                setIsAnswered(true);
+
+                const nextAyat = await getNextAyatByCurrentAyat();
+                setCorrectAnswer(nextAyat);
+                console.log(nextAyat);
+
+                const text = response.data;
+                setAnswerText(text?.message);
+
+                const sim = stringSimilarity.compareTwoStrings(
+                    text?.message,
+                    nextAyat?.text?.arab
+                );
+
+                const similarityPercentage = (sim * 100).toLocaleString(
+                    undefined,
+                    {
+                        maximumFractionDigits: 1,
+                    }
+                );
+
+                setSimilarity(similarityPercentage);
+                console.log("Kesamaan", sim);
+            } else {
+                console.error("Gagal mengirim file audio");
+            }
+        } catch (error) {
+            console.error("Terjadi kesalahan:", error);
+        } finally {
+            setIsProcess(false);
+        }
     };
 
-    const downloadAudio = (audioBlob, fileName) => {
-        const url = URL.createObjectURL(audioBlob);
-        const a = document.createElement("a");
-        a.style.display = "none";
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-    };
+    // const downloadAudio = (audioBlob, fileName) => {
+    //     const url = URL.createObjectURL(audioBlob);
+    //     const a = document.createElement("a");
+    //     a.style.display = "none";
+    //     a.href = url;
+    //     a.download = fileName;
+    //     document.body.appendChild(a);
+    //     a.click();
+    //     window.URL.revokeObjectURL(url);
+    // };
 
     // AUDIO AYATS
     const playAudio = () => {
@@ -660,3 +650,70 @@ MulaiSambung.propTypes = {
     // setDoneAll: PropTypes.func.isRequired,
     setIsProcess: PropTypes.func.isRequired,
 };
+
+// const sendAudioToAPI = (audioBlob) => {
+//     const formData = new FormData();
+//     formData.append("sounds", audioBlob, "audio.wav");
+//     // console.log(audioBlob, formData);
+
+//     // ==================================
+//     // BELUM DIPERBAIKI
+//     // ==================================
+
+//     axios
+//         .post(`${apiBackendUrl}/api/v1/quran/recognizer`, formData, {
+//             headers: {
+//                 "Content-Type": "multipart/form-data",
+//                 "ngrok-skip-browser-warning": true,
+//             },
+//         })
+//         .then(async (response) => {
+//             if (response.status === 200) {
+//                 console.log("File audio berhasil terkirim");
+//                 // GANTI JADI SUDAH DIJAWAB
+//                 setIsAnswered(true);
+
+//                 // DAPETING AYAT SELANJUTNYA
+//                 const nextAyat = await getNextAyatByCurrentAyat();
+//                 setCorrectAnswer(nextAyat);
+//                 console.log(nextAyat);
+//                 // Tambahkan logika lainnya jika diperlukan
+
+//                 // DAPATKAN AYAT JAWABANNYA
+//                 const text = response.data; // Ambil teks dari respons
+//                 setAnswerText(text?.message);
+//                 // console.log(text);
+
+//                 // BANDINGKAN AYAT JAWABAN USER DENGAN JAWABAN YANG BENAR
+//                 const sim = stringSimilarity.compareTwoStrings(
+//                     text?.message,
+//                     nextAyat?.text?.arab
+//                 );
+
+//                 // CEK KESAMAANNYA DIKALIKAN DENGAN 100
+//                 const similarityPercentage = (sim * 100).toLocaleString(
+//                     undefined,
+//                     {
+//                         maximumFractionDigits: 1,
+//                     }
+//                 );
+
+//                 // SIMPAN HASIL KESAMAAN
+//                 setSimilarity(similarityPercentage);
+//                 console.log("Kesamaan", sim);
+
+//                 // HAPUS NANTI
+//                 // const date = new Date();
+//                 // downloadAudio(audioBlob, `audio${date.getSeconds()}.wav`);
+//             } else {
+//                 console.error("Gagal mengirim file audio");
+//                 // Tambahkan logika lainnya jika diperlukan
+//             }
+//         })
+//         .catch((error) => {
+//             console.error("Terjadi kesalahan:", error);
+//         })
+//         .finally(() => {
+//             setIsProcess(false);
+//         });
+// };

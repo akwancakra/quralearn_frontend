@@ -12,7 +12,6 @@ export default function ResultModal({
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        console.log("Malah di submit tai");
 
         hideModal();
         nextAyatHandler();

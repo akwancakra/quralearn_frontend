@@ -42,11 +42,13 @@ export default function Qotd() {
                 },
             })
             .then((res) => {
+                console.log("Got quotes");
                 setQuotes((prevQuotes) => [...prevQuotes, ...res?.data?.data]);
+                setMessage(null);
                 setIsProcess(false);
             })
             .catch((err) => {
-                console.error("Terjadi kesalahan:", err);
+                console.error("Terjadi kesalahan quotes:", err);
                 setMessage(err?.response?.data?.detail || err.message);
                 setIsProcess(false);
             });
@@ -151,7 +153,7 @@ export default function Qotd() {
                         </p>
                     </div>
 
-                    {message && (
+                    {message ? (
                         <div
                             className="px-4 py-3 w-full mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-30 dark:bg-yellow-600 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
                             role="alert"
@@ -172,34 +174,34 @@ export default function Qotd() {
                             </svg>
                             {message}
                         </div>
+                    ) : (
+                        <div className="grid grid-cols-2 gap-2 relative sm:grid-cols-4">
+                            {isLoading ? (
+                                <>
+                                    <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                    <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                    <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                    <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                    <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                    <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                    <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                    <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
+                                </>
+                            ) : (
+                                quotes?.length >= 1 &&
+                                quotes.map((quote, key) => (
+                                    <QotdCard
+                                        key={key}
+                                        {...{
+                                            quote,
+                                            detailQuoteHandler,
+                                            truncateText,
+                                        }}
+                                    />
+                                ))
+                            )}
+                        </div>
                     )}
-
-                    <div className="grid grid-cols-2 gap-2 relative sm:grid-cols-4">
-                        {isLoading ? (
-                            <>
-                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
-                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
-                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
-                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
-                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
-                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
-                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
-                                <Skeleton className="relative rounded-lg h-80 overflow-hidden sm:h-96" />
-                            </>
-                        ) : (
-                            quotes?.length >= 1 &&
-                            quotes.map((quote, key) => (
-                                <QotdCard
-                                    key={key}
-                                    {...{
-                                        quote,
-                                        detailQuoteHandler,
-                                        truncateText,
-                                    }}
-                                />
-                            ))
-                        )}
-                    </div>
                     <div className="flex justify-center my-3">
                         {!message && remainingQuotesToFetch < 40 && (
                             <button

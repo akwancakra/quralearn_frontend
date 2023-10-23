@@ -1,18 +1,21 @@
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import PropTypes from "prop-types";
 
-import { apiBackendUrl } from "../../env";
+// import { apiBackendUrl } from "../../env";
 import defaultImage from "../../assets/images/assets/image-not-found.jpg";
 
 export default function QotdCardDetail({
     quote,
     textColor,
     bgColorTransparent,
+    imgUrl,
 }) {
+    // console.log("Source", imgUrl);
+
     return (
         <>
             <LazyLoadImage
-                src={quote?.image ? apiBackendUrl + quote?.image : defaultImage}
+                src={imgUrl ? imgUrl : defaultImage}
                 alt="Preview image"
                 className="w-full"
                 draggable={false}
@@ -40,4 +43,5 @@ QotdCardDetail.propTypes = {
     quote: PropTypes.object.isRequired,
     textColor: PropTypes.string.isRequired,
     bgColorTransparent: PropTypes.string.isRequired,
+    imgUrl: PropTypes.string.isRequired,
 };

@@ -20,6 +20,7 @@ import { apiBackendUrl } from "../../env";
 import CustomOverlay from "../../components/CustomOverlay";
 import QotdCardDetail from "../../components/cards/QotdCardDetail";
 // import axios from "axios";
+// import axios from "axios";
 // import { apiBackendUrl } from "../../env";
 
 export default function Card() {
@@ -30,9 +31,9 @@ export default function Card() {
     const [bgColor, setBgColor] = useState("#FFFFFF");
     const [bgColorTransparent, setBgColorTransparent] = useState("#FFFFFF");
     const [imgUrl, setImgUrl] = useState(null);
-
     const [quote, setQuote] = useState([]);
-    // const [message, setMessage] = useState(null);
+    const [quoteOld, setQuoteOld] = useState(null);
+    const [message, setMessage] = useState(null);
 
     const location = useLocation();
     const receivedData = location.state;
@@ -45,16 +46,22 @@ export default function Card() {
         setModalVisible(false);
     };
 
-    function blobToDataURL(blob) {
+    const blobToDataURL = (blob) => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(reader.result);
             reader.onerror = reject;
             reader.readAsDataURL(blob);
         });
-    }
+    };
 
-    async function fetchAndExtractColors(imageUrl) {
+    const fetchAndExtractColors = async (imageUrl) => {
+        const requestOptions = {
+            headers: {
+                "ngrok-skip-browser-warning": true,
+            },
+        };
+
         const options = {
             pixels: 64000,
             distance: 0.5,
@@ -66,14 +73,7 @@ export default function Card() {
 
         try {
             // Ambil gambar dari URL
-            const requestOptions = {
-                headers: {
-                    "Content-Type": "application/json",
-                    "ngrok-skip-browser-warning": true,
-                },
-            };
             const response = await fetch(imageUrl, requestOptions);
-            // console.log(response);
             const blob = await response.blob();
 
             // Konversi blob ke data URL
@@ -87,10 +87,12 @@ export default function Card() {
             const rgbaColor = `rgba(${colors[0].red}, ${colors[0].green}, ${colors[0].blue}, 0.7)`;
             setBgColorTransparent(rgbaColor);
             setBgColor(colors[0].hex);
+            setMessage(null);
         } catch (error) {
             console.error("Terjadi kesalahan:", error);
+            setMessage(error?.response?.data?.detail || error.message);
         }
-    }
+    };
 
     const handleDownloadClick = async () => {
         setIsProcess(true);
@@ -187,6 +189,7 @@ export default function Card() {
 
     const getNextQuote = () => {
         setIsLoading(true);
+        setQuoteOld(quote?.image);
         const quotes = receivedData.quotes;
         const currentIndex = quotes.findIndex((qt) => qt.id === quote.id);
         const nextIndex =
@@ -251,30 +254,40 @@ export default function Card() {
     useEffect(() => {
         document.title = "Quotes of the day | QuraLearn";
 
-        if (quote?.image) {
-            fetchAndExtractColors(apiBackendUrl + quote?.image);
+        setIsLoading(true);
+        async function fetchData() {
+            if (
+                (quoteOld && quoteOld != quote?.image) ||
+                (quote?.image && !imgUrl)
+            ) {
+                await fetchAndExtractColors(apiBackendUrl + quote?.image);
 
-            if (bgColor) {
-                const calculateBrightness = () => {
-                    const hex = bgColor.replace("#", "");
-                    const r = parseInt(hex.substring(0, 2), 16);
-                    const g = parseInt(hex.substring(2, 4), 16);
-                    const b = parseInt(hex.substring(4, 6), 16);
-                    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-                    return brightness;
-                };
+                if (bgColor) {
+                    const calculateBrightness = () => {
+                        const hex = bgColor.replace("#", "");
+                        const r = parseInt(hex.substring(0, 2), 16);
+                        const g = parseInt(hex.substring(2, 4), 16);
+                        const b = parseInt(hex.substring(4, 6), 16);
+                        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+                        return brightness;
+                    };
 
-                const isDarkBackground = calculateBrightness() < 128;
-                const textColor = isDarkBackground ? "#FFFFFF" : "#0E1111 ";
-                setTextColor(textColor);
+                    const isDarkBackground = calculateBrightness() < 128;
+                    const textColor = isDarkBackground ? "#FFFFFF" : "#0E1111 ";
+                    setTextColor(textColor);
+                }
             }
+
+            setIsLoading(false);
         }
+
+        fetchData();
     }, [quote, bgColor]);
 
     return (
         <>
             <div className="bg-primary-dgreen min-h-screen z-0 overflow-hidden relative">
-                <CustomOverlay visible={isLoading} />
+                <CustomOverlay visible={isProcess} />
                 <Navbar classAdds="bg-base-100" />
 
                 <div className="absolute right-16 -top-8 -z-10">
@@ -324,7 +337,7 @@ export default function Card() {
                         <div />
                     </div>
                     <div className="flex flex-col justify-center items-center gap-y-3">
-                        {/* {message && (
+                        {message ? (
                             <div
                                 className="px-4 py-3 w-full max-w-lg mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-30 dark:bg-yellow-600 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
                                 role="alert"
@@ -345,28 +358,25 @@ export default function Card() {
                                 </svg>
                                 {message}
                             </div>
-                        )} */}
-
-                        <div
-                            className="min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden"
-                            style={{
-                                backgroundColor: bgColorTransparent,
-                            }}
-                        >
-                            {isLoading ? (
-                                <div className="min-h-[500px] max-h-[550px] grid grid-cols-1 w-full h-full">
-                                    <Skeleton className="w-full h-full" />
-                                </div>
-                            ) : (
+                        ) : isLoading ? (
+                            <Skeleton className="min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden" />
+                        ) : (
+                            <div
+                                className="min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden"
+                                style={{
+                                    backgroundColor: bgColorTransparent,
+                                }}
+                            >
                                 <QotdCardDetail
                                     {...{
                                         quote,
                                         textColor,
                                         bgColorTransparent,
+                                        imgUrl,
                                     }}
                                 />
-                            )}
-                        </div>
+                            </div>
+                        )}
 
                         <div className="mb-3">
                             <p className="text-white text-center font-semibold font-poppins text-xl mb-2">
@@ -424,8 +434,13 @@ export default function Card() {
                         <div className="flex justify-center items-center gap-2">
                             <p className="font-semibold">Bagikan</p>
                             <button
+                                className={`btn ${
+                                    isLoading
+                                        ? "btn-accent cursor-not-allowed"
+                                        : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
+                                } py-2 px-2 text-sm h-fit min-h-fit me-2`}
+                                disabled={isLoading}
                                 onClick={showModal}
-                                className="btn bg-primary-ulgreen text-primary py-2 px-2 text-sm h-fit min-h-fit hover:bg-primary-lgreen dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
                             >
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
