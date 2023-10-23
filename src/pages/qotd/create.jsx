@@ -163,6 +163,7 @@ export default function QotdCreate() {
                 <ShareModal
                     hideModal={hideModal}
                     handleDownloadClick={handleDownloadClick}
+                    showAll={false}
                 />
             )}
         </>

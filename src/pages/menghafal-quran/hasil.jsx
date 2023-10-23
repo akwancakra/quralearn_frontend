@@ -595,6 +595,8 @@ export default function MenghafalQuranHasil() {
                 <ShareModal
                     hideModal={hideModal}
                     handleDownloadClick={handleDownloadClick}
+                    title="[📖Quralearn%20menghafal%20quran]"
+                    text={`Aku%20habis%20menghafal%20quran%20dengan%20fitur%20yang%20keren%20nih!%0a%0aBerikut%20hasil%20aku%0a${title}%0aDurasi%0a${duration}%0a%0aMari%20menghafal%20quran%20yuk%20di%0ahttps://quralearn.vercel.app`}
                 />
             )}
 

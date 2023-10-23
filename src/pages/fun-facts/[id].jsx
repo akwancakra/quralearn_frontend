@@ -204,6 +204,7 @@ export default function FunFactsDetil() {
         setIsLoading(true);
 
         async function fetchData() {
+            hideModal();
             await getFunfact();
             setIsLoading(false);
         }
@@ -214,8 +215,9 @@ export default function FunFactsDetil() {
     useEffect(() => {
         setIsLoading(true);
         async function fetchData() {
+            hideModal();
             if (
-                (funfactOld && funfactOld != funfact?.image) ||
+                (funfactOld && funfactOld?.image != funfact?.image) ||
                 (funfact?.image && !imgUrl)
             ) {
                 await fetchImage(apiBackendUrl + funfact?.image);
@@ -425,6 +427,8 @@ export default function FunFactsDetil() {
                 <ShareModal
                     hideModal={hideModal}
                     handleDownloadClick={handleDownloadClick}
+                    title="[📖Quralearn%20fun%20facts]"
+                    text={funfact?.description}
                 />
             )}
         </>

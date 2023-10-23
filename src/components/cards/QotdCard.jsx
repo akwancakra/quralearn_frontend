@@ -12,49 +12,49 @@ export default function QotdCard({ quote, detailQuoteHandler, truncateText }) {
     const [imgUrl, setImgUrl] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
 
-    const blobToDataURL = (blob) => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-        });
-    };
+    // const blobToDataURL = (blob) => {
+    //     return new Promise((resolve, reject) => {
+    //         const reader = new FileReader();
+    //         reader.onload = () => resolve(reader.result);
+    //         reader.onerror = reject;
+    //         reader.readAsDataURL(blob);
+    //     });
+    // };
 
-    const getImage = async () => {
-        const requestOptions = {
-            headers: {
-                "Content-Type": "application/json",
-                "ngrok-skip-browser-warning": true,
-            },
-        };
+    // const getImage = async () => {
+    //     const requestOptions = {
+    //         headers: {
+    //             "Content-Type": "application/json",
+    //             "ngrok-skip-browser-warning": true,
+    //         },
+    //     };
 
-        // Ambil gambar dari URL
-        try {
-            const response = await fetch(
-                apiBackendUrl + quote?.image,
-                requestOptions
-            );
-            const blob = await response.blob();
+    //     // Ambil gambar dari URL
+    //     try {
+    //         const response = await fetch(
+    //             apiBackendUrl + quote?.image,
+    //             requestOptions
+    //         );
+    //         const blob = await response.blob();
 
-            // Konversi blob ke data URL
-            const dataUrl = await blobToDataURL(blob);
-            setImgUrl(dataUrl);
-        } catch (err) {
-            console.log("Kesalahan saat mendapatkan gambar:", err);
-        }
-    };
+    //         // Konversi blob ke data URL
+    //         const dataUrl = await blobToDataURL(blob);
+    //         setImgUrl(dataUrl);
+    //     } catch (err) {
+    //         console.log("Kesalahan saat mendapatkan gambar:", err);
+    //     }
+    // };
 
-    useEffect(() => {
-        // setIsLoading(true);
-        // async function fetchData() {
-        //     if (!imgUrl) {
-        //         await getImage();
-        //     }
-        //     setIsLoading(false);
-        // }
-        // fetchData();
-    }, []);
+    // useEffect(() => {
+    //     // setIsLoading(true);
+    //     // async function fetchData() {
+    //     //     if (!imgUrl) {
+    //     //         await getImage();
+    //     //     }
+    //     //     setIsLoading(false);
+    //     // }
+    //     // fetchData();
+    // }, []);
 
     return (
         <>

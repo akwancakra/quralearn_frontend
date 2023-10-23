@@ -257,7 +257,7 @@ export default function Card() {
         setIsLoading(true);
         async function fetchData() {
             if (
-                (quoteOld && quoteOld != quote?.image) ||
+                (quoteOld && quoteOld?.image != quote?.image) ||
                 (quote?.image && !imgUrl)
             ) {
                 await fetchAndExtractColors(apiBackendUrl + quote?.image);
@@ -497,6 +497,8 @@ export default function Card() {
                 <ShareModal
                     hideModal={hideModal}
                     handleDownloadClick={handleDownloadClick}
+                    title="[📖Quralearn%20quote]"
+                    text={quote?.description}
                 />
             )}
         </>

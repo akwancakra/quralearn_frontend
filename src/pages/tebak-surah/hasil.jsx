@@ -627,6 +627,8 @@ export default function TebakSurahHasil() {
                 <ShareModal
                     hideModal={hideModal}
                     handleDownloadClick={handleDownloadClick}
+                    title="[📖Quralearn%20tebak%20surah]"
+                    text={`Aku%20habis%20bermain%20tebak%20surah%20nih!%0a%0aBerikut%20hasil%20aku%0a${title}%0aKecepatan%0a${allSpeed}%0a%0aKetepatan%0a${getKetepatanKeterangan()}%0a%0aMari%20bermain%20tebak%20surah%20di%0ahttps://quralearn.vercel.app`}
                 />
             )}
 

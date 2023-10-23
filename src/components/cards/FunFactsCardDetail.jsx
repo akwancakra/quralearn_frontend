@@ -1,9 +1,8 @@
 import { LazyLoadImage } from "react-lazy-load-image-component";
 import PropTypes from "prop-types";
 
+// LOCAL
 import defaultImage from "../../assets/images/assets/image-not-found.jpg";
-// import { apiBackendUrl } from "../../env";
-// import { apiBackendUrl } from "../../env";
 
 export default function FunFactsCardDetail({ funfact, imgUrl }) {
     return (

@@ -89,7 +89,7 @@ export default function Qotd() {
 
     return (
         <>
-            <CustomOverlay visible={isLoading || isProcess} />
+            {/* <CustomOverlay visible={isLoading || isProcess} /> */}
             <Navbar />
 
             <section className="relative h-screen max-h-[600px]">
