@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useReactiveVar } from "@apollo/client";
 import { toast } from "sonner";
+import Select from "react-select";
+import axios from "axios";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
@@ -12,9 +15,50 @@ import Navbar from "../../components/Navbar";
 import juzLists from "../../assets/json/L_juzList.json";
 import surahLists from "../../assets/json/L_surahList.json";
 import CustomOverlay from "../../components/CustomOverlay";
-import { useReactiveVar } from "@apollo/client";
-import axios from "axios";
 import { apiBackendUrl } from "../../env";
+
+const customStyles = {
+    control: (provided, state) => ({
+        ...provided,
+        border:
+            state.isFocused || state.isHovered || state.isSelected
+                ? "1px solid green"
+                : provided.border,
+        boxShadow:
+            state.isFocused || state.isHovered || state.isSelected
+                ? "0 0 5px #BDEBB8"
+                : provided.boxShadow,
+        borderRadius: "0.375rem",
+        outline: "none",
+        ":hover": {
+            border:
+                state.isFocused || state.isSelected
+                    ? "1px solid green"
+                    : "1px solid #ccc",
+        },
+        // "@media (min-width: 640px)": {
+        //     minWidth: "220px",
+        //     maxWidth: "220px",
+        // },
+        // "@media (max-width: 640px)": {
+        //     width: "100%",
+        // },
+    }),
+    dropdownIndicator: (provided, state) => ({
+        ...provided,
+        color: state.isFocused || state.isHovered ? "#BDEBB8" : provided.color,
+    }),
+    option: (provided, state) => ({
+        ...provided,
+        fontSize: "0.875rem",
+        background: state.isFocused || state.isSelected ? "#70A769" : "#FFF",
+        color: state.isFocused || state.isSelected ? "#FFF" : "#000",
+        ":hover": {
+            background: "#E9FFE7",
+            color: "#000",
+        },
+    }),
+};
 
 export default function SambungAyat() {
     const [authData, setAuthData] = useState(null);
@@ -24,10 +68,89 @@ export default function SambungAyat() {
     const [isLoading, setIsLoading] = useState(true);
     const [isProcess, setIsProcess] = useState(false);
     const [hitories, setHitories] = useState([]);
+    const [selectedSurah, setSelectedSurah] = useState([]);
+    const [checkboxStates, setCheckboxStates] = useState({});
 
     const checkAuthenticate = useReactiveVar(checkAuthVar);
     const navigate = useNavigate();
     const formRef = useRef();
+
+    const options = surahLists.map((surah) => {
+        return {
+            value: surah.surahId,
+            label:
+                surah.surahId +
+                ". " +
+                surah.name +
+                " - " +
+                surah.ayatCount +
+                " ayat",
+        };
+    });
+
+    // Handle change event when options are selected
+    const handleSurahChange = (selectedOptions) => {
+        // Sorting selected options by value in ascending order
+        selectedOptions.sort((a, b) => a.value - b.value);
+        setSelectedSurah(selectedOptions);
+
+        // Membuat objek yang akan digunakan untuk mengatur status checkbox
+        const selectedSurahIds = selectedOptions.map((option) => option.value);
+
+        // Memperbarui checkboxStates berdasarkan pilihan pengguna
+        setCheckboxStates((prevCheckboxStates) => {
+            const updatedCheckboxStates = { ...prevCheckboxStates };
+            surahData.forEach((surah) => {
+                updatedCheckboxStates[surah.surahId] =
+                    selectedSurahIds.includes(surah.surahId);
+            });
+            return updatedCheckboxStates;
+        });
+
+        console.log(selectedSurah);
+    };
+
+    const handleCheckboxChange = (surahId, isChecked) => {
+        // console.log(surahId, isChecked);
+
+        let newSelectedSurah = [...selectedSurah]; // Duplikat array selectedSurah
+
+        // Cek apakah item dengan surahId sudah ada dalam newSelectedSurah
+        const existingItemIndex = newSelectedSurah.findIndex(
+            (item) => item.value === surahId
+        );
+
+        if (isChecked) {
+            // Jika isChecked adalah true dan item belum ada dalam newSelectedSurah, tambahkan item
+            if (existingItemIndex === -1) {
+                options.forEach((item) => {
+                    if (item.value === surahId) {
+                        newSelectedSurah.push(item);
+                    }
+                });
+            }
+        } else {
+            // Jika isChecked adalah false dan item ada dalam newSelectedSurah, hapus item
+            if (existingItemIndex !== -1) {
+                newSelectedSurah.splice(existingItemIndex, 1);
+            }
+        }
+
+        newSelectedSurah.sort((a, b) => a.value - b.value);
+        setSelectedSurah(newSelectedSurah);
+
+        setCheckboxStates((prevCheckboxStates) => {
+            const updatedCheckboxStates = { ...prevCheckboxStates };
+
+            surahData.slice(0, visibleSurahCount).forEach((surah) => {
+                if (surah.surahId === surahId) {
+                    // Cek apakah checkbox dicentang
+                    updatedCheckboxStates[surah.surahId] = isChecked;
+                }
+            });
+            return updatedCheckboxStates;
+        });
+    };
 
     useEffect(() => {
         document.title = "Sambung ayat | QuraLearn";
@@ -75,6 +198,18 @@ export default function SambungAyat() {
             setAuthData(checkAuthenticate);
         }
     }, [checkAuthenticate]);
+
+    // useEffect(() => {
+    //     const newCheckboxStates = {};
+    //     surahData.slice(0, visibleSurahCount).forEach((surah) => {
+    //         // console.log(surah, selectedSurah);
+    //         newCheckboxStates[surah.surahId] = selectedSurah.some(
+    //             (selected) => selected.value === surah.surahId
+    //         );
+    //     });
+    //     setCheckboxStates(newCheckboxStates);
+    //     // console.log(newCheckboxStates);
+    // }, [selectedSurah]);
 
     // ============================================================================
     // BUAT DAPETIN DATA AYAT-AYAT PADA SURAH DI JUZ YANG DIPILIH
@@ -310,16 +445,18 @@ export default function SambungAyat() {
         e.preventDefault();
         setIsProcess(true);
 
+        // const checkedCheckboxes = Array.from(
+        //     formRef.current.querySelectorAll('input[type="checkbox"]:checked')
+        // );
+
         // Dapatkan semua checkbox yang dicentang
-        const checkedCheckboxes = Array.from(
-            formRef.current.querySelectorAll('input[type="checkbox"]:checked')
-        );
+        const checkedCheckboxes = selectedSurah.map((item) => item.value);
 
         const dataSelected = checkedCheckboxes.map((checkbox) => {
-            const checkboxId = checkbox.id;
+            // const checkboxId = checkbox.id;
 
             if (tabBy == "juz") {
-                const juzId = parseInt(checkboxId, 10);
+                const juzId = parseInt(checkbox, 10);
                 const juzData = getJuzDataById(juzId);
 
                 return {
@@ -332,7 +469,7 @@ export default function SambungAyat() {
                     finished: false,
                 };
             } else if (tabBy == "surah") {
-                const surahId = parseInt(checkboxId, 10);
+                const surahId = parseInt(checkbox, 10);
                 const surah = surahLists.find(
                     (item) => item.surahId == surahId
                 );
@@ -512,6 +649,20 @@ export default function SambungAyat() {
                             <p className="font-poppins font-semibold text-lg mb-3">
                                 Pilih surah
                             </p>
+                            <div className="mb-3">
+                                <Select
+                                    id="selectSurah"
+                                    name="surah"
+                                    placeholder="Surah..."
+                                    className="my-react-select-container flex-grow w-full"
+                                    classNamePrefix="my-react-select"
+                                    options={options}
+                                    styles={customStyles}
+                                    value={selectedSurah}
+                                    onChange={handleSurahChange}
+                                    isMulti
+                                />
+                            </div>
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mb-5">
                                 {isLoading ? (
                                     <>
@@ -534,9 +685,20 @@ export default function SambungAyat() {
                                         .map((surah) => (
                                             <div key={surah.surahId}>
                                                 <input
-                                                    type="checkbox"
                                                     id={surah.surahId}
+                                                    type="checkbox"
                                                     className="hidden peer"
+                                                    checked={
+                                                        checkboxStates[
+                                                            surah.surahId
+                                                        ]
+                                                    }
+                                                    onChange={(e) =>
+                                                        handleCheckboxChange(
+                                                            surah.surahId,
+                                                            e.target.checked
+                                                        )
+                                                    }
                                                 />
                                                 <label
                                                     htmlFor={surah.surahId}
