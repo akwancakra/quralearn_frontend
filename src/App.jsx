@@ -78,17 +78,19 @@ const App = () => {
         setShowVisitModal(true);
     };
 
+    const hideModal = () => {
+        setShowVisitModal(false);
+    };
+
     const visitHanlder = () => {
         localStorage.setItem(
             "ngrokVisit",
             JSON.stringify({ visited: true, url: apiBackendUrl })
         );
         ngrokVisitVar({ visited: true, url: apiBackendUrl });
-        setShowVisitModal(false);
     };
 
     useEffect(() => {
-        console.log(ngrokVisit);
         if (apiBackendUrl !== ngrokVisit?.url || !ngrokVisit) {
             showModal(); // Tampilkan modal jika kondisi terpenuhi
         }
@@ -184,7 +186,9 @@ const App = () => {
                 </Router>
             </SkeletonTheme>
 
-            {showVisitModal && <VisitModal visitHanlder={visitHanlder} />}
+            {showVisitModal && (
+                <VisitModal hideModal={hideModal} visitHanlder={visitHanlder} />
+            )}
         </div>
     );
 };

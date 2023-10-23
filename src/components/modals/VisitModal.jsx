@@ -5,7 +5,7 @@ import { apiBackendUrl } from "../../env";
 // LOCAL
 // import { apiBackendUrl } from "../../env";
 
-export default function VisitModal({ visitHanlder }) {
+export default function VisitModal({ hideModal, visitHanlder }) {
     return (
         <dialog className="modal modal-bottom modal-open sm:modal-middle">
             <form method="dialog" className="modal-box">
@@ -41,6 +41,7 @@ export default function VisitModal({ visitHanlder }) {
                                 target="_blank"
                                 rel="noopener noreferrer" // Dianjurkan untuk keamanan
                                 className="btn btn-primary mt-3"
+                                onClick={visitHanlder}
                             >
                                 Visit sekarang
                             </a>
@@ -51,7 +52,7 @@ export default function VisitModal({ visitHanlder }) {
                     {/* if there is a button in form, it will close the modal */}
                     <button
                         className="btn bg-primary-ulgreen text-primary py-2 px-3 text-sm h-fit min-h-fit hover:bg-primary-lgreen dark:border-gray-700 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
-                        onClick={visitHanlder}
+                        onClick={hideModal}
                     >
                         Tutup
                     </button>
@@ -62,6 +63,6 @@ export default function VisitModal({ visitHanlder }) {
 }
 
 VisitModal.propTypes = {
-    // hideModal: PropTypes.func.isRequired,
+    hideModal: PropTypes.func.isRequired,
     visitHanlder: PropTypes.func.isRequired,
 };
