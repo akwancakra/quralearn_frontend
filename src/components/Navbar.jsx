@@ -9,11 +9,12 @@ import { themeVar } from "../assets/js/themeState";
 import { checkAuthVar } from "../assets/js/authState";
 import { apiBackendUrl } from "../env";
 import ImgDefault from "../assets/images/user.webp";
+import CustomOverlay from "./CustomOverlay";
 
 export default function Navbar({ classAdds = "" }) {
     const [authData, setAuthData] = useState(null);
     const [show, setShow] = useState(false);
-    const [, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const themes = useReactiveVar(themeVar);
     const checkAuthenticate = useReactiveVar(checkAuthVar);
@@ -33,6 +34,7 @@ export default function Navbar({ classAdds = "" }) {
     const handleLogout = async () => {
         setIsLoading(true);
 
+        console.log(authData);
         const apiUrl = `${apiBackendUrl}/api/v1/auth/logout`;
         await axios
             .post(
@@ -41,16 +43,17 @@ export default function Navbar({ classAdds = "" }) {
                 {
                     headers: {
                         "Content-Type": "application/json",
+                        "ngrok-skip-browser-warning": true,
                     },
                 }
             )
             .then((res) => {
                 console.log(res);
 
-                setIsLoading(false);
                 localStorage.removeItem("usrdat");
                 checkAuthVar([]);
                 setAuthData(null);
+                setIsLoading(false);
             })
             .catch((err) => {
                 console.error("Terjadi kesalahan:", err);
@@ -68,6 +71,7 @@ export default function Navbar({ classAdds = "" }) {
 
     return (
         <>
+            <CustomOverlay visible={isLoading} />
             <nav className={`${classAdds + " "}bg-base`}>
                 <div className="container mx-auto px-2 sm:px-6 lg:px-8">
                     <div className="relative flex h-16 items-center justify-between">

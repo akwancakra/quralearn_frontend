@@ -5,19 +5,19 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
 // LOCAL COMPS
+import { checkAuthVar } from "../../assets/js/authState";
+import { selectedDataVar } from "../../assets/js/selectedDataState";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
-import { selectedDataVar } from "../../assets/js/selectedDataState";
-import surahList from "../../assets/json/L_surahList.json";
-// import { fetchData } from "../../assets/js/quranApi";
-
-// DATA JUZ DIDAPAT DARI
-// https://tafsirweb.com/78231-pembagian-juz-dalam-al-quran.html
 import juzLists from "../../assets/json/L_juzList.json";
 import surahLists from "../../assets/json/L_surahList.json";
 import CustomOverlay from "../../components/CustomOverlay";
+import { useReactiveVar } from "@apollo/client";
+import axios from "axios";
+import { apiBackendUrl } from "../../env";
 
 export default function SambungAyat() {
+    const [authData, setAuthData] = useState(null);
     const [surahData, setSurahData] = useState([]);
     const [visibleSurahCount, setVisibleSurahCount] = useState(12);
     const [tabBy, setTabBy] = useState("juz");
@@ -25,19 +25,56 @@ export default function SambungAyat() {
     const [isProcess, setIsProcess] = useState(false);
     const [hitories, setHitories] = useState([]);
 
+    const checkAuthenticate = useReactiveVar(checkAuthVar);
     const navigate = useNavigate();
     const formRef = useRef();
 
     useEffect(() => {
         document.title = "Sambung ayat | QuraLearn";
 
-        // Menggunakan Promise.all untuk menunggu kedua operasi selesai
-        const sambungHistory =
-            JSON.parse(localStorage.getItem("sambung-ayat")) || [];
-        setHitories(sambungHistory);
-        setSurahData(surahList);
-        setIsLoading(false); // Setelah kedua operasi selesai, atur isLoading menjadi false
-    }, []);
+        async function fetchData() {
+            setIsLoading(true); // Atur isLoading menjadi true saat memuat data
+
+            if (authData?.access_token) {
+                try {
+                    const response = await axios.get(
+                        `${apiBackendUrl}/api/v1/quran/kuis/SAMBUNG_AYAT`,
+                        {
+                            headers: {
+                                Authorization: `Bearer ${authData?.access_token}`,
+                                "Content-Type": "application/json",
+                                "ngrok-skip-browser-warning": true,
+                            },
+                        }
+                    );
+
+                    const data = response?.data;
+                    if (data) {
+                        // Jika data berhasil diambil, setHistories dengan data tersebut
+                        setHitories(data.data);
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            } else {
+                // Jika tidak ada token akses, ambil data dari localStorage
+                const sambungHistory =
+                    JSON.parse(localStorage.getItem("sambung-ayat")) || [];
+                setHitories(sambungHistory);
+                setSurahData(surahLists);
+            }
+
+            setIsLoading(false); // Atur isLoading menjadi false setelah kedua operasi selesai
+        }
+
+        fetchData();
+    }, [authData]);
+
+    useEffect(() => {
+        if (checkAuthenticate) {
+            setAuthData(checkAuthenticate);
+        }
+    }, [checkAuthenticate]);
 
     // ============================================================================
     // BUAT DAPETIN DATA AYAT-AYAT PADA SURAH DI JUZ YANG DIPILIH
@@ -296,7 +333,9 @@ export default function SambungAyat() {
                 };
             } else if (tabBy == "surah") {
                 const surahId = parseInt(checkboxId, 10);
-                const surah = surahList.find((item) => item.surahId == surahId);
+                const surah = surahLists.find(
+                    (item) => item.surahId == surahId
+                );
                 // const { data } = await fetchData(surahId);
 
                 return {
@@ -570,18 +609,22 @@ export default function SambungAyat() {
                                 <div className="flex justify-between items-center">
                                     <div>
                                         <p className="text-xs sm:text-sm">
-                                            Pengguna
+                                            Saya
                                         </p>
                                         <p className="font-semibold font-poppins text-sm sm:text-lg">
-                                            {data.title}
+                                            {data?.id ? data.judul : data.title}
                                         </p>
                                     </div>
                                     <div>
                                         <p className="text-xs sm:text-sm text-end">
-                                            {data.date}
+                                            {data?.id
+                                                ? data.tanggal
+                                                : data.date}
                                         </p>
                                         <p className="font-semibold font-poppins text-sm sm:text-lg text-end">
-                                            {data.rightTitle || "TBD"}
+                                            {data?.id
+                                                ? data.judulKanan
+                                                : data.rightTitle}
                                         </p>
                                     </div>
                                 </div>
@@ -592,13 +635,17 @@ export default function SambungAyat() {
                                         <div className="text-center my-5 sm:my-0">
                                             <p className="text-sm">Kecepatan</p>
                                             <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                                {data.allSpeed}
+                                                {data?.id
+                                                    ? data.kecepatan
+                                                    : data.allSpeed}
                                             </p>
                                         </div>
                                         <div className="text-center">
                                             <p className="text-sm">Ketepatan</p>
                                             <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                                {data.description}
+                                                {data?.id
+                                                    ? data.ketepatan
+                                                    : data.description}
                                             </p>
                                         </div>
                                     </div>

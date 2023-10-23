@@ -39,6 +39,7 @@ export default function FunFactsDetil() {
     };
 
     const getFunfact = async () => {
+        setMessage(null);
         setFunfactOld(funfact?.image);
         setIsLoading(true);
 
@@ -275,11 +276,11 @@ export default function FunFactsDetil() {
                             <p className="font-semibold">Bagikan</p>
                             <button
                                 className={`btn ${
-                                    isLoading
+                                    isLoading || message
                                         ? "btn-accent cursor-not-allowed"
                                         : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
                                 } py-2 px-2 text-sm h-fit min-h-fit me-2`}
-                                disabled={isLoading}
+                                disabled={isLoading || message}
                                 onClick={showModal}
                             >
                                 <svg
@@ -390,11 +391,11 @@ export default function FunFactsDetil() {
                     <div className="flex justify-end gap-2 pb-5">
                         <button
                             className={`btn${
-                                isLoading
+                                isLoading || message
                                     ? " btn-accent disabled cursor-not-allowed"
                                     : " btn-primary"
                             } py-2 px-3 h-fit min-h-fit text-sm`}
-                            disabled={isLoading}
+                            disabled={isLoading || message}
                             onClick={getFunfact}
                         >
                             Selanjutnya

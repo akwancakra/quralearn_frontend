@@ -13,14 +13,20 @@ import { selectedDataVar } from "../../assets/js/selectedDataState";
 import { useNavigate } from "react-router-dom";
 import juzLists from "../../assets/json/L_juzList.json";
 import surahLists from "../../assets/json/L_surahList.json";
+import { useReactiveVar } from "@apollo/client";
+import { checkAuthVar } from "../../assets/js/authState";
+import axios from "axios";
+import { apiBackendUrl } from "../../env";
 
 export default function MenghafalQuran() {
+    const [authData, setAuthData] = useState(null);
     const [surahData, setSurahData] = useState([]);
     const [visibleSurahCount, setVisibleSurahCount] = useState(12);
     const [tabBy, setTabBy] = useState("juz");
     const [isLoading, setIsLoading] = useState(true);
     const [hitories, setHitories] = useState([]);
 
+    const checkAuthenticate = useReactiveVar(checkAuthVar);
     const navigate = useNavigate();
     const formRef = useRef();
 
@@ -164,12 +170,49 @@ export default function MenghafalQuran() {
         document.title = "Menghafal Qur'an | QuraLearn";
 
         // Menggunakan Promise.all untuk menunggu kedua operasi selesai
-        const sambungHistory =
-            JSON.parse(localStorage.getItem("menghafal-quran")) || [];
-        setHitories(sambungHistory);
-        setSurahData(surahLists);
-        setIsLoading(false); // Setelah kedua operasi selesai, atur isLoading menjadi false
+        async function fetchData() {
+            setIsLoading(true); // Atur isLoading menjadi true saat memuat data
+
+            if (authData?.access_token) {
+                try {
+                    const response = await axios.get(
+                        `${apiBackendUrl}/api/v1/quran/hafalan`,
+                        {
+                            headers: {
+                                Authorization: `Bearer ${authData?.access_token}`,
+                                "Content-Type": "application/json",
+                                "ngrok-skip-browser-warning": true,
+                            },
+                        }
+                    );
+
+                    const data = response?.data;
+                    if (data) {
+                        // Jika data berhasil diambil, setHistories dengan data tersebut
+                        setHitories(data.data);
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            } else {
+                // Jika tidak ada token akses, ambil data dari localStorage
+                const menghafalHistory =
+                    JSON.parse(localStorage.getItem("menghafal-quran")) || [];
+                setHitories(menghafalHistory);
+                setSurahData(surahLists);
+            }
+
+            setIsLoading(false); // Atur isLoading menjadi false setelah kedua operasi selesai
+        }
+
+        fetchData();
     }, []);
+
+    useEffect(() => {
+        if (checkAuthenticate) {
+            setAuthData(checkAuthenticate);
+        }
+    }, [checkAuthenticate]);
 
     // const {
     //     transcript,
@@ -394,18 +437,24 @@ export default function MenghafalQuran() {
                                         <div className="flex justify-between items-center">
                                             <div>
                                                 <p className="text-xs sm:text-sm">
-                                                    Pengguna
+                                                    Saya
                                                 </p>
                                                 <p className="font-semibold font-poppins text-sm sm:text-lg">
-                                                    {data.title}
+                                                    {data?.id
+                                                        ? data.judul
+                                                        : data.title}
                                                 </p>
                                             </div>
                                             <div className="min-w-fit text-end">
                                                 <p className="text-xs sm:text-sm ">
-                                                    {data.date}
+                                                    {data?.id
+                                                        ? data.tanggal
+                                                        : data.date}
                                                 </p>
                                                 <p className="font-poppins text-xs sm:text-base">
-                                                    {data.rightTitle}
+                                                    {data?.id
+                                                        ? data.judulKanan
+                                                        : data.rightTitle}
                                                 </p>
                                             </div>
                                         </div>
@@ -418,7 +467,9 @@ export default function MenghafalQuran() {
                                                         Durasi
                                                     </p>
                                                     <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                                        {data.duration}
+                                                        {data?.id
+                                                            ? data.durasi
+                                                            : data.duration}
                                                     </p>
                                                 </div>
                                             </div>

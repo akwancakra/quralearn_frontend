@@ -9,6 +9,7 @@ import { apiBackendUrl } from "../env";
 // ASSETS
 import backgroundCta from "../assets/images/aesthetic_bg.jpg";
 import { checkAuthVar } from "../assets/js/authState";
+import CustomOverlay from "../components/CustomOverlay";
 
 const validationSchema = Yup.object().shape({
     username: Yup.string().required("Username wajib diisi"),
@@ -48,22 +49,120 @@ export default function Login() {
                             "ngrok-skip-browser-warning": true,
                         },
                     })
-                    .then((res) => {
-                        // console.log(usrdat);
+                    .then(async (res) => {
                         const usrdat = res?.data?.data;
+                        const historySambung = JSON.parse(
+                            localStorage.getItem("sambung-ayat")
+                        );
+                        const historyTebakSurah = JSON.parse(
+                            localStorage.getItem("tebak-surah")
+                        );
+                        const historyMenghafal = JSON.parse(
+                            localStorage.getItem("menghafal-quran")
+                        );
+
                         localStorage.setItem(
                             "usrdat",
                             JSON.stringify({ ...usrdat, isLoggedIn: true })
                         );
                         checkAuthVar({ ...usrdat, isLoggedIn: true });
 
+                        if (
+                            historySambung &&
+                            historyMenghafal &&
+                            historyTebakSurah
+                        ) {
+                            // SIMPEN SEMUA DATA HAFALAN QURAN
+                            await Promise.all(
+                                historyMenghafal.map(async (item) => {
+                                    await axios.post(
+                                        `${apiBackendUrl}/api/v1/quran/hafalan`,
+                                        {
+                                            judul: item.title,
+                                            durasi: item.duration,
+                                            judul_kanan: item.rightTitle,
+                                        },
+                                        {
+                                            headers: {
+                                                Authorization: `Bearer ${usrdat?.access_token}`,
+                                                "Content-Type":
+                                                    "application/json",
+                                                "ngrok-skip-browser-warning": true,
+                                            },
+                                        }
+                                    );
+                                })
+                            );
+
+                            // SIMPEN SEMUA DATA TEBAK SURAH DAN SAMBUNG AYAT
+                            const sambungAyatPromises = historySambung.map(
+                                async (item) => {
+                                    return axios.post(
+                                        `${apiBackendUrl}/api/v1/quran/kuis`,
+                                        {
+                                            judul: item.title,
+                                            kecepatan: item.allSpeed,
+                                            ketepatan: item.description,
+                                            // tanggal: item.date,
+                                            tipe: "SAMBUNG_AYAT",
+                                        },
+                                        {
+                                            headers: {
+                                                Authorization: `Bearer ${usrdat?.access_token}`,
+                                                "Content-Type":
+                                                    "application/json",
+                                                "ngrok-skip-browser-warning": true,
+                                            },
+                                        }
+                                    );
+                                }
+                            );
+
+                            const tebakSurahPromises = historyTebakSurah.map(
+                                async (item) => {
+                                    return axios.post(
+                                        `${apiBackendUrl}/api/v1/quran/kuis`,
+                                        {
+                                            judul: item.title,
+                                            kecepatan: item.allSpeed,
+                                            ketepatan: item.description,
+                                            // tanggal: item.date,
+                                            tipe: "TEBAK_SURAH",
+                                        },
+                                        {
+                                            headers: {
+                                                Authorization: `Bearer ${usrdat?.access_token}`,
+                                                "Content-Type":
+                                                    "application/json",
+                                                "ngrok-skip-browser-warning": true,
+                                            },
+                                        }
+                                    );
+                                }
+                            );
+
+                            // Tunggu semua permintaan HTTP selesai
+                            await Promise.all([
+                                ...sambungAyatPromises,
+                                ...tebakSurahPromises,
+                            ]);
+
+                            // Hapus data dari localStorage
+                            localStorage.removeItem("sambung-ayat");
+                            localStorage.removeItem("tebak-surah");
+                            localStorage.removeItem("menghafal-quran");
+                        }
+
                         navigate("/");
                     })
+
                     .catch((err) => {
                         console.error("Terjadi kesalahan:", err);
                         setMessage(err?.response?.data?.detail || err.message);
+                    })
+                    .finally(() => {
+                        setIsLoading(false);
                     });
-                setIsLoading(false);
             } catch (error) {
                 console.error("Terjadi kesalahan:", error);
                 setIsLoading(false);
@@ -73,6 +172,8 @@ export default function Login() {
 
     return (
         <>
+            <CustomOverlay visible={isLoading} />
+
             <div className="w-full min-h-screen sm:h-screen flex sm:overflow-y-hidden">
                 <div className="w-1/2 h-full relative hidden sm:block">
                     <span className="h-full w-full bg-black opacity-30 absolute" />
