@@ -347,10 +347,11 @@ export default function SambungAyatHasil() {
                 };
 
                 await axios.post(
-                    `${apiBackendUrl}/api/v1/quran/kuis`,
+                    `${apiBackendUrl}/api/v1/quran/kuis/SAMBUNG_AYAT`,
                     formData,
                     {
                         headers: {
+                            Authorization: `Bearer ${authData?.access_token}`,
                             "Content-Type": "application/json",
                             "ngrok-skip-browser-warning": true,
                         },
@@ -784,7 +785,7 @@ export default function SambungAyatHasil() {
                     hideModal={hideModal}
                     handleDownloadClick={handleDownloadClick}
                     title="[📖Quralearn%20sambung%20ayat]"
-                    text={`Aku%20habis%20sambung%20ayat%20dengan%20fitur%20yang%20keren%20nih!%0a%0aBerikut%20hasil%20aku%0a${title}%0aKecepatan%0a${allSpeed}%0a%0aKetepatan%0a${ketepatan}}%0a%0aMari%20sambung%20ayat%20yuk%20di%0ahttps://quralearn.vercel.app`}
+                    text={`Aku%20habis%20sambung%20ayat%20dengan%20fitur%20yang%20keren%20nih!%0a%0aBerikut%20hasil%20aku%0a${title}%0aKecepatan%0a${allSpeed}%0a%0aKetepatan%0a${ketepatan}}%0a%0aMari%20sambung%20ayat%20yuk`}
                 />
             )}
 
