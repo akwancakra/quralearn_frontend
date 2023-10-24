@@ -235,7 +235,7 @@ export default function TebakSurah() {
                                 <p className="m-0 p-0">1</p>
                             </div>
                             <p className="text-primary-dgreen text-start dark:text-green-100">
-                                Pilih Juz yang kamu ingin mainkan
+                                Pilih Juz yang kamu ingin lakukan tebak surah
                             </p>
                         </div>
                         <div className="bg-primary-ulgreen border border-primary-dgreen px-4 py-3 rounded-lg h-full transition-all duration-150 dark:bg-base-100 dark:hover:bg-base-200 dark:border-green-300">
@@ -252,7 +252,8 @@ export default function TebakSurah() {
                                 <p className="m-0 p-0">3</p>
                             </div>
                             <p className="text-primary-dgreen text-start dark:text-green-100">
-                                Didalam kamu bisa mengatur kesulitan permainan.
+                                Didalam kamu bisa disajikan teks ayat quran dan
+                                inputan jawaban kamu.
                             </p>
                         </div>
                         <div className="bg-primary-ulgreen border border-primary-dgreen px-4 py-3 rounded-lg h-full transition-all duration-150 dark:bg-base-100 dark:hover:bg-base-200 dark:border-green-300">

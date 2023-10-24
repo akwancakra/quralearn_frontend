@@ -29,17 +29,18 @@ export default function LandingPage() {
                 </div>
                 <div className="text-center absolute inset-0 flex flex-col justify-end items-center bg-gradient-to-t from-base-100 to-transparent">
                     <div className="mb-2">
-                        <p className="font-poppins font-semibold text-2xl md:text-4xl">
+                        <h1 className="font-poppins font-semibold text-2xl md:text-4xl">
                             Mulai menghafal
-                        </p>
-                        <p className="font-poppins font-semibold text-2xl md:text-4xl">
+                        </h1>
+                        <h1 className="font-poppins font-semibold text-2xl md:text-4xl">
                             Al-Qur&apos;an sekarang
-                        </p>
+                        </h1>
                     </div>
-                    <p className="text-gray-600 mb-3 dark:text-gray-300">
-                        Dengan menghafal menggunakan aplikasi ini mempermudah
-                        anda dalam penghafalan Al-Qur&apos;an
-                    </p>
+                    <h2 className="text-gray-600 mb-3 dark:text-gray-300">
+                        Penghafalan Al-Qur&apos;an semakin mudah dengan Speech
+                        Recognition.
+                    </h2>
+
                     <div className="flex justify-center items-center gap-2">
                         <Link
                             to="/sambung-ayat"
@@ -61,9 +62,9 @@ export default function LandingPage() {
 
             <section className="container mx-auto mb-20 mt-14 p-2 overflow-x-hidden">
                 <div className="text-center flex flex-col items-center">
-                    <p className="font-poppins font-semibold text-2xl md:text-4xl">
+                    <h1 className="font-poppins font-semibold text-2xl md:text-4xl">
                         Tentang kami
-                    </p>
+                    </h1>
                     <div className="flex justify-center items-center my-5 relative">
                         <LazyLoadImage
                             src={imgQuran}
@@ -82,23 +83,23 @@ export default function LandingPage() {
                         />
                     </div>
                     <p className="max-w-2xl">
-                        Kami membuat aplikasi ini semata-mata karena rido dari
-                        Allah SWT, kami bertujuan untuk mempermudah para
-                        penghafal Al-Qur&apos;an dalam menghafal dan mengulang
-                        hafalan mereka. Dengan dilengkapi fitur tambahahan
-                        seperti tebak surah, fun facts keislaman dan quote of
-                        the day, ini akan menjadikan aplikasi kami beda dari
-                        yang lain dan agar pengguna tidak bosan dengan aplikasi
-                        kami.
+                        Aplikasi kami memiliki fitur speech recognition berbasis
+                        machine learning untuk mengenali dan mengevaluasi bacaan
+                        Al-Qur&apos;an pengguna. Fitur ini sangat bermanfaat
+                        bagi para penghafal Al-Qur&apos;an. Aplikasi kami juga
+                        dilengkapi dengan fitur menarik seperti tebak surah, fun
+                        facts keislaman dan quote of the day. Kami membuat
+                        aplikasi ini dengan ridho dari Allah SWT, kami ingin
+                        membantu para penghafal Al-Qur&apos;an.
                     </p>
                 </div>
             </section>
 
             <section className="container mx-auto mb-20 p-2 max-w-4xl">
                 <div className="text-center">
-                    <p className="font-poppins font-semibold text-2xl md:text-4xl">
+                    <h1 className="font-poppins font-semibold text-2xl md:text-4xl">
                         Fitur-fitur
-                    </p>
+                    </h1>
                     <p>Berbagai kemudahan hanya dalam 1 jangakauan saja.</p>
                     <div className="grid grid-cols-2 justify-center gap-2 my-4 sm:grid-cols-5">
                         <div className="p-4 rounded-md text-start bg-primary-ulgreen border border-green-300 flex flex-col justify-between dark:bg-base-100 dark:hover:bg-base-200 dark:border-green-300 transition-all duration-150">
@@ -337,9 +338,9 @@ export default function LandingPage() {
 
             <section className="container mx-auto mb-20 p-2 sm:p-0">
                 <div>
-                    <p className="text-center font-poppins font-semibold mb-10 text-2xl md:text-4xl">
+                    <h1 className="text-center font-poppins font-semibold mb-10 text-2xl md:text-4xl">
                         Hal yang sering ditanyakan
-                    </p>
+                    </h1>
                     <div className="max-w-lg mx-auto">
                         <div className="collapse collapse-arrow">
                             <input
