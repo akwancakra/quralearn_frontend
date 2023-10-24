@@ -113,7 +113,10 @@ export default function SambungAyat() {
     const handleCheckboxChange = (surahId, isChecked) => {
         // console.log(surahId, isChecked);
 
-        let newSelectedSurah = [...selectedSurah]; // Duplikat array selectedSurah
+        let newSelectedSurah = []; // Duplikat array selectedSurah
+        if (selectedSurah?.length >= 1) {
+            newSelectedSurah = [...selectedSurah];
+        }
 
         // Cek apakah item dengan surahId sudah ada dalam newSelectedSurah
         const existingItemIndex = newSelectedSurah.findIndex(
@@ -420,14 +423,14 @@ export default function SambungAyat() {
     };
 
     const truncateAndJoin = (data, maxItems) => {
-        if (data.length <= maxItems) {
+        if (data?.length <= maxItems) {
             if (tabBy == "juz") {
                 return data.map((item) => "Juz " + item.id).join(", ");
             }
             return data.map((item) => item.nama).join(", ");
         } else {
             let truncatedNames;
-            const truncatedData = data.slice(0, maxItems);
+            const truncatedData = data?.slice(0, maxItems);
             if (tabBy == "juz") {
                 truncatedNames = truncatedData
                     .map((item) => item.id)
@@ -445,14 +448,23 @@ export default function SambungAyat() {
         e.preventDefault();
         setIsProcess(true);
 
-        // const checkedCheckboxes = Array.from(
-        //     formRef.current.querySelectorAll('input[type="checkbox"]:checked')
-        // );
+        let checkedCheckboxes;
+        if (tabBy == "juz") {
+            const inputCheckboxes = Array.from(
+                formRef.current.querySelectorAll(
+                    'input[type="checkbox"]:checked'
+                )
+            );
 
-        // Dapatkan semua checkbox yang dicentang
-        const checkedCheckboxes = selectedSurah.map((item) => item.value);
+            checkedCheckboxes = inputCheckboxes?.map((checkbox) => {
+                return checkbox.id;
+            });
+        } else {
+            // Dapatkan semua checkbox yang dicentang
+            checkedCheckboxes = selectedSurah?.map((item) => item.value);
+        }
 
-        const dataSelected = checkedCheckboxes.map((checkbox) => {
+        const dataSelected = checkedCheckboxes?.map((checkbox) => {
             // const checkboxId = checkbox.id;
 
             if (tabBy == "juz") {
@@ -488,7 +500,7 @@ export default function SambungAyat() {
         });
 
         const optionText =
-            dataSelected.length > 0
+            dataSelected?.length > 0
                 ? tabBy == "surah"
                     ? truncateAndJoin(
                           dataSelected,
@@ -514,7 +526,7 @@ export default function SambungAyat() {
             page: "sambung-ayat",
         };
 
-        if (dataSelected.length > 0) {
+        if (dataSelected?.length > 0) {
             if (tabBy == "surah") {
                 localStorage.setItem(
                     "selectedData",
@@ -532,8 +544,7 @@ export default function SambungAyat() {
                     data: combinedAyatsByJuz,
                     page: "sambung-ayat",
                 };
-
-                console.log(optionDataResult);
+                // console.log(optionDataResult);
 
                 localStorage.setItem(
                     "selectedData",
@@ -555,6 +566,18 @@ export default function SambungAyat() {
     const handleReset = () => {
         // Menggunakan current untuk mengakses elemen form
         formRef.current.reset();
+        if (tabBy == "surah") {
+            // Menggunakan current untuk mengakses elemen form
+            setCheckboxStates((prevCheckboxStates) => {
+                const updatedCheckboxStates = { ...prevCheckboxStates };
+
+                surahData.slice(0, visibleSurahCount).forEach((surah) => {
+                    updatedCheckboxStates[surah.surahId] = false;
+                });
+                return updatedCheckboxStates;
+            });
+            setSelectedSurah(null);
+        }
     };
 
     const showToast = (options = "nothing") => {

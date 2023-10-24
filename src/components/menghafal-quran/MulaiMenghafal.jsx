@@ -7,6 +7,8 @@ import PropTypes from "prop-types";
 // import memphisCircle from "../../assets/images/assets/eclipse.png";
 import SettingsModal from "../modals/SettingsModal";
 import { fetchData } from "../../assets/js/quranApi";
+import HelpModal from "../modals/HelpModal";
+import HelpButton from "../HelpButton";
 
 export default function MulaiMenghafal({
     currentData,
@@ -30,6 +32,8 @@ export default function MulaiMenghafal({
     const [disableButton, setDisableButton] = useState(true);
 
     const [modalVisible, setModalVisible] = useState(false);
+    const [modalHelpVisible, setModalHelpVisible] = useState(false);
+
     const [ayatDatas, setAyatDatas] = useState([]);
     const [currentAyatId, setCurrentAyatId] = useState(0);
 
@@ -43,6 +47,14 @@ export default function MulaiMenghafal({
 
     const hideModal = () => {
         setModalVisible(false);
+    };
+
+    const showHelpModal = () => {
+        setModalHelpVisible(true);
+    };
+
+    const hideHelpModal = () => {
+        setModalHelpVisible(false);
     };
 
     const nextAyatHandler = () => {
@@ -238,6 +250,9 @@ export default function MulaiMenghafal({
 
     return (
         <section className="container mx-auto my-10 p-2 max-w-4xl sm:p-2">
+            {/* HELP BUTTON */}
+            <HelpButton {...{ isErrorFetch, showHelpModal }} />
+
             {/* NAVIGASI */}
             <div className="flex justify-between items-center mb-5">
                 <div className="invisible"></div>
@@ -400,6 +415,8 @@ export default function MulaiMenghafal({
                     }}
                 />
             )}
+
+            {modalHelpVisible && <HelpModal hideModal={hideHelpModal} />}
         </section>
     );
 }

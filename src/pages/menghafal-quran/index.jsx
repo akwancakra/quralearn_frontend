@@ -115,7 +115,10 @@ export default function MenghafalQuran() {
     const handleCheckboxChange = (surahId, isChecked) => {
         // console.log(surahId, isChecked);
 
-        let newSelectedSurah = [...selectedSurah]; // Duplikat array selectedSurah
+        let newSelectedSurah = []; // Duplikat array selectedSurah
+        if (selectedSurah?.length >= 1) {
+            newSelectedSurah = [...selectedSurah];
+        }
 
         // Cek apakah item dengan surahId sudah ada dalam newSelectedSurah
         const existingItemIndex = newSelectedSurah.findIndex(
@@ -160,6 +163,8 @@ export default function MenghafalQuran() {
     };
 
     const tabChangeHandler = (tab = "surah") => {
+        handleReset();
+
         if (tab == "juz") {
             setTabBy("surah");
         } else {
@@ -167,7 +172,6 @@ export default function MenghafalQuran() {
         }
 
         setVisibleSurahCount(12);
-        handleReset();
     };
 
     const getJuzDataById = (juzId) => {
@@ -207,13 +211,23 @@ export default function MenghafalQuran() {
     const handleStart = (e) => {
         e.preventDefault();
 
-        // const checkedCheckboxes = Array.from(
-        //     formRef.current.querySelectorAll('input[type="checkbox"]:checked')
-        // );
-        // Dapatkan semua checkbox yang dicentang
-        const checkedCheckboxes = selectedSurah.map((item) => item.value);
+        let checkedCheckboxes;
+        if (tabBy == "juz") {
+            const inputCheckboxes = Array.from(
+                formRef.current.querySelectorAll(
+                    'input[type="checkbox"]:checked'
+                )
+            );
 
-        const dataSelected = checkedCheckboxes.map((checkbox) => {
+            checkedCheckboxes = inputCheckboxes?.map((checkbox) => {
+                return checkbox.id;
+            });
+        } else {
+            // Dapatkan semua checkbox yang dicentang
+            checkedCheckboxes = selectedSurah?.map((item) => item.value);
+        }
+
+        const dataSelected = checkedCheckboxes?.map((checkbox) => {
             // const checkboxId = checkbox.id;
 
             if (tabBy == "juz") {
@@ -247,7 +261,7 @@ export default function MenghafalQuran() {
         });
 
         const optionText =
-            dataSelected.length > 0
+            dataSelected?.length > 0
                 ? tabBy == "surah"
                     ? truncateAndJoin(
                           dataSelected,
@@ -269,7 +283,7 @@ export default function MenghafalQuran() {
             page: "menghafal-quran",
         };
 
-        if (dataSelected.length > 0) {
+        if (dataSelected?.length > 0) {
             localStorage.setItem("selectedData", JSON.stringify(optionData));
             selectedDataVar(optionData);
 
@@ -280,8 +294,19 @@ export default function MenghafalQuran() {
     };
 
     const handleReset = () => {
-        // Menggunakan current untuk mengakses elemen form
         formRef.current.reset();
+        if (tabBy == "surah") {
+            // Menggunakan current untuk mengakses elemen form
+            setCheckboxStates((prevCheckboxStates) => {
+                const updatedCheckboxStates = { ...prevCheckboxStates };
+
+                surahData.slice(0, visibleSurahCount).forEach((surah) => {
+                    updatedCheckboxStates[surah.surahId] = false;
+                });
+                return updatedCheckboxStates;
+            });
+            setSelectedSurah(null);
+        }
     };
 
     const showToast = (options = "tidak ada") => {

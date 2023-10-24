@@ -16,6 +16,7 @@ import ResultQuestion from "../../components/tebak-surah/ResultQuestion";
 import { fetchData } from "../../assets/js/quranApi";
 import CustomOverlay from "../../components/CustomOverlay";
 import surahList from "../../assets/json/L_surahList.json";
+import HelpButton from "../../components/HelpButton";
 
 const getWidthStyles = (width) => ({
     control: (provided) => ({
@@ -75,7 +76,6 @@ export default function TebakSurahMulai() {
     };
 
     // MASUK KE PENGOLAHAN DATA
-
     // BUAT DAPETIN AYAT DI SURAH PADA AWAL MULAI
     const getAyatFromSurah = (startAyat, endAyat, surahId) => {
         let minAyatCount, maxAyatCount;
@@ -603,6 +603,9 @@ export default function TebakSurahMulai() {
             <CustomOverlay visible={isProcess || isLoading} />
             <Navbar />
 
+            {/* HELP BUTTON */}
+            <HelpButton {...{ isErrorFetch, showHelpModal: showModal }} />
+
             <section className="bg-primary-green relative dark:bg-green-600">
                 {/* <div className="absolute -right-16 -top-8 -z-10">
                     <img
@@ -723,12 +726,12 @@ export default function TebakSurahMulai() {
 
                     {/* BUTTONS */}
                     <div className="flex justify-center items-center gap-2 my-3">
-                        <button
+                        {/* <button
                             className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit"
                             onClick={showModal}
                         >
                             Bantuan
-                        </button>
+                        </button> */}
                         <button
                             className={`btn ${
                                 loadingButton || isLoading || isErrorFetch

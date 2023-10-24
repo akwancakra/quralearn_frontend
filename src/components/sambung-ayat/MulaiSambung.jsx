@@ -12,6 +12,8 @@ import { fetchData } from "../../assets/js/quranApi";
 import { apiBackendUrl } from "../../env";
 import surahList from "../../assets/json/L_surahList.json";
 import ResultQuestion from "./ResultQuestion";
+import HelpModal from "../modals/HelpModal";
+import HelpButton from "../HelpButton";
 
 export default function MulaiSambung({
     currentSurahId,
@@ -28,6 +30,7 @@ export default function MulaiSambung({
     const [isAnswered, setIsAnswered] = useState(false);
     const [recordCount, setRecordCount] = useState(0);
 
+    const [modalHelpVisible, setModalHelpVisible] = useState(false);
     const [showText, setShowText] = useState(true);
     const [ayatDatas, setAyatDatas] = useState([]);
     const [currentAyat, setCurrentAyat] = useState([]);
@@ -39,6 +42,14 @@ export default function MulaiSambung({
     const [audioUrl, setAudioUrl] = useState("");
     const [oldAudioUrl, setOldAudioUrl] = useState("");
     const audioRef = useRef(null);
+
+    const showHelpModal = () => {
+        setModalHelpVisible(true);
+    };
+
+    const hideHelpModal = () => {
+        setModalHelpVisible(false);
+    };
 
     const nextAyatHandler = (correct) => {
         setRecordCount(0);
@@ -314,6 +325,9 @@ export default function MulaiSambung({
 
     return (
         <section className="container mx-auto my-10 p-2 max-w-4xl sm:p-2">
+            {/* HELP BUTTON */}
+            <HelpButton {...{ isErrorFetch, showHelpModal }} />
+
             <div className="flex justify-center items-center mb-5">
                 <div className="invisible"></div>
                 {/* <button
@@ -646,6 +660,8 @@ export default function MulaiSambung({
                     </button>
                 </div>
             )}
+
+            {modalHelpVisible && <HelpModal hideModal={hideHelpModal} />}
         </section>
     );
 }
