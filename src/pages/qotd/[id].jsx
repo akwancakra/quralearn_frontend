@@ -55,7 +55,7 @@ export default function Card() {
         });
     };
 
-    const fetchAndExtractColors = async (imageUrl) => {
+    async function fetchAndExtractColors(imageUrl) {
         const requestOptions = {
             headers: {
                 "Content-Type": "application/json",
@@ -95,7 +95,7 @@ export default function Card() {
             console.error("Terjadi kesalahan:", error);
             setMessage(error?.response?.data?.detail || error.message);
         }
-    };
+    }
 
     const handleDownloadClick = async () => {
         setIsProcess(true);
@@ -256,6 +256,8 @@ export default function Card() {
 
     useEffect(() => {
         document.title = "Quotes of the day | QuraLearn";
+
+        console.log("Dijalankan", quote?.image);
 
         setIsLoading(true);
         async function fetchData() {

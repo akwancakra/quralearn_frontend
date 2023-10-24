@@ -215,6 +215,9 @@ export default function FunFactsDetil() {
 
     useEffect(() => {
         setIsLoading(true);
+
+        console.log("Dijalankan", funfact?.image);
+
         async function fetchData() {
             hideModal();
             if (
