@@ -49,7 +49,7 @@ export default function Disclaimer() {
                 </p>
             </div>
 
-            <section className="container mx-auto my-14 p-2 overflow-x-hidden">
+            <section className="container mx-auto my-14 p-2 overflow-x-hidden max-w-4xl">
                 <h1 className="font-semibold font-poppins mb-2 text-2xl">
                     Quralearn
                 </h1>
