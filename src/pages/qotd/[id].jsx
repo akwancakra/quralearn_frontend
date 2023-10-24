@@ -58,6 +58,7 @@ export default function Card() {
     const fetchAndExtractColors = async (imageUrl) => {
         const requestOptions = {
             headers: {
+                "Content-Type": "application/json",
                 "ngrok-skip-browser-warning": true,
             },
         };
@@ -88,6 +89,8 @@ export default function Card() {
             setBgColorTransparent(rgbaColor);
             setBgColor(colors[0]?.hex);
             setMessage(null);
+
+            return colors[0]?.hex;
         } catch (error) {
             console.error("Terjadi kesalahan:", error);
             setMessage(error?.response?.data?.detail || error.message);
@@ -260,11 +263,13 @@ export default function Card() {
                 (quoteOld && quoteOld?.image != quote?.image) ||
                 (quote?.image && !imgUrl)
             ) {
-                await fetchAndExtractColors(apiBackendUrl + quote?.image);
+                const bgColorDirect = await fetchAndExtractColors(
+                    apiBackendUrl + quote?.image
+                );
 
-                if (bgColor) {
+                if (bgColorDirect) {
                     const calculateBrightness = () => {
-                        const hex = bgColor.replace("#", "");
+                        const hex = bgColorDirect.replace("#", "");
                         const r = parseInt(hex.substring(0, 2), 16);
                         const g = parseInt(hex.substring(2, 4), 16);
                         const b = parseInt(hex.substring(4, 6), 16);
