@@ -31,6 +31,8 @@ import Login from "./pages/login";
 import Register from "./pages/register";
 import NotFound from "./pages/notfound";
 import VisitModal from "./components/modals/VisitModal";
+import NotAuthenticated from "./middleware/Accessible";
+import Accessible from "./middleware/Accessible";
 
 // const pages = import.meta.glob("./pages/**/*.jsx", { eager: true });
 
@@ -138,11 +140,21 @@ const App = () => {
                         ></Route>
                         <Route
                             path="/sambung-ayat/mulai"
-                            element={<SambungAyatMulai />}
+                            element={
+                                <Accessible
+                                    render={<SambungAyatMulai />}
+                                    type="sambung-ayat"
+                                />
+                            }
                         ></Route>
                         <Route
                             path="/sambung-ayat/hasil"
-                            element={<SambungAyatHasil />}
+                            element={
+                                <Accessible
+                                    render={<SambungAyatHasil />}
+                                    type="sambung-ayat"
+                                />
+                            }
                         ></Route>
                         <Route
                             path="/menghafal-quran"
@@ -150,11 +162,21 @@ const App = () => {
                         ></Route>
                         <Route
                             path="/menghafal-quran/mulai"
-                            element={<MenghafalQuranMulai />}
+                            element={
+                                <Accessible
+                                    render={<MenghafalQuranMulai />}
+                                    type="menghafal-quran"
+                                />
+                            }
                         ></Route>
                         <Route
                             path="/menghafal-quran/hasil"
-                            element={<MenghafalQuranHasil />}
+                            element={
+                                <Accessible
+                                    render={<MenghafalQuranHasil />}
+                                    type="menghafal-quran"
+                                />
+                            }
                         ></Route>
                         <Route
                             path="/tebak-surah"
@@ -162,11 +184,21 @@ const App = () => {
                         ></Route>
                         <Route
                             path="/tebak-surah/mulai"
-                            element={<TebakSurahMulai />}
+                            element={
+                                <Accessible
+                                    render={<TebakSurahMulai />}
+                                    type="tebak-surah"
+                                />
+                            }
                         ></Route>
                         <Route
                             path="/tebak-surah/hasil"
-                            element={<TebakSurahHasil />}
+                            element={
+                                <Accessible
+                                    render={<TebakSurahHasil />}
+                                    type="tebak-surah"
+                                />
+                            }
                         ></Route>
                         <Route path="/fun-facts" element={<FunFacts />}></Route>
                         <Route
@@ -179,8 +211,14 @@ const App = () => {
                             path="/qotd/create"
                             element={<QotdCreate />}
                         ></Route>
-                        <Route path="/login" element={<Login />}></Route>
-                        <Route path="/register" element={<Register />}></Route>
+                        <Route
+                            path="/login"
+                            element={<NotAuthenticated render={<Login />} />}
+                        ></Route>
+                        <Route
+                            path="/register"
+                            element={<NotAuthenticated render={<Register />} />}
+                        ></Route>
                     </Routes>
                     {/* </Suspense> */}
                 </Router>

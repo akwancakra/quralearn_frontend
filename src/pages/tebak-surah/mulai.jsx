@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Select from "react-select";
 import { useReactiveVar } from "@apollo/client";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
@@ -57,8 +57,6 @@ export default function TebakSurahMulai() {
     const audioRef = useRef(null);
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
-    const location = useLocation();
-    const receivedData = location.state;
 
     const groupedOptions = juzLists.map((juz) => {
         const options = allGroupedSurahs[juz.id] || [];
@@ -127,7 +125,7 @@ export default function TebakSurahMulai() {
         }
 
         // Mengurutkan ayat-ayat jika metodenya adalah "urut"
-        if (selectedDatas.method == "urut") {
+        if (selectedDatas?.method == "urut") {
             selectedAyat.sort((a, b) => a - b);
         }
 
@@ -273,7 +271,7 @@ export default function TebakSurahMulai() {
         // Gabungkan kembali semua grup menjadi satu array
         const trimmedAndShuffledAyatData = [].concat(...trimmedAndShuffledData);
 
-        if (selectedDatas.method === "acak") {
+        if (selectedDatas?.method === "acak") {
             return shuffleArray(trimmedAndShuffledAyatData);
         }
 
@@ -283,7 +281,7 @@ export default function TebakSurahMulai() {
 
     // BUAT BIKIN JUDUL HALAMAN
     const createJuzTitle = () => {
-        const sortedIds = selectedDatas.data
+        const sortedIds = selectedDatas?.data
             .map((item) => item.id)
             .sort((a, b) => a - b);
 
@@ -545,21 +543,16 @@ export default function TebakSurahMulai() {
     useEffect(() => {
         document.title = "Tebak surah | QuraLearn";
 
-        // NTAR DIGANTI PAKE LOCAL STATE MANAGEMENT
-        if (!receivedData?.accessible) {
-            navigate("/tebak-surah");
-        }
-
         setisProcess(true);
         function fetchData() {
             try {
                 if (currentAyat.length < 1) {
-                    const groupedSurahs = groupSurahsByJuz(selectedDatas.data);
+                    const groupedSurahs = groupSurahsByJuz(selectedDatas?.data);
                     const newTitle = createJuzTitle();
                     setTitle(newTitle);
                     setAllGroupedSurahs(groupedSurahs);
 
-                    const allSurahs = allSurahsInJuz(selectedDatas.data);
+                    const allSurahs = allSurahsInJuz(selectedDatas?.data);
                     if (allSurahs) {
                         const allRandomAyats = getAyats(allSurahs);
                         setCurrentAyat(allRandomAyats);
@@ -635,7 +628,7 @@ export default function TebakSurahMulai() {
                         <Select
                             isSearchable={false}
                             styles={customStylesMetode1}
-                            placeholder={selectedDatas.method}
+                            placeholder={selectedDatas?.method}
                             isDisabled={true}
                             classNamePrefix="my-react-select"
                             className="my-react-select-container capitalize"

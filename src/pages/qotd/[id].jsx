@@ -86,7 +86,7 @@ export default function Card() {
             // Manipulasi warna seperti yang Anda butuhkan
             const rgbaColor = `rgba(${colors[0].red}, ${colors[0].green}, ${colors[0].blue}, 0.7)`;
             setBgColorTransparent(rgbaColor);
-            setBgColor(colors[0].hex);
+            setBgColor(colors[0]?.hex);
             setMessage(null);
         } catch (error) {
             console.error("Terjadi kesalahan:", error);
@@ -276,9 +276,11 @@ export default function Card() {
                     const textColor = isDarkBackground ? "#FFFFFF" : "#0E1111 ";
                     setTextColor(textColor);
                 }
-            }
 
-            setIsLoading(false);
+                setIsLoading(false);
+            } else {
+                setIsLoading(false);
+            }
         }
 
         fetchData();

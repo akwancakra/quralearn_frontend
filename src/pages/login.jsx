@@ -7,10 +7,13 @@ import { LazyLoadImage } from "react-lazy-load-image-component";
 import { apiBackendUrl } from "../env";
 
 // ASSETS
-import backgroundCta from "../assets/images/aesthetic_bg.jpg";
 import { checkAuthVar } from "../assets/js/authState";
+import backgroundCta from "../assets/images/aesthetic_bg.jpg";
 import CustomOverlay from "../components/CustomOverlay";
 
+/**
+ * VALIDASI UNTUK FORMIK
+ */
 const validationSchema = Yup.object().shape({
     username: Yup.string().required("Username wajib diisi"),
     password: Yup.string().required("Password wajib diisi"),

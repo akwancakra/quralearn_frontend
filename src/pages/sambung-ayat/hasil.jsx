@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useReactiveVar } from "@apollo/client";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
@@ -30,8 +30,6 @@ export default function SambungAyatHasil() {
     const checkAuthenticate = useReactiveVar(checkAuthVar);
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
-    const location = useLocation();
-    const receivedData = location.state;
 
     const showModal = () => {
         setModalVisible(true);
@@ -42,19 +40,19 @@ export default function SambungAyatHasil() {
     };
 
     const getMaxDisplayItems = () => {
-        return selectedDatas.type == "surah" ? 4 : 8;
+        return selectedDatas?.type == "surah" ? 4 : 8;
     };
 
     const truncateAndJoin = (data, maxItems) => {
         if (data.length <= maxItems) {
-            if (selectedDatas.type == "juz") {
+            if (selectedDatas?.type == "juz") {
                 return data.map((item) => "Juz " + item.juzId).join(", ");
             }
             return data.map((item) => item.nama).join(", ");
         } else {
             let truncatedNames;
             const truncatedData = data.slice(0, maxItems);
-            if (selectedDatas.type == "juz") {
+            if (selectedDatas?.type == "juz") {
                 truncatedNames = truncatedData
                     .map((item) => item.juzId)
                     .join(", ");
@@ -88,7 +86,7 @@ export default function SambungAyatHasil() {
         let wrongAyat = 0;
         // let attempts = 0;
 
-        selectedDatas.data.forEach((item) => {
+        selectedDatas?.data.forEach((item) => {
             item.ayats.forEach((ayat) => {
                 if (ayat.ketepatan) {
                     correctAyat++;
@@ -138,7 +136,7 @@ export default function SambungAyatHasil() {
 
     const getCorrectAyat = (ayats) => {
         let correctAyat = 0;
-        ayats.map((ayat) => {
+        ayats?.map((ayat) => {
             if (ayat.ketepatan) {
                 correctAyat++;
             }
@@ -179,8 +177,8 @@ export default function SambungAyatHasil() {
 
         // Menghitung kecepatan
         let speed = "";
-        if (selectedDatas.type === "surah") {
-            const totalAyat = selectedDatas.data.reduce(
+        if (selectedDatas?.type === "surah") {
+            const totalAyat = selectedDatas?.data.reduce(
                 (total, surah) => total + (surah.ayatEnd - surah.ayatStart + 1),
                 0
             );
@@ -200,7 +198,7 @@ export default function SambungAyatHasil() {
                 speed = "Buruk";
             }
         } else {
-            const totalAyat = selectedDatas.data.reduce(
+            const totalAyat = selectedDatas?.data.reduce(
                 (total, surah) => total + (surah.ayatEnd - surah.ayatStart + 1),
                 0
             );
@@ -218,7 +216,7 @@ export default function SambungAyatHasil() {
         }
 
         // let speed = "";
-        // if (selectedDatas.type == "surah") {
+        // if (selectedDatas?.type == "surah") {
         //     if (timeDifference <= 1.5 * selectedDatas?.data?.length) {
         //         speed = "Sangat baik";
         //     } else if (timeDifference <= 2 * selectedDatas?.data?.length) {
@@ -286,10 +284,6 @@ export default function SambungAyatHasil() {
     useEffect(() => {
         document.title = "Sambung ayat | QuraLearn";
 
-        if (!receivedData?.accessible) {
-            navigate("/sambung-ayat");
-        }
-
         setIsLoading(true);
         const titleNew =
             selectedDatas?.data.length > 0
@@ -302,7 +296,6 @@ export default function SambungAyatHasil() {
         setTitle(titleNew);
         getWholeSpeed();
         getKetepatanCategory();
-        console.log(selectedDatas, receivedData);
 
         setIsLoading(false);
     }, []);
@@ -635,7 +628,7 @@ export default function SambungAyatHasil() {
                                                         <table className="table sm:table-fixed">
                                                             <thead>
                                                                 <tr>
-                                                                    {selectedDatas.type ==
+                                                                    {selectedDatas?.type ==
                                                                         "juz" && (
                                                                         <th className="text-sm">
                                                                             Surah
@@ -663,7 +656,7 @@ export default function SambungAyatHasil() {
                                                                                 key
                                                                             }
                                                                         >
-                                                                            {selectedDatas.type ==
+                                                                            {selectedDatas?.type ==
                                                                                 "juz" && (
                                                                                 <td>
                                                                                     {getSurahName(

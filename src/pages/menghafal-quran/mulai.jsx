@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useReactiveVar } from "@apollo/client";
 import Select from "react-select";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 // LOCAL ASSTES
 import { selectedDataVar } from "../../assets/js/selectedDataState";
@@ -46,8 +46,6 @@ export default function MenghafalQuranMulai() {
 
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
-    const location = useLocation();
-    const receivedData = location.state;
 
     const nextSurahHandler = () => {
         let surah;
@@ -60,7 +58,7 @@ export default function MenghafalQuranMulai() {
         // console.log(unfinishedSurahIndex, unfinishedAyatIndex);
 
         // INI BUAT PERBARUI DATA AYATNYA
-        if (selectedDatas.type == "juz" && unfinishedAyatIndex !== -1) {
+        if (selectedDatas?.type == "juz" && unfinishedAyatIndex !== -1) {
             surah = getNextUnfinishedSurahByJuz();
             // ayat = surah.ayats.find((data) => data.number == currentAyatId);
 
@@ -85,10 +83,10 @@ export default function MenghafalQuranMulai() {
 
         // INI BARU CEK PER-JUZ ATAU PER-SURAH
         const nextUnfinishedAyat = getNextAyat();
-        if (!nextUnfinishedAyat && selectedDatas.type == "juz") {
+        if (!nextUnfinishedAyat && selectedDatas?.type == "juz") {
             console.log("=========== JUZ DONE ===========");
             // Mengubah properti finished menjadi true pada data JUZ yang selesai
-            const updatedData = selectedDatas.data.map((juzGroup) =>
+            const updatedData = selectedDatas?.data.map((juzGroup) =>
                 Array.isArray(juzGroup)
                     ? juzGroup.map((juz) =>
                           juz.surahId == surah.surahId && juz.id == currentJuzId
@@ -103,7 +101,9 @@ export default function MenghafalQuranMulai() {
 
             currentAyat[unfinishedSurahIndex].finished = true;
             currentAyat[unfinishedSurahIndex].quizEnd = formattedDate;
-            selectedDatas.data = updatedData;
+            if (selectedDatas?.data) {
+                selectedDatas.data = updatedData;
+            }
 
             const newNextSurah = getUnfinishedSurahIndex();
             if (newNextSurah >= 0) {
@@ -129,17 +129,19 @@ export default function MenghafalQuranMulai() {
                     setIsFinished(true);
                 }
             }
-        } else if (!nextUnfinishedAyat && selectedDatas.type == "surah") {
+        } else if (!nextUnfinishedAyat && selectedDatas?.type == "surah") {
             console.log("=========== SURAH DONE ===========");
             // Mengubah properti finished menjadi true pada data SURAH yang selesai
-            const updatedData = selectedDatas.data.map((surah) => {
+            const updatedData = selectedDatas?.data.map((surah) => {
                 if (surah.id == currentSurahId) {
                     return { ...surah, finished: true, quizEnd: formattedDate };
                 }
                 return surah;
             });
             // quizEnd: formattedDate
-            selectedDatas.data = updatedData;
+            if (selectedDatas?.data) {
+                selectedDatas.data = updatedData;
+            }
 
             // Jika semua SURAH telah selesai
             const unfinishedSurah = getNextUnfinishedSurah();
@@ -159,7 +161,7 @@ export default function MenghafalQuranMulai() {
                 setIsFinished(true);
             }
         } else {
-            const updatedData = selectedDatas.data.map((juzGroup) =>
+            const updatedData = selectedDatas?.data.map((juzGroup) =>
                 Array.isArray(juzGroup)
                     ? juzGroup.map((juz) =>
                           juz.surahId == surah.surahId && juz.id == currentJuzId
@@ -172,12 +174,15 @@ export default function MenghafalQuranMulai() {
                     : juzGroup
             );
 
-            selectedDatas.data = updatedData;
+            // quizEnd: formattedDate
+            if (selectedDatas?.data) {
+                selectedDatas.data = updatedData;
+            }
         }
     };
 
     const getNextAyat = () => {
-        if (selectedDatas.type === "surah") {
+        if (selectedDatas?.type === "surah") {
             return currentAyat.find((data) => !data.finished) || null;
         } else {
             const currSurahByJuz = currentAyat.find((data) => !data.finished);
@@ -226,18 +231,21 @@ export default function MenghafalQuranMulai() {
         }));
 
         // console.log(selectedAyatObj);
-        if (selectedDatas.type == "surah") {
+        if (selectedDatas?.type == "surah") {
             // Menyimpan data ayat terpilih ke state
             setCurrentAyat(selectedAyatObj);
 
-            const updatedData = selectedDatas.data.map((surah) => {
+            const updatedData = selectedDatas?.data.map((surah) => {
                 if (surah.id == surahId) {
                     return { ...surah, ayats: selectedAyatObj };
                 } else {
                     return surah;
                 }
             });
-            selectedDatas.data = updatedData;
+            // quizEnd: formattedDate
+            if (selectedDatas?.data) {
+                selectedDatas.data = updatedData;
+            }
 
             localStorage.setItem("selectedData", JSON.stringify(selectedDatas));
             selectedDataVar(selectedDatas);
@@ -248,7 +256,7 @@ export default function MenghafalQuranMulai() {
 
     const getUnfinishedAyatIndex = (ayatId) => {
         const surah = currentAyat.find((data) => !data.finished);
-        if (surah && selectedDatas.type == "juz") {
+        if (surah && selectedDatas?.type == "juz") {
             if (ayatId) {
                 return surah.ayats.findIndex((data) => data.id === ayatId);
             } else {
@@ -270,7 +278,7 @@ export default function MenghafalQuranMulai() {
 
     // Fungsi untuk mendapatkan data JUZ yang belum selesai
     const getNextUnfinishedJuz = () => {
-        const unfinishedJuz = selectedDatas.data.find((juz) => {
+        const unfinishedJuz = selectedDatas?.data.find((juz) => {
             if (Array.isArray(juz)) {
                 // Jika juz berisi surah-surah
                 juz.some((surah) => !surah.finished);
@@ -308,7 +316,7 @@ export default function MenghafalQuranMulai() {
         const currentDate = new Date();
         const formattedDate = currentDate.toISOString();
 
-        const nextSurah = selectedDatas.data.find((data) => !data.finished);
+        const nextSurah = selectedDatas?.data.find((data) => !data.finished);
         if (nextSurah) {
             nextSurah.quizStart = formattedDate;
         }
@@ -319,14 +327,10 @@ export default function MenghafalQuranMulai() {
     useEffect(() => {
         document.title = "Menghafal Qur'an | QuraLearn";
 
-        if (!receivedData?.accessible) {
-            navigate("/menghafal-quran");
-        }
-
         const fetchData = async () => {
             if (
-                selectedDatas.type === "surah" ||
-                selectedDatas.type === "juz"
+                selectedDatas?.type === "surah" ||
+                selectedDatas?.type === "juz"
             ) {
                 let nextUnfinishedSurah, nextUnfinishedJuz;
 
@@ -336,9 +340,9 @@ export default function MenghafalQuranMulai() {
                 //  ayatStart: int,
                 //  ayatEnd: int,
                 // }
-                if (selectedDatas.type === "surah") {
+                if (selectedDatas?.type === "surah") {
                     nextUnfinishedSurah = await getNextUnfinishedSurah();
-                } else if (selectedDatas.type === "juz") {
+                } else if (selectedDatas?.type === "juz") {
                     nextUnfinishedJuz = await getNextUnfinishedJuz();
                 }
 
@@ -386,19 +390,19 @@ export default function MenghafalQuranMulai() {
                     >
                         <div>
                             <p className="font-poppins font-semibold mb-2 text-3xl md:text-5xl">
-                                {selectedDatas.type == "juz"
+                                {selectedDatas?.type == "juz"
                                     ? "Juz " + currentData?.id
                                     : currentData?.nama}
                             </p>
                         </div>
                         <div>
                             <p className="text-xs sm:text-base">
-                                {selectedDatas.type == "juz"
+                                {selectedDatas?.type == "juz"
                                     ? currentData?.surahCount + " surah"
                                     : currentData?.ayatEnd + " ayat"}
                             </p>
                             <p className="text-xs sm:text-base sm:-mt-2">
-                                {selectedDatas.type == "juz"
+                                {selectedDatas?.type == "juz"
                                     ? currentSurahName != "TBD"
                                         ? currentSurahName
                                         : ""
@@ -408,7 +412,7 @@ export default function MenghafalQuranMulai() {
                     </div>
                     {isReady && (
                         <div className="gap-2 sm:flex">
-                            {selectedDatas.type == "surah" && (
+                            {selectedDatas?.type == "surah" && (
                                 <div className="mb-3 flex items-center sm:mb-0">
                                     <Select
                                         placeholder={"Ayat " + startAyat}

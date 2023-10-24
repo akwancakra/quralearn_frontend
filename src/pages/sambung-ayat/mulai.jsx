@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useReactiveVar } from "@apollo/client";
 import Select from "react-select";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 // ASSETS
 // import memphisCircle from "../../assets/images/assets/eclipse.png";
@@ -123,8 +123,6 @@ export default function SambungAyatMulai() {
 
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
-    const location = useLocation();
-    const receivedData = location.state;
 
     // UNTUK MENGHANDLE KE AYAT SELANJUTNYA PADA SURAH ATAU JUZ
     const nextSurahHandler = ({ correct, attempts }) => {
@@ -154,7 +152,7 @@ export default function SambungAyatMulai() {
         console.log(selectedDatas);
 
         // JIKA SEMUA AYAT PADA SURAH/ JUZ TELAH SELESAI
-        if (!nextUnfinishedAyat && selectedDatas.type == "surah") {
+        if (!nextUnfinishedAyat && selectedDatas?.type == "surah") {
             // Mengubah properti finished menjadi true pada data SURAH yang selesai
             const updatedData = selectedDatas.data.map((surah) => {
                 if (surah.id == currentSurahId) {
@@ -185,7 +183,7 @@ export default function SambungAyatMulai() {
             // });
         } else if (
             (!nextUnfinishedAyat || nextUnfinishedAyat == null) &&
-            selectedDatas.type == "juz"
+            selectedDatas?.type == "juz"
         ) {
             // Mengubah properti finished menjadi true pada data JUZ yang selesai
             const updatedData = selectedDatas.data.map((juz) => {
@@ -304,7 +302,7 @@ export default function SambungAyatMulai() {
             finished: false,
         }));
 
-        if (selectedDatas.type == "surah") {
+        if (selectedDatas?.type == "surah") {
             // Menyimpan data ayat terpilih ke state
             setCurrentRandomAyat(selectedAyatObj);
 
@@ -370,7 +368,7 @@ export default function SambungAyatMulai() {
     //     const dataCount = selectedDatas.data.length;
 
     //     // Menghitung jumlah ayat per juz
-    //     if (selectedDatas.type == "juz") {
+    //     if (selectedDatas?.type == "juz") {
     //         // AYAT PADA JUZ
     //         const jumlahAyatPerJuz = {};
     //         // AYAT PADA JUZ YANG TELAH SELESAI
@@ -424,11 +422,7 @@ export default function SambungAyatMulai() {
     useEffect(() => {
         document.title = "Sambung ayat | QuraLearn";
 
-        if (!receivedData?.accessible) {
-            navigate("/sambung-ayat");
-        }
-
-        if (selectedDatas.type === "surah" || selectedDatas.type === "juz") {
+        if (selectedDatas?.type === "surah" || selectedDatas?.type === "juz") {
             let nextUnfinishedSurah, nextUnfinishedJuz;
 
             // console.log(selectedDatas);
@@ -438,9 +432,9 @@ export default function SambungAyatMulai() {
             //  ayatStart: int,
             //  ayatEnd: int,
             // }
-            if (selectedDatas.type === "surah") {
+            if (selectedDatas?.type === "surah") {
                 nextUnfinishedSurah = getNextUnfinishedSurah();
-            } else if (selectedDatas.type === "juz") {
+            } else if (selectedDatas?.type === "juz") {
                 nextUnfinishedJuz = getNextUnfinishedJuz();
             }
 
@@ -462,7 +456,7 @@ export default function SambungAyatMulai() {
             }
         }
     }, []);
-    // getNextUnfinishedJuz, getNextUnfinishedSurah, navigate, receivedData?.accessible, selectedDatas.type
+    // getNextUnfinishedJuz, getNextUnfinishedSurah, navigate, receivedData?.accessible, selectedDatas?.type
 
     return (
         <>
@@ -486,14 +480,14 @@ export default function SambungAyatMulai() {
                     >
                         <div>
                             <p className="font-poppins font-semibold mb-2 text-3xl md:text-5xl">
-                                {selectedDatas.type == "juz"
+                                {selectedDatas?.type == "juz"
                                     ? "Juz " + currentData?.juzId
                                     : currentData?.nama}
                             </p>
                         </div>
                         <div>
                             <p className="text-xs sm:text-base">
-                                {selectedDatas.type == "juz"
+                                {selectedDatas?.type == "juz"
                                     ? currentData?.surahCount + " surah"
                                     : currentData?.ayatEnd + " ayat"}
                             </p>
@@ -504,7 +498,7 @@ export default function SambungAyatMulai() {
                     </div>
                     {isReady && (
                         <div className="gap-2 sm:flex">
-                            {selectedDatas.type == "surah" && (
+                            {selectedDatas?.type == "surah" && (
                                 <div className="mb-3 flex items-center sm:mb-0">
                                     <Select
                                         placeholder={"Ayat " + startAyat}

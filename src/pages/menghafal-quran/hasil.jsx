@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useReactiveVar } from "@apollo/client";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
@@ -28,8 +28,6 @@ export default function MenghafalQuranHasil() {
     const checkAuthenticate = useReactiveVar(checkAuthVar);
     const selectedDatas = useReactiveVar(selectedDataVar);
     const navigate = useNavigate();
-    const location = useLocation();
-    const receivedData = location.state;
 
     const showModal = () => {
         setModalVisible(true);
@@ -40,21 +38,21 @@ export default function MenghafalQuranHasil() {
     };
 
     const getMaxDisplayItems = () => {
-        return selectedDatas.type == "surah" ? 4 : 8;
+        return selectedDatas?.type == "surah" ? 4 : 8;
     };
 
     const truncateAndJoin = (data, maxItems) => {
         if (data.length <= maxItems) {
-            if (selectedDatas.type == "juz") {
-                return data.map((item) => "Juz " + item[0].id).join(", ");
+            if (selectedDatas?.type == "juz") {
+                return data.map((item) => "Juz " + item[0]?.id).join(", ");
             }
             return data.map((item) => item.nama).join(", ");
         } else {
             let truncatedNames;
             const truncatedData = data.slice(0, maxItems);
-            if (selectedDatas.type == "juz") {
+            if (selectedDatas?.type == "juz") {
                 truncatedNames = truncatedData
-                    .map((item) => item[0].id)
+                    .map((item) => item[0]?.id)
                     .join(", ");
             } else {
                 truncatedNames = truncatedData
@@ -102,11 +100,11 @@ export default function MenghafalQuranHasil() {
     const getStartAndEndTime = (data) => {
         // Mendapatkan quizStart dari data pertama
         const firstData = data[0];
-        const quizStart = firstData.quizStart;
+        const quizStart = firstData?.quizStart;
 
         // Mendapatkan quizEnd dari data terakhir
         const lastData = data[data.length - 1];
-        const quizEnd = lastData.quizEnd;
+        const quizEnd = lastData?.quizEnd;
 
         return getWholeDuration(quizStart, quizEnd);
     };
@@ -285,13 +283,9 @@ export default function MenghafalQuranHasil() {
     useEffect(() => {
         document.title = "Menghafal Qur'an | QuraLearn";
 
-        if (!receivedData?.accessible) {
-            navigate("/menghafal-quran");
-        }
-
         setIsLoading(true);
         const titleNew =
-            selectedDatas?.data.length > 0
+            selectedDatas?.data?.length > 0
                 ? selectedDatas?.type == "surah"
                     ? truncateAndJoin(selectedDatas?.data, getMaxDisplayItems())
                     : selectedDatas?.type == "juz"
@@ -385,7 +379,7 @@ export default function MenghafalQuranHasil() {
                                     </tr>
                                 </thead>
                                 <tbody className="text-center">
-                                    {selectedDatas?.data.map((data, key) => (
+                                    {selectedDatas?.data?.map((data, key) => (
                                         <tr key={key}>
                                             <td colSpan="2">
                                                 <div className="collapse rounded-none border-none p-0">
@@ -416,9 +410,9 @@ export default function MenghafalQuranHasil() {
                                                                         "juz"
                                                                             ? "Juz " +
                                                                               data[0]
-                                                                                  .id
+                                                                                  ?.id
                                                                             : getSurahName(
-                                                                                  data.id
+                                                                                  data?.id
                                                                               )}
                                                                     </td>
                                                                     <td className="font-semibold">
@@ -482,7 +476,9 @@ export default function MenghafalQuranHasil() {
                                                                               </tr>
                                                                           )
                                                                       )
-                                                                    : data.map(
+                                                                    : data?.length >
+                                                                          0 &&
+                                                                      data?.map(
                                                                           (
                                                                               surah,
                                                                               key

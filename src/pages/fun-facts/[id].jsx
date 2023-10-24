@@ -228,9 +228,9 @@ export default function FunFactsDetil() {
 
         if (funfact?.image) {
             fetchData();
+        } else {
+            setIsProcess(false);
         }
-
-        setIsProcess(false);
     }, [funfact]);
 
     return (

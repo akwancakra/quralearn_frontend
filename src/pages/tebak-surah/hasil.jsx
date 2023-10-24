@@ -267,11 +267,6 @@ export default function TebakSurahHasil() {
     useEffect(() => {
         document.title = "Tebak surah | QuraLearn";
 
-        // NTAR DIGANTI PAKE LOCAL STATE MANAGEMENT
-        if (!receivedData?.accessible || !selectedDatas?.finished) {
-            navigate("/tebak-surah");
-        }
-
         if (receivedData) {
             // console.log(receivedData.currentAyat, selectedDatas);
             setResultDatas(receivedData.currentAyat);
@@ -291,7 +286,6 @@ export default function TebakSurahHasil() {
     useEffect(() => {
         if (checkAuthenticate) {
             setAuthData(checkAuthenticate);
-            console.log(checkAuthenticate);
         }
     }, [checkAuthenticate]);
 
