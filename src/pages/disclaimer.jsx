@@ -73,8 +73,7 @@ export default function Disclaimer() {
                 <div className="mb-3">
                     <h3>2. Batasan Tanggung Jawab</h3>
                     <p>
-                        Aplikasi ini menyediakan materi dan informasi yang
-                        terkait dengan{" "}
+                        Quralearn menyediakan informasi yang terkait dengan{" "}
                         <b>jelaskan jenis konten yang tersedia</b>. Meskipun
                         kami berusaha keras untuk memberikan informasi yang
                         akurat dan bermanfaat, kami tidak bertanggung jawab atas
@@ -84,15 +83,18 @@ export default function Disclaimer() {
                 </div>
 
                 <div className="mb-3">
-                    <h3>3. Penggunaan Sheikh Mishary Rashid sebagai Acuan</h3>
+                    <h3>
+                        3. Penggunaan <b>Sheikh Mishary Rashid</b> sebagai Acuan
+                    </h3>
                     <p>
                         Quralearn menggunakan rekaman suara dan metode membaca
-                        yang diambil sebagai acuan dari Sheikh Mishary Rashid
-                        Alafasy, seorang qari terkenal yang dikenal akan
-                        kualitas bacaan dan keahliannya dalam membaca Al-Quran.
-                        Penggunaan Sheikh Mishary Rashid sebagai acuan bertujuan
-                        untuk memberikan pengalaman membaca dan mendengarkan
-                        yang berkualitas tinggi kepada pengguna.
+                        yang diambil sebagai acuan dari{" "}
+                        <b>Sheikh Mishary Rashid Alafasy</b>, seorang qari
+                        terkenal yang dikenal akan kualitas bacaan dan
+                        keahliannya dalam membaca Al-Quran. Penggunaan Sheikh
+                        Mishary Rashid sebagai acuan bertujuan untuk memberikan
+                        pengalaman membaca dan mendengarkan yang baik kepada
+                        pengguna.
                     </p>
                 </div>
 
@@ -113,8 +115,7 @@ export default function Disclaimer() {
                     <p>
                         Pada fitur Sambung Ayat, hasil penilaian benar atau
                         salah dari ayat yang dijawab oleh pengguna didasarkan
-                        pada kesesuaian jawaban dengan acuan bacaan Sheikh
-                        Mishary Rashid Alafasy. Aplikasi berusaha untuk
+                        pada kesesuaian jawaban. Aplikasi berusaha untuk
                         memberikan penilaian yang seakurat mungkin dalam menilai
                         kualitas jawaban pengguna.
                     </p>
@@ -132,13 +133,18 @@ export default function Disclaimer() {
                     bermanfaat bagi Anda.
                 </p>
 
-                <p>
+                <div>
                     <em>
                         Hormat kami,
                         <br />
                         Pengembang aplikasi quralearn
+                        <ul>
+                            <li>1. Akbar Wira Nugraha</li>
+                            <li>2. Akwan Cakra</li>
+                            <li>3. Krisna Santosa</li>
+                        </ul>
                     </em>
-                </p>
+                </div>
 
                 <div className="mt-5">
                     <p>

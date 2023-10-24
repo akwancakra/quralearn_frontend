@@ -499,7 +499,7 @@ export default function SambungAyatHasil() {
             <CustomOverlay visible={isProcess} />
             <Navbar />
 
-            <section className="container mx-auto mb-6 mt-14 p-2 sm:p-0">
+            <section className="container mx-auto mb-6 mt-14 p-2 max-w-4xl">
                 <div className="flex-col flex justify-between items-center sm:items-start sm:flex-row">
                     <div />
                     <div className="text-center flex flex-col items-center mb-2 sm:mb-5">

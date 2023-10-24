@@ -1,11 +1,18 @@
 // import { useEffect } from "react";
 import PropTypes from "prop-types";
-import { apiBackendUrl } from "../../env";
+import { useState } from "react";
 
 // LOCAL
-// import { apiBackendUrl } from "../../env";
+import { apiBackendUrl } from "../../env";
 
 export default function VisitModal({ hideModal, visitHanlder }) {
+    const [isVisited, setIsVisited] = useState(false);
+
+    const visitButtonHandler = () => {
+        setIsVisited(true);
+        visitHanlder();
+    };
+
     return (
         <dialog className="modal modal-bottom modal-open sm:modal-middle">
             <form method="dialog" className="modal-box">
@@ -41,7 +48,7 @@ export default function VisitModal({ hideModal, visitHanlder }) {
                                 target="_blank"
                                 rel="noopener noreferrer" // Dianjurkan untuk keamanan
                                 className="btn btn-primary mt-3"
-                                onClick={visitHanlder}
+                                onClick={visitButtonHandler}
                             >
                                 Visit sekarang
                             </a>
@@ -51,7 +58,12 @@ export default function VisitModal({ hideModal, visitHanlder }) {
                 <div className="modal-action mt-2">
                     {/* if there is a button in form, it will close the modal */}
                     <button
-                        className="btn bg-primary-ulgreen text-primary py-2 px-3 text-sm h-fit min-h-fit hover:bg-primary-lgreen dark:border-gray-700 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
+                        className={`btn ${
+                            !isVisited
+                                ? "btn-accent bg-gray-400 cursor-not-allowed"
+                                : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
+                        } py-2 px-2 text-sm h-fit min-h-fit me-2`}
+                        disabled={!isVisited}
                         onClick={hideModal}
                     >
                         Tutup
