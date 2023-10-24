@@ -31,7 +31,7 @@ import Login from "./pages/login";
 import Register from "./pages/register";
 import NotFound from "./pages/notfound";
 import VisitModal from "./components/modals/VisitModal";
-import NotAuthenticated from "./middleware/Accessible";
+import NotAuthenticated from "./middleware/NotAuthenticated";
 import Accessible from "./middleware/Accessible";
 import Disclaimer from "./pages/disclaimer";
 

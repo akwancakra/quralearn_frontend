@@ -184,8 +184,9 @@ export default function SambungAyat() {
                 }
             } else {
                 // Jika tidak ada token akses, ambil data dari localStorage
-                const sambungHistory =
-                    JSON.parse(localStorage.getItem("sambung-ayat")) || [];
+                const sambungHistory = JSON.parse(
+                    localStorage.getItem("sambung-ayat")
+                );
                 setHitories(sambungHistory);
                 setSurahData(surahLists);
             }
@@ -797,17 +798,19 @@ export default function SambungAyat() {
                                             Saya
                                         </p>
                                         <p className="font-semibold font-poppins text-sm sm:text-lg">
-                                            {data?.id ? data.judul : data.title}
+                                            {data?.judul
+                                                ? data.judul
+                                                : data.title}
                                         </p>
                                     </div>
                                     <div>
                                         <p className="text-xs sm:text-sm text-end">
-                                            {data?.id
+                                            {data?.judul
                                                 ? data.tanggal
                                                 : data.date}
                                         </p>
                                         <p className="font-semibold font-poppins text-sm sm:text-lg text-end">
-                                            {data?.id
+                                            {data?.judul
                                                 ? data.judulKanan
                                                 : data.rightTitle}
                                         </p>
@@ -820,7 +823,7 @@ export default function SambungAyat() {
                                         <div className="text-center my-5 sm:my-0">
                                             <p className="text-sm">Kecepatan</p>
                                             <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                                {data?.id
+                                                {data?.judul
                                                     ? data.kecepatan
                                                     : data.allSpeed}
                                             </p>
@@ -828,7 +831,7 @@ export default function SambungAyat() {
                                         <div className="text-center">
                                             <p className="text-sm">Ketepatan</p>
                                             <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                                {data?.id
+                                                {data?.judul
                                                     ? data.ketepatan
                                                     : data.description}
                                             </p>

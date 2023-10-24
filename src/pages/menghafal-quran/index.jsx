@@ -617,19 +617,19 @@ export default function MenghafalQuran() {
                                                     Saya
                                                 </p>
                                                 <p className="font-semibold font-poppins text-sm sm:text-lg">
-                                                    {data?.id
+                                                    {data?.judul
                                                         ? data.judul
                                                         : data.title}
                                                 </p>
                                             </div>
                                             <div className="min-w-fit text-end">
                                                 <p className="text-xs sm:text-sm ">
-                                                    {data?.id
+                                                    {data?.judul
                                                         ? data.tanggal
                                                         : data.date}
                                                 </p>
                                                 <p className="font-poppins text-xs sm:text-base">
-                                                    {data?.id
+                                                    {data?.judul
                                                         ? data.judulKanan
                                                         : data.rightTitle}
                                                 </p>
@@ -644,7 +644,7 @@ export default function MenghafalQuran() {
                                                         Durasi
                                                     </p>
                                                     <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
-                                                        {data?.id
+                                                        {data?.judul
                                                             ? data.durasi
                                                             : data.duration}
                                                     </p>

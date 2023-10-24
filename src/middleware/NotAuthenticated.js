@@ -8,7 +8,7 @@ const NotAuthenticated = (props) => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        if (auth.isLoggedIn) {
+        if (auth?.isLoggedIn) {
             navigate("/");
         }
     }, []);
