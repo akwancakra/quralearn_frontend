@@ -36,7 +36,9 @@ export default function Footer() {
                                             Saran & Masukan
                                         </Link>
                                     </span>
-                                    <span>Disclaimer</span>
+                                    <span>
+                                        <Link to="/disclaimer">Disclaimer</Link>
+                                    </span>
                                 </div>
                             </div>
                         </div>

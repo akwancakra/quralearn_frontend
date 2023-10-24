@@ -30,6 +30,7 @@ export default function ResultQuestion({
 
     useEffect(() => {
         setIsLoadingData(true);
+
         function fetchData() {
             try {
                 if (surahId && selectedOption) {

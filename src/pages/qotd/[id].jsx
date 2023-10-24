@@ -11,12 +11,12 @@ import ShareModal from "../../components/modals/ShareModal";
 import Navbar from "../../components/Navbar";
 
 // ASSETS
+import { apiBackendUrl } from "../../env";
 import memphisCircle from "../../assets/images/assets/eclipse.png";
 import react1 from "../../assets/images/assets/react (1).png";
 import react2 from "../../assets/images/assets/react (2).png";
 import react3 from "../../assets/images/assets/react (3).png";
 import react4 from "../../assets/images/assets/react (4).png";
-import { apiBackendUrl } from "../../env";
 import CustomOverlay from "../../components/CustomOverlay";
 import QotdCardDetail from "../../components/cards/QotdCardDetail";
 // import axios from "axios";

@@ -33,6 +33,7 @@ import NotFound from "./pages/notfound";
 import VisitModal from "./components/modals/VisitModal";
 import NotAuthenticated from "./middleware/Accessible";
 import Accessible from "./middleware/Accessible";
+import Disclaimer from "./pages/disclaimer";
 
 // const pages = import.meta.glob("./pages/**/*.jsx", { eager: true });
 
@@ -132,8 +133,12 @@ const App = () => {
                 <Router>
                     {/* <Suspense fallback={<div>Loading...</div>}> */}
                     <Routes>
-                        <Route path="/" element={<LandingPage />}></Route>
                         <Route path="*" element={<NotFound />}></Route>
+                        <Route path="/" element={<LandingPage />}></Route>
+                        <Route
+                            path="/disclaimer"
+                            element={<Disclaimer />}
+                        ></Route>
                         <Route
                             path="/sambung-ayat"
                             element={<SambungAyat />}
