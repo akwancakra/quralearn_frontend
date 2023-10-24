@@ -4,6 +4,7 @@ import { useState } from "react";
 
 // LOCAL
 import { apiBackendUrl } from "../../env";
+import { Link } from "react-router-dom";
 
 export default function VisitModal({ hideModal, visitHanlder }) {
     const [isVisited, setIsVisited] = useState(false);
@@ -42,6 +43,14 @@ export default function VisitModal({ hideModal, visitHanlder }) {
                             <b>&quot;Visit&quot;</b>, kembali ke halaman ini
                             untuk melanjutkan menggunakan aplikasi ini.
                         </p>
+
+                        <p className="my-3">
+                            Jangan lupa untuk membaca{" "}
+                            <Link to="/disclaimer" className="underline">
+                                disclaimer aplikasi quralearn
+                            </Link>
+                        </p>
+
                         <div className="flex justify-center">
                             <a
                                 href={apiBackendUrl}

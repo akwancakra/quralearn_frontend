@@ -773,76 +773,80 @@ export default function SambungAyat() {
             </section>
 
             {/* HISTORY SAMBUNG AYAT */}
-            <section className="container mx-auto mb-10 mt-10 p-2 max-w-4xl">
-                {isLoading ? (
-                    <>
-                        <Skeleton className="w-60 h-10 mb-3" />
-                        <Skeleton className="w-full h-64" />
-                        <Skeleton className="w-full h-64" />
-                    </>
-                ) : (
-                    <>
-                        {hitories.length >= 1 && (
+            {hitories?.length >= 1 && (
+                <section className="container mx-auto mb-10 mt-10 p-2 max-w-4xl">
+                    {isLoading ? (
+                        <>
+                            <Skeleton className="w-60 h-10 mb-3" />
+                            <Skeleton className="w-full h-64" />
+                            <Skeleton className="w-full h-64" />
+                        </>
+                    ) : (
+                        <>
                             <p className="font-poppins font-semibold mb-2 text-lg md:text-2xl">
                                 Riwayat sambung ayat
                             </p>
-                        )}
-                        {hitories.map((data, index) => (
-                            <div
-                                key={index}
-                                className="border border-gray-300 rounded-md px-6 py-4 mb-3 dark:border-gray-500"
-                            >
-                                <div className="flex justify-between items-center">
-                                    <div>
-                                        <p className="text-xs sm:text-sm">
-                                            Saya
-                                        </p>
-                                        <p className="font-semibold font-poppins text-sm sm:text-lg">
-                                            {data?.judul
-                                                ? data.judul
-                                                : data.title}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs sm:text-sm text-end">
-                                            {data?.judul
-                                                ? data.tanggal
-                                                : data.date}
-                                        </p>
-                                        <p className="font-semibold font-poppins text-sm sm:text-lg text-end">
-                                            {data?.judul
-                                                ? data.judulKanan
-                                                : data.rightTitle}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="divider" />
-                                <div>
-                                    <p>Rangkuman</p>
-                                    <div className="sm:flex justify-around items-center mb-3">
-                                        <div className="text-center my-5 sm:my-0">
-                                            <p className="text-sm">Kecepatan</p>
-                                            <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                            {hitories?.map((data, index) => (
+                                <div
+                                    key={index}
+                                    className="border border-gray-300 rounded-md px-6 py-4 mb-3 dark:border-gray-500"
+                                >
+                                    <div className="flex justify-between items-center">
+                                        <div>
+                                            <p className="text-xs sm:text-sm">
+                                                Saya
+                                            </p>
+                                            <p className="font-semibold font-poppins text-sm sm:text-lg">
                                                 {data?.judul
-                                                    ? data.kecepatan
-                                                    : data.allSpeed}
+                                                    ? data.judul
+                                                    : data.title}
                                             </p>
                                         </div>
-                                        <div className="text-center">
-                                            <p className="text-sm">Ketepatan</p>
-                                            <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                                        <div>
+                                            <p className="text-xs sm:text-sm text-end">
                                                 {data?.judul
-                                                    ? data.ketepatan
-                                                    : data.description}
+                                                    ? data.tanggal
+                                                    : data.date}
+                                            </p>
+                                            <p className="font-semibold font-poppins text-sm sm:text-lg text-end">
+                                                {data?.judul
+                                                    ? data.judulKanan
+                                                    : data.rightTitle}
                                             </p>
                                         </div>
                                     </div>
+                                    <div className="divider" />
+                                    <div>
+                                        <p>Rangkuman</p>
+                                        <div className="sm:flex justify-around items-center mb-3">
+                                            <div className="text-center my-5 sm:my-0">
+                                                <p className="text-sm">
+                                                    Kecepatan
+                                                </p>
+                                                <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                                                    {data?.judul
+                                                        ? data.kecepatan
+                                                        : data.allSpeed}
+                                                </p>
+                                            </div>
+                                            <div className="text-center">
+                                                <p className="text-sm">
+                                                    Ketepatan
+                                                </p>
+                                                <p className="font-semibold font-poppins text-primary-green text-4xl dark:text-primary-lgreen">
+                                                    {data?.judul
+                                                        ? data.ketepatan
+                                                        : data.description}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
-                    </>
-                )}
-            </section>
+                            ))}
+                        </>
+                    )}
+                </section>
+            )}
 
             <Footer />
         </>
