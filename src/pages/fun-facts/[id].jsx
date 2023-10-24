@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import Tilt from "react-parallax-tilt";
 import axios from "axios";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
@@ -19,6 +18,7 @@ import { apiBackendUrl } from "../../env";
 import CustomOverlay from "../../components/CustomOverlay";
 import FunFactsCardDetail from "../../components/cards/FunFactsCardDetail";
 import bgFunFacts from "../../assets/images/assets/bg_fun facts.png";
+import ImageAnimated from "../../components/ImageAnimated";
 
 export default function FunFactsDetil() {
     const [isProcess, setIsProcess] = useState(false);
@@ -341,50 +341,26 @@ export default function FunFactsDetil() {
                                 Reaksi
                             </p>
                             <div className="flex gap-3">
-                                <Tilt
-                                    scale={1.2}
-                                    tiltMaxAngleX={25}
-                                    tiltMaxAngleY={25}
-                                >
-                                    <img
-                                        src={react1}
-                                        alt="Reaction 1"
-                                        className="w-12 sm:w-16 p-2 cursor-pointer bg-white dark:bg-gray-800 rounded-full transition max-w-none duration-75 ease-in-out overflow-visible"
-                                    />
-                                </Tilt>
-                                <Tilt
-                                    scale={1.2}
-                                    tiltMaxAngleX={25}
-                                    tiltMaxAngleY={25}
-                                >
-                                    <img
-                                        src={react2}
-                                        alt="Reaction 2"
-                                        className="w-12 sm:w-16 p-2 cursor-pointer bg-white rounded-full max-w-none overflow-visible dark:bg-gray-800"
-                                    />
-                                </Tilt>
-                                <Tilt
-                                    scale={1.2}
-                                    tiltMaxAngleX={25}
-                                    tiltMaxAngleY={25}
-                                >
-                                    <img
-                                        src={react3}
-                                        alt="Reaction 3"
-                                        className="w-12 sm:w-16 p-2 cursor-pointer bg-white rounded-full max-w-none overflow-visible dark:bg-gray-800"
-                                    />
-                                </Tilt>
-                                <Tilt
-                                    scale={1.2}
-                                    tiltMaxAngleX={25}
-                                    tiltMaxAngleY={25}
-                                >
-                                    <img
-                                        src={react4}
-                                        alt="Reaction 4"
-                                        className="w-12 sm:w-16 p-2 cursor-pointer bg-white rounded-full max-w-none overflow-visible dark:bg-gray-800"
-                                    />
-                                </Tilt>
+                                <ImageAnimated
+                                    {...{
+                                        image: react1,
+                                    }}
+                                />
+                                <ImageAnimated
+                                    {...{
+                                        image: react2,
+                                    }}
+                                />
+                                <ImageAnimated
+                                    {...{
+                                        image: react3,
+                                    }}
+                                />
+                                <ImageAnimated
+                                    {...{
+                                        image: react4,
+                                    }}
+                                />
                             </div>
                         </div>
                     </div>
