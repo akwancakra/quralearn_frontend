@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
 
 // LOCAL ASSETS
-import dana from "../assets/images/assets/payment (1).png";
-import gopay from "../assets/images/assets/payment (2).png";
+import dana from "../../assets/images/assets/payment (1).png";
+import gopay from "../../assets/images/assets/payment (2).png";
 
 export default function DonateModal({ hideModal }) {
     return (
