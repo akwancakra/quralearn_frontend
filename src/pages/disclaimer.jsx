@@ -2,40 +2,45 @@
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import memphisCircle from "../assets/images/assets/eclipse.png";
+import { useEffect } from "react";
 
 export default function Disclaimer() {
+    useEffect(() => {
+        document.title = "Disclaimer | Quralearn";
+    }, []);
+
     return (
         <>
             <Navbar />
 
             <div className="relative bg-primary-lgreen w-full py-16 text-center dark:bg-green-600 overflow-hidden">
-                <div className="absolute left-24 top-9">
+                <div className="absolute left-24 top-9 z-0">
                     <div className="flex gap-1 mb-1">
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
                     </div>
                     <div className="flex gap-1">
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
                     </div>
                 </div>
 
-                <div className="absolute right-36 bottom-14">
+                <div className="absolute right-36 bottom-14 z-0">
                     <div className="flex gap-1 mb-1">
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
                     </div>
                     <div className="flex gap-1">
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
-                        <div className="h-2 w-2 p-1 rounded-full bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
+                        <div className="h-2 w-2 p-1 rounded-full bg-primary dark:bg-primary-lgreen" />
                     </div>
                 </div>
 
-                <div className="absolute left-32 -bottom-20">
+                <div className="absolute left-32 -bottom-20 z-0">
                     <img
                         src={memphisCircle}
                         alt="eclipse memphis"
@@ -44,7 +49,7 @@ export default function Disclaimer() {
                     />
                 </div>
 
-                <p className="font-semibold font-poppins text-5xl text-green-700 dark:text-primary-ulgreen">
+                <p className="font-semibold font-poppins text-5xl text-green-700 dark:text-primary-ulgreen z-10">
                     DISCLAIMER
                 </p>
             </div>
@@ -63,10 +68,9 @@ export default function Disclaimer() {
                     <h3>1. Informasi Umum</h3>
                     <p>
                         Quralearn adalah aplikasi yang menyediakan layanan
-                        terkait dengan <b>jelaskan tujuan utama aplikasi</b>.
-                        Aplikasi ini disediakan atas dasar persetujuan pengguna
-                        terhadap ketentuan dan kondisi yang tercantum dalam
-                        disclaimer ini.
+                        terkait dengan Al-Quran online. Aplikasi ini disediakan
+                        atas dasar persetujuan pengguna terhadap ketentuan dan
+                        kondisi yang tercantum dalam disclaimer ini.
                     </p>
                 </div>
 
@@ -74,11 +78,9 @@ export default function Disclaimer() {
                     <h3>2. Batasan Tanggung Jawab</h3>
                     <p>
                         Quralearn menyediakan informasi yang terkait dengan{" "}
-                        <b>jelaskan jenis konten yang tersedia</b>. Meskipun
-                        kami berusaha keras untuk memberikan informasi yang
-                        akurat dan bermanfaat, kami tidak bertanggung jawab atas
-                        keakuratan, kelengkapan, atau ketersediaan informasi
-                        dalam aplikasi.
+                        sambung ayat, menghafal quran, tebak surah, fun facts,
+                        dan quotes. Kami sudah usahakan semaksimal mungkin atas
+                        kebenaran data dan informasi yang kami akan sajikan.
                     </p>
                 </div>
 
@@ -103,10 +105,13 @@ export default function Disclaimer() {
                     <p>
                         Metode membaca dan kecepatan membaca yang digunakan
                         dalam aplikasi ini dirancang berdasarkan rata-rata
-                        durasi dan kecepatan pembaca serta penghafal Al-Quran di
-                        Indonesia. Tujuan penggunaan metode ini adalah untuk
-                        memberikan pengalaman membaca Al-Quran yang sesuai
-                        dengan praktik dan kebiasaan pengguna di Indonesia.
+                        durasi dan kecepatan{" "}
+                        <b>pembaca serta penghafal Al-Quran di Indonesia</b> dan
+                        juga digabung dengan kecepatan membaca oleh{" "}
+                        <b>Sheikh Mishary Rashid Alafasy</b>. Tujuan penggunaan
+                        metode ini adalah untuk memberikan pengalaman membaca
+                        Al-Quran yang sesuai dengan praktik dan kebiasaan
+                        pengguna di Indonesia.
                     </p>
                 </div>
 
@@ -114,10 +119,16 @@ export default function Disclaimer() {
                     <h3>5. Penilaian Benar atau Salah Ayat</h3>
                     <p>
                         Pada fitur Sambung Ayat, hasil penilaian benar atau
-                        salah dari ayat yang dijawab oleh pengguna didasarkan
-                        pada kesesuaian jawaban. Aplikasi berusaha untuk
-                        memberikan penilaian yang seakurat mungkin dalam menilai
-                        kualitas jawaban pengguna.
+                        salah atas jawaban yang diberikan oleh pengguna
+                        didasarkan pada kesamaan antara teks jawaban yang
+                        dihasilkan dari pengenalan suara dengan teks Ayat
+                        Al-Quran yang ditargetkan. Aplikasi kami menetapkan{" "}
+                        <b>batas minimal kesamaan</b> antara jawaban pengguna
+                        dan teks Ayat Al-Quran <b>sebesar 80%</b> sebagai
+                        standar kebenaran. Dengan pendekatan ini, kami berusaha
+                        untuk memberikan penilaian seakurat mungkin dalam
+                        menilai kualitas jawaban pengguna, yang membantu dalam
+                        proses penghafalan Al-Quran.
                     </p>
                 </div>
 
