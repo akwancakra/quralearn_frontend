@@ -8,30 +8,24 @@ const validationSchema = Yup.object().shape({
         .min(1, "Minimal 1 kali pengulangan")
         .max(5, "Maksimal 5 kali pengulangan")
         .required("Harus diisi"),
-    showAyatPerPage: Yup.number()
-        .typeError("Masukkan angka")
-        .min(1, "Minimal 1 ayat per halaman")
-        .max(30, "Maksimal 30 ayat per halaman")
-        .required("Harus diisi"),
+    // showAyatPerPage: Yup.number()
+    //     .typeError("Masukkan angka")
+    //     .min(1, "Minimal 1 ayat per halaman")
+    //     .max(30, "Maksimal 30 ayat per halaman")
+    //     .required("Harus diisi"),
 });
 
-export default function SettingsModal({
-    hideModal,
-    repeats,
-    setRepeats,
-    showAyatPerPage,
-    setShowAyatPerPage,
-}) {
+export default function SettingsModal({ hideModal, repeats, setRepeats }) {
     const formik = useFormik({
         initialValues: {
             repeats: repeats,
-            showAyatPerPage: showAyatPerPage,
+            // showAyatPerPage: showAyatPerPage,
         },
         validationSchema: validationSchema,
         onSubmit: (values) => {
             // Lakukan pembaruan data di sini, Anda dapat menggunakan setRepeats dan setShowAyatPerPage
             setRepeats(values.repeats);
-            setShowAyatPerPage(values.showAyatPerPage);
+            // setShowAyatPerPage(values.showAyatPerPage);
 
             hideModal();
         },
@@ -51,8 +45,8 @@ export default function SettingsModal({
 
                     <div className="divider my-0"></div>
 
-                    {(formik.errors.repeats ||
-                        formik.errors.showAyatPerPage) && (
+                    {/* || formik.errors.showAyatPerPage */}
+                    {formik.errors.repeats && (
                         <div
                             className="p-4 w-full max-w-lg mb-4 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-0 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-start gap-1"
                             role="alert"
@@ -78,79 +72,28 @@ export default function SettingsModal({
                         </div>
                     )}
 
-                    <div className="flex justify-between items-center mt-3 mb-5">
-                        <p>Jumlah pengulangan audio</p>
-                        <div className="form-control w-fit">
-                            <label className="input-group">
-                                <span
-                                    className="btn btn-primary text-white"
-                                    onClick={() =>
-                                        formik.setFieldValue(
-                                            "repeats",
-                                            formik.values.repeats - 1
-                                        )
-                                    }
-                                >
-                                    -
-                                </span>
-                                <input
-                                    type="text"
-                                    className="input input-bordered w-14"
-                                    min="1"
-                                    name="repeats"
-                                    onChange={formik.handleChange}
-                                    value={formik.values.repeats}
-                                />
-                                <span
-                                    className="btn btn-primary text-white"
-                                    onClick={() =>
-                                        formik.setFieldValue(
-                                            "repeats",
-                                            formik.values.repeats + 1
-                                        )
-                                    }
-                                >
-                                    +
-                                </span>
-                            </label>
-                        </div>
-                    </div>
+                    <div>
+                        <p className="mb-3">
+                            Jumlah pengulangan suara{" "}
+                            <b>{formik.values.repeats} kali</b>
+                        </p>
 
-                    <div className="flex justify-between items-center mt-3 mb-5">
-                        <p>Jumlah ayat perhalaman</p>
-                        <div className="form-control w-fit">
-                            <label className="input-group">
-                                <span
-                                    className="btn btn-primary text-white"
-                                    onClick={() =>
-                                        formik.setFieldValue(
-                                            "showAyatPerPage",
-                                            formik.values.showAyatPerPage - 1
-                                        )
-                                    }
-                                >
-                                    -
-                                </span>
-                                <input
-                                    type="text"
-                                    className="input input-bordered w-14"
-                                    min={1}
-                                    name="showAyatPerPage"
-                                    onChange={formik.handleChange}
-                                    value={formik.values.showAyatPerPage}
-                                />
-                                <span
-                                    className="btn btn-primary text-white"
-                                    onClick={() =>
-                                        formik.setFieldValue(
-                                            "showAyatPerPage",
-                                            formik.values.showAyatPerPage + 1
-                                        )
-                                    }
-                                >
-                                    +
-                                </span>
-                            </label>
+                        <input
+                            name="repeats"
+                            type="range"
+                            min={1}
+                            max="5"
+                            className="range range-sm"
+                            step="1"
+                            onChange={formik.handleChange}
+                            value={formik.values.repeats}
+                        />
+                        <div className="w-full flex justify-between text-xs px-2">
+                            <span>1</span>
+                            <span>2</span>
+                            <span>3</span>
+                            <span>4</span>
+                            <span>5</span>
                         </div>
                     </div>
                 </div>
@@ -190,6 +133,4 @@ SettingsModal.propTypes = {
     hideModal: PropTypes.func.isRequired,
     repeats: PropTypes.number.isRequired,
     setRepeats: PropTypes.func.isRequired,
-    showAyatPerPage: PropTypes.number.isRequired,
-    setShowAyatPerPage: PropTypes.func.isRequired,
 };

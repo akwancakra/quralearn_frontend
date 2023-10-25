@@ -39,7 +39,7 @@ export default function MenghafalQuranMulai() {
     const [currentAyat, setCurrentAyat] = useState([]);
 
     const [repeats, setRepeats] = useState(1);
-    const [showAyatPerPage, setShowAyatPerPage] = useState(1);
+    // const [showAyatPerPage, setShowAyatPerPage] = useState(1);
 
     const [startAyat, setStartAyat] = useState(0);
     const [endAyat, setEndAyat] = useState(0);
@@ -466,8 +466,8 @@ export default function MenghafalQuranMulai() {
                         getSurahName,
                         repeats,
                         setRepeats,
-                        showAyatPerPage,
-                        setShowAyatPerPage,
+                        // showAyatPerPage,
+                        // setShowAyatPerPage,
                         setIsProcess,
                     }}
                 />

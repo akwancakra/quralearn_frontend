@@ -52,15 +52,15 @@ export default function DonateModal({ hideModal }) {
                     </div>
                 </div>
                 <div className="modal-action">
-                    <form method="dialog">
-                        {/* if there is a button in form, it will close the modal */}
-                        <button
-                            className="btn btn-primary py-2 px-3 text-sm h-fit min-h-fit"
-                            onClick={hideModal}
-                        >
-                            Tutup
-                        </button>
-                    </form>
+                    {/* <form method="dialog"> */}
+                    {/* if there is a button in form, it will close the modal */}
+                    <button
+                        className="btn btn-primary py-2 px-3 text-sm h-fit min-h-fit"
+                        onClick={hideModal}
+                    >
+                        Tutup
+                    </button>
+                    {/* </form> */}
                 </div>
             </form>
             <form

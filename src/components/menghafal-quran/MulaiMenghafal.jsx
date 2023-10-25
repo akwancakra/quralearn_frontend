@@ -21,8 +21,6 @@ export default function MulaiMenghafal({
     getSurahName,
     repeats,
     setRepeats,
-    showAyatPerPage,
-    setShowAyatPerPage,
     setIsProcess,
 }) {
     const [isErrorFetch, setIsErrorFetch] = useState(false);
@@ -410,8 +408,6 @@ export default function MulaiMenghafal({
                         hideModal,
                         repeats,
                         setRepeats,
-                        showAyatPerPage,
-                        setShowAyatPerPage,
                     }}
                 />
             )}
@@ -434,8 +430,6 @@ MulaiMenghafal.propTypes = {
     getSurahName: PropTypes.func.isRequired,
     repeats: PropTypes.number.isRequired,
     setRepeats: PropTypes.func.isRequired,
-    showAyatPerPage: PropTypes.number.isRequired,
-    setShowAyatPerPage: PropTypes.func.isRequired,
     setIsProcess: PropTypes.func.isRequired,
 };
 
