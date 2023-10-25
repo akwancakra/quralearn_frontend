@@ -79,15 +79,14 @@ export default function FunFactsDetil() {
     async function fetchImage(image) {
         try {
             // Ambil gambar dari URL
-            // const imageUrl = apiBackendUrl + funfact?.image;
-            const requestOptions = {
+            const response = await axios.get(image, {
+                responseType: "blob",
                 headers: {
                     "Content-Type": "application/json",
                     "ngrok-skip-browser-warning": true,
                 },
-            };
-            const response = await fetch(image, requestOptions);
-            const blob = await response.blob();
+            });
+            const blob = response.data;
 
             // Konversi blob ke data URL
             const dataUrl = await blobToDataURL(blob);

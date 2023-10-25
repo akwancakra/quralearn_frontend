@@ -19,6 +19,7 @@ import react4 from "../../assets/images/assets/react (4).png";
 import CustomOverlay from "../../components/CustomOverlay";
 import QotdCardDetail from "../../components/cards/QotdCardDetail";
 import ImageAnimated from "../../components/ImageAnimated";
+import axios from "axios";
 // import axios from "axios";
 // import axios from "axios";
 // import { apiBackendUrl } from "../../env";
@@ -56,13 +57,6 @@ export default function Card() {
     };
 
     async function fetchAndExtractColors(imageUrl) {
-        const requestOptions = {
-            headers: {
-                "Content-Type": "application/json",
-                "ngrok-skip-browser-warning": true,
-            },
-        };
-
         const options = {
             pixels: 64000,
             distance: 0.5,
@@ -74,8 +68,14 @@ export default function Card() {
 
         try {
             // Ambil gambar dari URL
-            const response = await fetch(imageUrl, requestOptions);
-            const blob = await response.blob();
+            const response = await axios.get(imageUrl, {
+                responseType: "blob",
+                headers: {
+                    "Content-Type": "application/json",
+                    "ngrok-skip-browser-warning": true,
+                },
+            });
+            const blob = response.data;
 
             // Konversi blob ke data URL
             const dataUrl = await blobToDataURL(blob);
