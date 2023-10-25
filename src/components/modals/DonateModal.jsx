@@ -32,7 +32,7 @@ export default function DonateModal({ hideModal }) {
                         <p>
                             Dengan tujuan untuk kelanjutan aplikasi ini, kami
                             berharap anda bisa berdonasi untuk aplikasi ini agar
-                            tetap dapat diakses secara online.e
+                            tetap dapat diakses secara online.
                         </p>
                         <div className="flex justify-start gap-3 my-3">
                             <img

@@ -20,7 +20,7 @@ export default function VisitModal({ hideModal, visitHanlder }) {
                 <div className="flex justify-start gap-3">
                     <div>
                         <h3 className="font-semibold font-poppins text-lg mb-2">
-                            Persyaratan Aplikasi
+                            Prasyarat Menggunakan QuraLearn
                         </h3>
                         <div className="divider my-0"></div>
 

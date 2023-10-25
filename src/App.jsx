@@ -94,7 +94,7 @@ const App = () => {
     };
 
     useEffect(() => {
-        if (apiBackendUrl !== ngrokVisit?.url || !ngrokVisit) {
+        if (apiBackendUrl != ngrokVisit?.url || !ngrokVisit) {
             showModal(); // Tampilkan modal jika kondisi terpenuhi
         }
     }, [ngrokVisit]);
@@ -225,13 +225,16 @@ const App = () => {
                             element={<NotAuthenticated render={<Register />} />}
                         ></Route>
                     </Routes>
+
+                    {showVisitModal && (
+                        <VisitModal
+                            hideModal={hideModal}
+                            visitHanlder={visitHanlder}
+                        />
+                    )}
                     {/* </Suspense> */}
                 </Router>
             </SkeletonTheme>
-
-            {showVisitModal && (
-                <VisitModal hideModal={hideModal} visitHanlder={visitHanlder} />
-            )}
         </div>
     );
 };

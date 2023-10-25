@@ -13,10 +13,14 @@ import ShareModal from "../../components/modals/ShareModal";
 import surahList from "../../assets/json/L_surahList.json";
 import { apiBackendUrl } from "../../env";
 import CustomOverlay from "../../components/CustomOverlay";
+import DonateModal from "../../components/modals/DonateModal";
 
 export default function TebakSurahHasil() {
     const [isLoading, setIsLoading] = useState(false);
+
+    const [modalDonateVisible, setModalDonateVisible] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
+
     const [title, setTitle] = useState("TBD");
     const [resultDatas, setResultDatas] = useState([]);
     const [finalResults, setFinalResults] = useState([]);
@@ -38,6 +42,14 @@ export default function TebakSurahHasil() {
 
     const hideModal = () => {
         setModalVisible(false);
+    };
+
+    const showModalDonate = () => {
+        setModalDonateVisible(true);
+    };
+
+    const hideModalDonate = () => {
+        setModalDonateVisible(false);
     };
 
     // Fungsi untuk mengelompokkan data resultDatas
@@ -266,6 +278,9 @@ export default function TebakSurahHasil() {
 
     useEffect(() => {
         document.title = "Tebak surah | QuraLearn";
+
+        // SHOW DONATE MODAL
+        showModalDonate();
 
         if (receivedData) {
             // console.log(receivedData.currentAyat, selectedDatas);
@@ -618,7 +633,11 @@ export default function TebakSurahHasil() {
                 </div>
             </section>
 
-            {modalVisible && (
+            {!modalVisible && modalDonateVisible && (
+                <DonateModal hideModal={hideModalDonate} />
+            )}
+
+            {!modalDonateVisible && modalVisible && (
                 <ShareModal
                     hideModal={hideModal}
                     handleDownloadClick={handleDownloadClick}

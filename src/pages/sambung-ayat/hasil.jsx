@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useReactiveVar } from "@apollo/client";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import axios from "axios";
 
 // LOCAL COMPS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
@@ -13,16 +14,18 @@ import Footer from "../../components/Footer";
 import bgSambungAyat from "../../assets/images/assets/bg-sambung-ayat.png";
 import surahList from "../../assets/json/L_surahList.json";
 import CustomOverlay from "../../components/CustomOverlay";
-import axios from "axios";
 import { apiBackendUrl } from "../../env";
+import DonateModal from "../../components/modals/DonateModal";
 
 export default function SambungAyatHasil() {
     const [isLoading, setIsLoading] = useState(false);
     const [isProcess, setIsProcess] = useState(false);
 
+    const [modalDonateVisible, setModalDonateVisible] = useState(false);
+    const [modalVisible, setModalVisible] = useState(false);
+
     const [message, setMessage] = useState(null);
     const [authData, setAuthData] = useState(null);
-    const [modalVisible, setModalVisible] = useState(false);
     const [title, setTitle] = useState("TBD");
     const [allSpeed, setAllSpeed] = useState("TBD");
     const [ketepatan, setKetepatan] = useState("TBD");
@@ -37,6 +40,14 @@ export default function SambungAyatHasil() {
 
     const hideModal = () => {
         setModalVisible(false);
+    };
+
+    const showModalDonate = () => {
+        setModalDonateVisible(true);
+    };
+
+    const hideModalDonate = () => {
+        setModalDonateVisible(false);
     };
 
     const getMaxDisplayItems = () => {
@@ -283,6 +294,9 @@ export default function SambungAyatHasil() {
 
     useEffect(() => {
         document.title = "Sambung ayat | QuraLearn";
+
+        // SHOW DONATE MODAL
+        showModalDonate();
 
         setIsLoading(true);
         const titleNew =
@@ -773,7 +787,11 @@ export default function SambungAyatHasil() {
                 </div>
             </section>
 
-            {modalVisible && (
+            {!modalVisible && modalDonateVisible && (
+                <DonateModal hideModal={hideModalDonate} />
+            )}
+
+            {!modalDonateVisible && modalVisible && (
                 <ShareModal
                     hideModal={hideModal}
                     handleDownloadClick={handleDownloadClick}

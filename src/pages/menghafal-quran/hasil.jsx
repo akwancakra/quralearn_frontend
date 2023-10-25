@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useReactiveVar } from "@apollo/client";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import axios from "axios";
 
 // LOCAL COMPS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
@@ -12,15 +13,17 @@ import Footer from "../../components/Footer";
 import ShareModal from "../../components/modals/ShareModal";
 import bgMenghafalQuran from "../../assets/images/assets/bg-menghafal-quran.png";
 import surahList from "../../assets/json/L_surahList.json";
-import axios from "axios";
 import { apiBackendUrl } from "../../env";
 import CustomOverlay from "../../components/CustomOverlay";
+import DonateModal from "../../components/modals/DonateModal";
 
 export default function MenghafalQuranHasil() {
     const [isLoading, setIsLoading] = useState(false);
 
-    const [authData, setAuthData] = useState(null);
+    const [modalDonateVisible, setModalDonateVisible] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
+
+    const [authData, setAuthData] = useState(null);
     const [title, setTitle] = useState("TBD");
     const [duration, setDuration] = useState("TBD");
     const [message, setMessage] = useState(null);
@@ -35,6 +38,14 @@ export default function MenghafalQuranHasil() {
 
     const hideModal = () => {
         setModalVisible(false);
+    };
+
+    const showModalDonate = () => {
+        setModalDonateVisible(true);
+    };
+
+    const hideModalDonate = () => {
+        setModalDonateVisible(false);
     };
 
     const getMaxDisplayItems = () => {
@@ -282,6 +293,9 @@ export default function MenghafalQuranHasil() {
 
     useEffect(() => {
         document.title = "Menghafal Qur'an | QuraLearn";
+
+        // SHOW DONATE MODAL
+        showModalDonate();
 
         setIsLoading(true);
         const titleNew =
@@ -587,7 +601,11 @@ export default function MenghafalQuranHasil() {
                 </div>
             </section>
 
-            {modalVisible && (
+            {!modalVisible && modalDonateVisible && (
+                <DonateModal hideModal={hideModalDonate} />
+            )}
+
+            {!modalDonateVisible && modalVisible && (
                 <ShareModal
                     hideModal={hideModal}
                     handleDownloadClick={handleDownloadClick}
