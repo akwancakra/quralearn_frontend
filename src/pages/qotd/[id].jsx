@@ -20,6 +20,7 @@ import CustomOverlay from "../../components/CustomOverlay";
 import QotdCardDetail from "../../components/cards/QotdCardDetail";
 import ImageAnimated from "../../components/ImageAnimated";
 import axios from "axios";
+import { LazyLoadImage } from "react-lazy-load-image-component";
 // import axios from "axios";
 // import axios from "axios";
 // import { apiBackendUrl } from "../../env";
@@ -347,26 +348,39 @@ export default function Card() {
                     </div>
                     <div className="flex flex-col justify-center items-center gap-y-3">
                         {message ? (
-                            <div
-                                className="px-4 py-3 w-full max-w-lg mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-30 dark:bg-yellow-600 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
-                                role="alert"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    strokeWidth={1.5}
-                                    stroke="currentColor"
-                                    className="w-6 h-6"
+                            <>
+                                <div
+                                    className="px-4 py-3 w-full max-w-lg mb-3 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-30 dark:bg-yellow-600 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
+                                    role="alert"
                                 >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        strokeWidth={1.5}
+                                        stroke="currentColor"
+                                        className="w-6 h-6"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                        />
+                                    </svg>
+                                    {message}
+                                </div>
+
+                                <div className="min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden">
+                                    <LazyLoadImage
+                                        src={imgUrl}
+                                        alt="Image quote"
+                                        className="mb-3"
                                     />
-                                </svg>
-                                {message}
-                            </div>
+                                </div>
+                                <p className="max-w-3xl text-center text-white font-poppins text-lg">
+                                    {quote?.description}
+                                </p>
+                            </>
                         ) : isLoading ? (
                             <Skeleton className="w-80 min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden" />
                         ) : (
