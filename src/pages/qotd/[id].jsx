@@ -501,6 +501,7 @@ export default function Card() {
                     handleDownloadClick={handleDownloadClick}
                     title="[📖Quralearn%20quote]"
                     text={quote?.description}
+                    disable={imgUrl ? false : true}
                 />
             )}
         </>

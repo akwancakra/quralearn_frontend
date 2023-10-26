@@ -7,6 +7,7 @@ export default function ShareModal({
     title = "TITLE",
     text = "TEXT",
     showAll = true,
+    disable = false,
 }) {
     return (
         <dialog className="modal modal-bottom modal-open sm:modal-middle">
@@ -73,8 +74,9 @@ export default function ShareModal({
                             </Link>
                         </>
                     )}
-                    <div
+                    <button
                         className="group flex flex-col items-center cursor-pointer"
+                        disabled={disable}
                         onClick={handleDownloadClick}
                     >
                         <div className="p-3 w-fit h-fit bg-gray-200 rounded-full sm:p-4">
@@ -88,7 +90,7 @@ export default function ShareModal({
                             </svg>
                         </div>
                         <p>Unduh</p>
-                    </div>
+                    </button>
                 </div>
             </form>
             <form
@@ -108,4 +110,5 @@ ShareModal.propTypes = {
     title: PropTypes.string.isRequired,
     text: PropTypes.string.isRequired,
     showAll: PropTypes.bool.isRequired,
+    disable: PropTypes.bool.isRequired,
 };
