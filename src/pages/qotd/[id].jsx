@@ -372,7 +372,10 @@ export default function Card() {
 
                                 <div className="min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden">
                                     <LazyLoadImage
-                                        src={imgUrl}
+                                        src={
+                                            !imgUrl &&
+                                            apiBackendUrl + quote?.image
+                                        }
                                         alt="Image quote"
                                         className="mb-3"
                                     />
