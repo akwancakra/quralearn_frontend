@@ -58,14 +58,14 @@ export default function Card() {
     };
 
     async function fetchAndExtractColors(imageUrl) {
-        const options = {
-            pixels: 64000,
-            distance: 0.5,
-            colorValidator: (red, green, blue, alpha = 255) => alpha > 250,
-            saturationDistance: 0.2,
-            lightnessDistance: 0.2,
-            hueDistance: 0.083333333,
-        };
+        // const options = {
+        //     pixels: 64000,
+        //     distance: 0.5,
+        //     colorValidator: (red, green, blue, alpha = 255) => alpha > 250,
+        //     saturationDistance: 0.2,
+        //     lightnessDistance: 0.2,
+        //     hueDistance: 0.083333333,
+        // };
 
         try {
             // Ambil gambar dari URL
@@ -82,16 +82,16 @@ export default function Card() {
             const dataUrl = await blobToDataURL(blob);
             setImgUrl(dataUrl);
 
-            // Gunakan data URL untuk ekstraksi warna
-            const colors = await extractColors(dataUrl, options);
+            // // Gunakan data URL untuk ekstraksi warna
+            // const colors = await extractColors(dataUrl, options);
 
-            // Manipulasi warna seperti yang Anda butuhkan
-            const rgbaColor = `rgba(${colors[0].red}, ${colors[0].green}, ${colors[0].blue}, 0.7)`;
-            setBgColorTransparent(rgbaColor);
-            setBgColor(colors[0]?.hex);
+            // // Manipulasi warna seperti yang Anda butuhkan
+            // const rgbaColor = `rgba(${colors[0].red}, ${colors[0].green}, ${colors[0].blue}, 0.7)`;
+            // setBgColorTransparent(rgbaColor);
+            // setBgColor(colors[0]?.hex);
             setMessage(null);
 
-            return colors[0]?.hex;
+            // return colors[0]?.hex;
         } catch (error) {
             console.error("Terjadi kesalahan:", error);
             setMessage(error?.response?.data?.detail || error.message);
@@ -258,7 +258,7 @@ export default function Card() {
     useEffect(() => {
         document.title = "Quotes of the day | QuraLearn";
 
-        console.log("Dijalankan", quote?.image);
+        // console.log("Dijalankan", quote?.image);
 
         setIsLoading(true);
         async function fetchData() {
@@ -266,13 +266,40 @@ export default function Card() {
                 (quoteOld && quoteOld?.image != quote?.image) ||
                 (quote?.image && !imgUrl)
             ) {
-                const bgColorDirect = await fetchAndExtractColors(
-                    apiBackendUrl + quote?.image
-                );
+                await fetchAndExtractColors(apiBackendUrl + quote?.image);
 
-                if (bgColorDirect) {
+                setIsLoading(false);
+            } else {
+                setIsLoading(false);
+            }
+        }
+
+        fetchData();
+    }, [quote, bgColor]);
+
+    useEffect(() => {
+        const options = {
+            pixels: 64000,
+            distance: 0.5,
+            colorValidator: (red, green, blue, alpha = 255) => alpha > 250,
+            saturationDistance: 0.2,
+            lightnessDistance: 0.2,
+            hueDistance: 0.083333333,
+        };
+
+        async function fetchData() {
+            if (imgUrl) {
+                // Gunakan data URL untuk ekstraksi warna
+                const colors = await extractColors(imgUrl, options);
+
+                // Manipulasi warna seperti yang Anda butuhkan
+                const rgbaColor = `rgba(${colors[0].red}, ${colors[0].green}, ${colors[0].blue}, 0.7)`;
+                setBgColorTransparent(rgbaColor);
+                setBgColor(colors[0]?.hex);
+
+                if (colors[0]?.hex) {
                     const calculateBrightness = () => {
-                        const hex = bgColorDirect.replace("#", "");
+                        const hex = colors[0]?.hex.replace("#", "");
                         const r = parseInt(hex.substring(0, 2), 16);
                         const g = parseInt(hex.substring(2, 4), 16);
                         const b = parseInt(hex.substring(4, 6), 16);
@@ -284,15 +311,11 @@ export default function Card() {
                     const textColor = isDarkBackground ? "#FFFFFF" : "#0E1111 ";
                     setTextColor(textColor);
                 }
-
-                setIsLoading(false);
-            } else {
-                setIsLoading(false);
             }
         }
 
         fetchData();
-    }, [quote, bgColor]);
+    }, [imgUrl]);
 
     return (
         <>
