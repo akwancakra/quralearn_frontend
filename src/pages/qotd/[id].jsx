@@ -30,7 +30,7 @@ export default function Card() {
     const [isLoading, setIsLoading] = useState(true);
     const [modalVisible, setModalVisible] = useState(false);
     const [textColor, setTextColor] = useState("#0E1111");
-    // const [bgColor, setBgColor] = useState("#FFFFFF");
+    const [bgColor, setBgColor] = useState("#FFFFFF");
     const [bgColorTransparent, setBgColorTransparent] = useState(
         "rgba(255, 255, 255, 0.6)"
     );
@@ -59,70 +59,32 @@ export default function Card() {
         });
     };
 
-    // async function fetchAndExtractColors() {
-    //     // const options = {
-    //     //     pixels: 64000,
-    //     //     distance: 0.5,
-    //     //     colorValidator: (red, green, blue, alpha = 255) => alpha > 250,
-    //     //     saturationDistance: 0.2,
-    //     //     lightnessDistance: 0.2,
-    //     //     hueDistance: 0.083333333,
-    //     // };
-
-    //     try {
-    //         // Ambil gambar dari URL
-    //         const response = await axios.get(
-    //             `${apiBackendUrl}${quote?.image}`,
-    //             {
-    //                 responseType: "blob",
-    //                 headers: {
-    //                     "Content-Type": "application/json",
-    //                     "ngrok-skip-browser-warning": true,
-    //                 },
-    //             }
-    //         );
-    //         console.log(response);
-    //         const blob = response.data;
-
-    //         // Konversi blob ke data URL
-    //         const dataUrl = await blobToDataURL(blob);
-    //         setImgUrl(dataUrl);
-
-    //         // // Gunakan data URL untuk ekstraksi warna
-    //         // const colors = await extractColors(dataUrl, options);
-
-    //         // // Manipulasi warna seperti yang Anda butuhkan
-    //         // const rgbaColor = `rgba(${colors[0].red}, ${colors[0].green}, ${colors[0].blue}, 0.7)`;
-    //         // setBgColorTransparent(rgbaColor);
-    //         // setBgColor(colors[0]?.hex);
-    //         setMessage(null);
-
-    //         // return colors[0]?.hex;
-    //     } catch (error) {
-    //         console.error("Terjadi kesalahan:", error);
-    //         setMessage(error?.response?.data?.detail || error.message);
-    //     }
-    // }
-
-    async function fetchImage(image) {
+    async function fetchAndExtractColors() {
         try {
             // Ambil gambar dari URL
-            const response = await axios.get(image, {
-                responseType: "blob",
-                headers: {
-                    "Content-Type": "application/json",
-                    "ngrok-skip-browser-warning": true,
-                },
-            });
+
+            const response = await axios.get(
+                `${apiBackendUrl}${quote?.image}`,
+                {
+                    responseType: "blob",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "ngrok-skip-browser-warning": true,
+                    },
+                }
+            );
             const blob = response.data;
 
             // Konversi blob ke data URL
             const dataUrl = await blobToDataURL(blob);
             setImgUrl(dataUrl);
+
             setMessage(null);
-        } catch (err) {
-            console.error("Terjadi kesalahan:", err);
-            setMessage(err?.response?.data?.detail || err.message);
+
+            // return colors[0]?.hex;
+        } catch (error) {
+            console.error("Terjadi kesalahan:", error);
+            setMessage(error?.response?.data?.detail || error.message);
         }
     }
 
@@ -284,27 +246,23 @@ export default function Card() {
     }, [receivedData]);
 
     useEffect(() => {
+        document.title = "Quotes of the day | QuraLearn";
+
+        // console.log("Dijalankan", quote?.image);
+
         setIsLoading(true);
-
-        console.log("Dijalankan", quote?.image);
-
         async function fetchData() {
-            hideModal();
             if (
                 (quoteOld && quoteOld?.image != quote?.image) ||
                 (quote?.image && !imgUrl)
             ) {
-                await fetchImage(apiBackendUrl + quote?.image);
+                await fetchAndExtractColors();
+                setIsLoading(false);
             }
-            setIsLoading(false);
         }
 
-        if (quote?.image) {
-            fetchData();
-        } else {
-            setIsProcess(false);
-        }
-    }, [quote]);
+        fetchData();
+    }, [quote, bgColor]);
 
     useEffect(() => {
         const options = {
@@ -324,7 +282,7 @@ export default function Card() {
                 // Manipulasi warna seperti yang Anda butuhkan
                 const rgbaColor = `rgba(${colors[0].red}, ${colors[0].green}, ${colors[0].blue}, 0.7)`;
                 setBgColorTransparent(rgbaColor);
-                // setBgColor(colors[0]?.hex);
+                setBgColor(colors[0]?.hex);
 
                 if (colors[0]?.hex) {
                     const calculateBrightness = () => {
@@ -343,6 +301,7 @@ export default function Card() {
             }
 
             setIsLoading(false);
+            setMessage(null);
         }
 
         fetchData();
