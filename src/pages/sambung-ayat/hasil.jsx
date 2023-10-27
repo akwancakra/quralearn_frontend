@@ -317,7 +317,6 @@ export default function SambungAyatHasil() {
     useEffect(() => {
         if (checkAuthenticate) {
             setAuthData(checkAuthenticate);
-            // console.log(checkAuthenticate);
         }
     }, [checkAuthenticate]);
 

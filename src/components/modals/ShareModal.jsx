@@ -27,7 +27,7 @@ export default function ShareModal({
                         <>
                             <Link
                                 className="group flex flex-col items-center cursor-pointer"
-                                to={`https://api.whatsapp.com/send/?text=*${title}*%0a%0a${text}%0a%0a🔗Kunjungi%20kami%0ahttps://quralearn.vercel.app&type=custom_url&app_absent=0`}
+                                to={`https://api.whatsapp.com/send/?text=*${title}*%0a%0a${text}%0a%0a🔗Kunjungi%20kami%0awww.quralearn.my.id&type=custom_url&app_absent=0`}
                                 data-action="share/whatsapp/share"
                                 target="_blank"
                             >
@@ -56,7 +56,7 @@ export default function ShareModal({
                                 <p>Facebook</p>
                             </div> */}
                             <Link
-                                to={`https://x.com/intent/tweet?text=${title}%0a%0a${text}%0a%0a🔗Kunjungi%20kami%0ahttps://quralearn.vercel.app`}
+                                to={`https://x.com/intent/tweet?text=${title}%0a%0a${text}%0a%0a🔗Kunjungi%20kami%0awww.quralearn.my.id`}
                                 className="group flex flex-col items-center cursor-pointer"
                                 data-action="share/x/share"
                                 target="_blank"

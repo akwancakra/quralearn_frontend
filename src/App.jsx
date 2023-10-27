@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import { useReactiveVar } from "@apollo/client";
 import { useEffect, useState } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
@@ -119,6 +120,8 @@ const App = () => {
 
     return (
         <div className="App">
+            <Analytics />
+
             <Toaster
                 closeButton
                 toastOptions={{

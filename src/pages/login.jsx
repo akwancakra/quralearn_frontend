@@ -4,9 +4,10 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
 import { LazyLoadImage } from "react-lazy-load-image-component";
-import { apiBackendUrl } from "../env";
+import { toast } from "sonner";
 
 // ASSETS
+import { apiBackendUrl } from "../env";
 import { checkAuthVar } from "../assets/js/authState";
 import backgroundCta from "../assets/images/aesthetic_bg.jpg";
 import CustomOverlay from "../components/CustomOverlay";
@@ -156,11 +157,16 @@ export default function Login() {
                             localStorage.removeItem("menghafal-quran");
                         }
 
+                        showToast("Berhasil", "Anda berhasil masuk!");
                         navigate("/");
                     })
 
                     .catch((err) => {
                         console.error("Terjadi kesalahan:", err);
+                        showToast(
+                            "Gagal",
+                            err?.response?.data?.detail || err.message
+                        );
                         setMessage(err?.response?.data?.detail || err.message);
                     })
                     .finally(() => {
@@ -172,6 +178,13 @@ export default function Login() {
             }
         },
     });
+
+    const showToast = (title, options) => {
+        toast(title, {
+            description: options,
+            duration: 2500,
+        });
+    };
 
     return (
         <>

@@ -4,9 +4,10 @@ import * as Yup from "yup";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { LazyLoadImage } from "react-lazy-load-image-component";
-import { apiBackendUrl } from "../env";
+import { toast } from "sonner";
 
 // ASSETS
+import { apiBackendUrl } from "../env";
 import backgroundCta from "../assets/images/aesthetic_bg.jpg";
 
 const validationSchema = Yup.object().shape({
@@ -67,10 +68,15 @@ export default function Register() {
                         },
                     })
                     .then(() => {
+                        showToast("Berhasil", "Akun berhasil dibuat!");
                         navigate("/login");
                     })
                     .catch((err) => {
                         console.error("Terjadi kesalahan:", err);
+                        showToast(
+                            "Gagal",
+                            err?.response?.data?.detail || err.message
+                        );
                         setMessage(err?.response?.data?.detail || err.message);
                     });
 
@@ -81,6 +87,13 @@ export default function Register() {
             }
         },
     });
+
+    const showToast = (title, options) => {
+        toast(title, {
+            description: options,
+            duration: 2500,
+        });
+    };
 
     return (
         <>
