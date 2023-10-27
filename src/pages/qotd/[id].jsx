@@ -257,8 +257,8 @@ export default function Card() {
                 (quote?.image && !imgUrl)
             ) {
                 await fetchAndExtractColors();
-                setIsLoading(false);
             }
+            setIsLoading(false);
         }
 
         fetchData();
