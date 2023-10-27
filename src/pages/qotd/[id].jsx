@@ -267,10 +267,6 @@ export default function Card() {
                 (quote?.image && !imgUrl)
             ) {
                 await fetchAndExtractColors(apiBackendUrl + quote?.image);
-
-                setIsLoading(false);
-            } else {
-                setIsLoading(false);
             }
         }
 
@@ -312,6 +308,8 @@ export default function Card() {
                     setTextColor(textColor);
                 }
             }
+
+            setIsLoading(false);
         }
 
         fetchData();
