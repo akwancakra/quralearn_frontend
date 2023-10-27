@@ -5,12 +5,25 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
 // LOCAL
-import { apiBackendUrl } from "../../env";
+import { apiQuranAPi } from "../../env";
 // import defaultImage from "../../assets/images/assets/image-not-found.jpg";
 
 export default function QotdCard({ quote, detailQuoteHandler, truncateText }) {
     const [imgUrl, setImgUrl] = useState(null);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading] = useState(false);
+
+    const getImageFile = () => {
+        if (quote?.image) {
+            const lastIndex = quote.image.lastIndexOf("/");
+            const fileName = quote.image.substring(lastIndex + 1);
+
+            setImgUrl(fileName);
+        }
+    };
+
+    useEffect(() => {
+        getImageFile();
+    }, []);
 
     // const blobToDataURL = (blob) => {
     //     return new Promise((resolve, reject) => {
@@ -67,7 +80,10 @@ export default function QotdCard({ quote, detailQuoteHandler, truncateText }) {
                 >
                     <LazyLoadImage
                         // src={imgUrl}
-                        src={quote?.image && apiBackendUrl + quote?.image}
+                        src={
+                            quote?.image &&
+                            apiQuranAPi + "/image/quote/" + imgUrl
+                        }
                         alt="Quote image"
                         draggable="false"
                         className="h-full w-full object-cover"

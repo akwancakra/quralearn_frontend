@@ -10,7 +10,7 @@ import ShareModal from "../../components/modals/ShareModal";
 import Navbar from "../../components/Navbar";
 
 // ASSETS
-import { apiBackendUrl } from "../../env";
+import { apiBackendUrl, apiQuranAPi } from "../../env";
 import memphisCircle from "../../assets/images/assets/eclipse.png";
 import react1 from "../../assets/images/assets/react (1).png";
 import react2 from "../../assets/images/assets/react (2).png";
@@ -30,11 +30,12 @@ export default function Card() {
     const [isLoading, setIsLoading] = useState(true);
     const [modalVisible, setModalVisible] = useState(false);
     const [textColor, setTextColor] = useState("#0E1111");
-    const [bgColor, setBgColor] = useState("#FFFFFF");
+    // const [bgColor, setBgColor] = useState("#FFFFFF");
     const [bgColorTransparent, setBgColorTransparent] = useState(
         "rgba(255, 255, 255, 0.6)"
     );
     const [imgUrl, setImgUrl] = useState(null);
+    const [imageLink, setImageLink] = useState(null);
     const [quote, setQuote] = useState([]);
     const [quoteOld, setQuoteOld] = useState(null);
     const [message, setMessage] = useState(null);
@@ -48,6 +49,15 @@ export default function Card() {
 
     const hideModal = () => {
         setModalVisible(false);
+    };
+
+    const getImageFile = (data) => {
+        if (data?.image) {
+            const lastIndex = data.image.lastIndexOf("/");
+            const fileName = data.image.substring(lastIndex + 1);
+
+            setImageLink(fileName);
+        }
     };
 
     const blobToDataURL = (blob) => {
@@ -64,7 +74,7 @@ export default function Card() {
             // Ambil gambar dari URL
 
             const response = await axios.get(
-                `${apiBackendUrl}${quote?.image}`,
+                `${apiQuranAPi}/image/quote/${imageLink}`,
                 {
                     responseType: "blob",
                     headers: {
@@ -229,9 +239,11 @@ export default function Card() {
         setIsLoading(true);
         if (receivedData?.quote) {
             setQuote(receivedData.quote);
+            getImageFile(receivedData.quote);
         } else {
             const getQuote = JSON.parse(localStorage.getItem("quote"));
             setQuote(getQuote);
+            getImageFile(getQuote);
         }
         setIsLoading(false);
         // async function fetchData() {
@@ -262,7 +274,7 @@ export default function Card() {
         }
 
         fetchData();
-    }, [quote, bgColor]);
+    }, [quote]);
 
     useEffect(() => {
         const options = {
@@ -282,7 +294,7 @@ export default function Card() {
                 // Manipulasi warna seperti yang Anda butuhkan
                 const rgbaColor = `rgba(${colors[0].red}, ${colors[0].green}, ${colors[0].blue}, 0.7)`;
                 setBgColorTransparent(rgbaColor);
-                setBgColor(colors[0]?.hex);
+                // setBgColor(colors[0]?.hex);
 
                 if (colors[0]?.hex) {
                     const calculateBrightness = () => {

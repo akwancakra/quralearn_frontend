@@ -14,7 +14,7 @@ import react1 from "../../assets/images/assets/react (1).png";
 import react2 from "../../assets/images/assets/react (2).png";
 import react3 from "../../assets/images/assets/react (3).png";
 import react4 from "../../assets/images/assets/react (4).png";
-import { apiBackendUrl } from "../../env";
+import { apiBackendUrl, apiQuranAPi } from "../../env";
 import CustomOverlay from "../../components/CustomOverlay";
 import FunFactsCardDetail from "../../components/cards/FunFactsCardDetail";
 import bgFunFacts from "../../assets/images/assets/bg_fun facts.png";
@@ -29,6 +29,7 @@ export default function FunFactsDetil() {
     const [funfactOld, setFunfactOld] = useState(null);
     const [message, setMessage] = useState(null);
     const [imgUrl, setImgUrl] = useState(null);
+    const [imageLink, setImageLink] = useState(null);
 
     const showModal = () => {
         setModalVisible(true);
@@ -52,6 +53,7 @@ export default function FunFactsDetil() {
             })
             .then((res) => {
                 setFunfact(res?.data?.data);
+                getImageFile(res?.data?.data);
             })
             .catch((err) => {
                 console.error("Terjadi kesalahan:", err);
@@ -199,6 +201,15 @@ export default function FunFactsDetil() {
         });
     };
 
+    const getImageFile = (data) => {
+        if (data?.image) {
+            const lastIndex = data.image.lastIndexOf("/");
+            const fileName = data.image.substring(lastIndex + 1);
+
+            setImageLink(fileName);
+        }
+    };
+
     useEffect(() => {
         document.title = "Fun facts | QuraLearn";
         setIsLoading(true);
@@ -223,7 +234,7 @@ export default function FunFactsDetil() {
                 (funfactOld && funfactOld?.image != funfact?.image) ||
                 (funfact?.image && !imgUrl)
             ) {
-                await fetchImage(apiBackendUrl + funfact?.image);
+                await fetchImage(apiQuranAPi + "/image/funfact/" + imageLink);
             }
             setIsLoading(false);
         }
