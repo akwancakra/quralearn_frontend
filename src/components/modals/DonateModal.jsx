@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 // LOCAL ASSETS
 import dana from "../../assets/images/assets/payment (1).png";
 import gopay from "../../assets/images/assets/payment (2).png";
+import { Link } from "react-router-dom";
 
 export default function DonateModal({ hideModal }) {
     return (
@@ -49,6 +50,17 @@ export default function DonateModal({ hideModal }) {
                             />
                         </div>
                         <p>No 0859-6022-4084 a.n Akwan Cakra Tajimalela</p>
+                        <div className="divider">Atau</div>
+                        <p>
+                            Donasi melalui saweria{" "}
+                            <Link
+                                to="https://saweria.co/quralearn"
+                                target="_blank"
+                                className="underline"
+                            >
+                                donasi sekarang
+                            </Link>
+                        </p>
                     </div>
                 </div>
                 <div className="modal-action">
