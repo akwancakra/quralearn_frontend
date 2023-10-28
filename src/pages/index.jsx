@@ -34,7 +34,7 @@ export default function LandingPage() {
                 <div className="text-center absolute inset-0 flex flex-col justify-end items-center bg-gradient-to-t from-base-100 to-transparent">
                     <div className="mb-2">
                         <h1 className="font-poppins font-semibold text-2xl md:text-4xl">
-                            Mulai menghafal
+                            Tingkatkan hafalan
                         </h1>
                         <h1 className="font-poppins font-semibold text-2xl md:text-4xl">
                             Al-Qur&apos;an sekarang
