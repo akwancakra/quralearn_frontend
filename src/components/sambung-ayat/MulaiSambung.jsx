@@ -208,6 +208,7 @@ export default function MulaiSambung({
         // Mengirim file audio ke API
         setRecordCount(recordCount + 1);
         setIsProcess(true);
+        setIsLoading(true);
         await sendAudioToAPI(audioBlob);
     };
 
@@ -261,6 +262,7 @@ export default function MulaiSambung({
             console.error("Terjadi kesalahan:", error);
         } finally {
             setIsProcess(false);
+            setIsLoading(false);
         }
     };
 
@@ -468,7 +470,11 @@ export default function MulaiSambung({
             <p className="text-center font-poppins font-semibold mb-2">
                 {isAnswered ? "Hasil anda" : "Jawab"}
             </p>
-            <p className="text-center text-3xl font-uthman">{answerText}</p>
+            {isAnswered && (
+                <p className="text-center text-3xl font-uthman mb-2">
+                    {answerText}
+                </p>
+            )}
             {isAnswered && (
                 <ResultQuestion
                     {...{
