@@ -97,42 +97,117 @@ export default function TebakSurahHasil() {
 
     // GETTING SPEED COMPLETENESS
     const getWholeSpeed = () => {
-        // Menghitung selisih waktu dalam menit
-        const quizStart = new Date(selectedDatas.quizStart);
-        const quizEnd = new Date(selectedDatas.quizEnd);
-        const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
-
-        // Menghitung kecepatan
         let speed = "";
-        if (timeDifference <= 1.5 * selectedDatas.data.length) {
+
+        const ket = [];
+        selectedDatas?.data.map((surah) => {
+            ket.push(getJuzSpeed(surah?.ayats));
+        });
+
+        // Menghitung nilai numerik untuk setiap keterangan
+        const numericValues = ket.map((keterangan) => {
+            switch (keterangan) {
+                case "Sangat baik":
+                    return 4;
+                case "Baik":
+                    return 3;
+                case "Cukup baik":
+                    return 2;
+                case "Buruk":
+                    return 1;
+                default:
+                    return 0; // Nilai default jika keterangan tidak dikenali
+            }
+        });
+
+        // Menghitung rata-rata
+        const sum = numericValues.reduce((total, value) => total + value, 0);
+        const average = sum / numericValues.length;
+
+        // Menentukan keterangan berdasarkan rata-rata
+        if (average >= 3.5) {
             speed = "Sangat baik";
-        } else if (timeDifference <= 2 * selectedDatas.data.length) {
+        } else if (average >= 2.5) {
             speed = "Baik";
-        } else if (timeDifference <= 2.5 * selectedDatas.data.length) {
+        } else if (average >= 1.5) {
             speed = "Cukup baik";
         } else {
-            speed = "Kurang";
+            speed = "Buruk";
         }
+        // Menghitung selisih waktu dalam menit
+        // const quizStart = new Date(selectedDatas.quizStart);
+        // const quizEnd = new Date(selectedDatas.quizEnd);
+        // const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
+
+        // // Menghitung kecepatan
+        // let speed = "";
+        // if (timeDifference <= 1.5 * selectedDatas.data.length) {
+        //     speed = "Sangat baik";
+        // } else if (timeDifference <= 2 * selectedDatas.data.length) {
+        //     speed = "Baik";
+        // } else if (timeDifference <= 2.5 * selectedDatas.data.length) {
+        //     speed = "Cukup baik";
+        // } else {
+        //     speed = "Kurang";
+        // }
 
         setAllSpeed(speed);
     };
 
     const getJuzSpeed = (data) => {
         // Menghitung selisih waktu dalam menit
-        if (data.length > 0) {
-            const quizStart = new Date(data[0].quizStart);
-            const quizEnd = new Date(data[data.length - 1].quizEnd);
-            const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
+        if (data?.length > 0) {
+            // const quizStart = new Date(data[0].quizStart);
+            // const quizEnd = new Date(data[data.length - 1].quizEnd);
+            // const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
 
-            // Menghitung kecepatan
-            if (timeDifference <= 1.5) {
+            // // Menghitung kecepatan
+            // if (timeDifference <= 1.5) {
+            //     return "Sangat baik";
+            // } else if (timeDifference <= 2) {
+            //     return "Baik";
+            // } else if (timeDifference <= 2.5) {
+            //     return "Cukup baik";
+            // } else {
+            //     return "Kurang";
+            // }
+            const ket = [];
+            data.map((ayat) => {
+                ket.push(getAyatSpeed(ayat));
+            });
+
+            // Menghitung nilai numerik untuk setiap keterangan
+            const numericValues = ket.map((keterangan) => {
+                switch (keterangan) {
+                    case "Sangat baik":
+                        return 4;
+                    case "Baik":
+                        return 3;
+                    case "Cukup baik":
+                        return 2;
+                    case "Buruk":
+                        return 1;
+                    default:
+                        return 0; // Nilai default jika keterangan tidak dikenali
+                }
+            });
+
+            // Menghitung rata-rata
+            const sum = numericValues.reduce(
+                (total, value) => total + value,
+                0
+            );
+            const average = sum / numericValues.length;
+
+            // Menentukan keterangan berdasarkan rata-rata
+            if (average >= 3.5) {
                 return "Sangat baik";
-            } else if (timeDifference <= 2) {
+            } else if (average >= 2.5) {
                 return "Baik";
-            } else if (timeDifference <= 2.5) {
+            } else if (average >= 1.5) {
                 return "Cukup baik";
             } else {
-                return "Kurang";
+                return "Buruk";
             }
         }
         return "TBD";
@@ -150,9 +225,11 @@ export default function TebakSurahHasil() {
         if (elapsedSeconds >= 1 && elapsedSeconds <= 2) {
             speed = "Baik";
         } else if (elapsedSeconds < 1) {
-            speed = "Sangat Baik";
+            speed = "Sangat baik";
+        } else if (elapsedSeconds >= 3 && elapsedSeconds <= 5) {
+            speed = "Cukup baik";
         } else {
-            speed = "Cukup Baik";
+            speed = "Buruk";
         }
 
         return speed;
@@ -225,7 +302,7 @@ export default function TebakSurahHasil() {
                 };
 
                 await axios.post(
-                    `${apiBackendUrl}/api/v1/quran/kuis/TEBAK_SURAH`,
+                    `${apiBackendUrl}/api/v1/quran/kuis`,
                     formData,
                     {
                         headers: {
@@ -362,10 +439,10 @@ export default function TebakSurahHasil() {
             const textDate = getLocalDate(selectedDatas?.quizStart);
 
             const x = width / 2;
-            const yT = 390;
-            const yS = 820;
-            const yD = 1050;
-            const yDt = 1365;
+            const yT = 290;
+            const yS = 605;
+            const yD = 785;
+            const yDt = 1010;
             const maxWidth = width - 40; // Lebar maksimum
 
             // Menggambar teks dengan word break

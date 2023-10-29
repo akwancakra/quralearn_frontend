@@ -167,7 +167,7 @@ export default function MenghafalQuranHasil() {
                 context.fillText(line, x, y);
             };
 
-            context.font = 'bold 60px "poppins", sans-serif';
+            context.font = 'bold 50px "poppins", sans-serif';
             context.fillStyle = "white";
             context.textAlign = "center";
             context.textBaseline = "top";
@@ -177,16 +177,16 @@ export default function MenghafalQuranHasil() {
             const textDate = getLocalDate(selectedDatas?.quizStart);
 
             const x = width / 2; // Posisi horizontal tengah
-            const yT = 390; // Margin atas
-            const yD = 930;
-            const yDt = 1365;
+            const yT = 290; // Margin atas
+            const yD = 710;
+            const yDt = 1010;
             const maxWidth = width - 40; // Lebar maksimum
 
             // Menggambar teks dengan word break
             drawTextWithWordBreak(textTitle, x, yT, maxWidth, 70);
             drawTextWithWordBreak(textDuration, x, yD, maxWidth, 70);
 
-            context.font = '40px "poppins", sans-serif';
+            context.font = '35px "poppins", sans-serif';
             drawTextWithWordBreak(textDate, x, yDt, maxWidth, 50);
 
             // Mengonversi canvas menjadi gambar
@@ -316,7 +316,6 @@ export default function MenghafalQuranHasil() {
     useEffect(() => {
         if (checkAuthenticate) {
             setAuthData(checkAuthenticate);
-            console.log(checkAuthenticate);
         }
     }, [checkAuthenticate]);
 

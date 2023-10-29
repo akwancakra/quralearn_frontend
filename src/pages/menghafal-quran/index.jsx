@@ -356,7 +356,7 @@ export default function MenghafalQuran() {
         }
 
         fetchData();
-    }, []);
+    }, [authData]);
 
     useEffect(() => {
         if (checkAuthenticate) {

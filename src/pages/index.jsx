@@ -53,12 +53,12 @@ export default function LandingPage() {
                             Coba sekarang
                         </Link>
                         <a
-                            href="https://www.youtube.com/watch?v=iyWlz7BOBlE"
+                            href="https://youtu.be/Ihj06dJrUyg"
                             rel="noreferrer"
                             target="_blank"
                             className="btn btn-primary text-white py-2 px-3 text-sm h-fit min-h-fit"
                         >
-                            Lihat demo
+                            Tonton demo
                         </a>
                     </div>
                 </div>

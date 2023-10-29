@@ -16,6 +16,7 @@ import surahList from "../../assets/json/L_surahList.json";
 import CustomOverlay from "../../components/CustomOverlay";
 import { apiBackendUrl } from "../../env";
 import DonateModal from "../../components/modals/DonateModal";
+import { getAccessToken } from "../../assets/js/getAccessToken";
 
 export default function SambungAyatHasil() {
     const [isLoading, setIsLoading] = useState(false);
@@ -156,75 +157,109 @@ export default function SambungAyatHasil() {
         return correctAyat;
     };
 
-    const getTotalAyatTested = (totalAyat) => {
-        let ayatTested;
-        if (totalAyat <= 4) {
-            ayatTested = 1;
-        } else if (totalAyat <= 10) {
-            ayatTested = 2;
-        } else if (totalAyat <= 20) {
-            ayatTested = 4;
-        } else if (totalAyat <= 30) {
-            ayatTested = 6;
-        } else if (totalAyat <= 50) {
-            ayatTested = 9;
-        } else if (totalAyat <= 75) {
-            ayatTested = 12;
-        } else if (totalAyat <= 150) {
-            ayatTested = 14;
-        } else {
-            ayatTested = 17;
-        }
+    // const getTotalAyatTested = (totalAyat) => {
+    //     let ayatTested;
+    //     if (totalAyat <= 4) {
+    //         ayatTested = 1;
+    //     } else if (totalAyat <= 10) {
+    //         ayatTested = 2;
+    //     } else if (totalAyat <= 20) {
+    //         ayatTested = 4;
+    //     } else if (totalAyat <= 30) {
+    //         ayatTested = 6;
+    //     } else if (totalAyat <= 50) {
+    //         ayatTested = 9;
+    //     } else if (totalAyat <= 75) {
+    //         ayatTested = 12;
+    //     } else if (totalAyat <= 150) {
+    //         ayatTested = 14;
+    //     } else {
+    //         ayatTested = 17;
+    //     }
 
-        return ayatTested;
-    };
+    //     return ayatTested;
+    // };
 
     // GETTING SPEED COMPLETENESS
     const getWholeSpeed = () => {
         // Menghitung selisih waktu dalam menit
-        const quizStart = new Date(selectedDatas?.quizStart);
-        const quizEnd = new Date(selectedDatas?.quizEnd);
-        const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam MENIT
+        // const quizStart = new Date(selectedDatas?.quizStart);
+        // const quizEnd = new Date(selectedDatas?.quizEnd);
+        // const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam MENIT
 
         // Menghitung kecepatan
         let speed = "";
-        if (selectedDatas?.type === "surah") {
-            const totalAyat = selectedDatas?.data.reduce(
-                (total, surah) => total + (surah.ayatEnd - surah.ayatStart + 1),
-                0
-            );
-            const fixedTotalAyat = getTotalAyatTested(totalAyat);
-            const threshold = fixedTotalAyat > 50 ? 2 : 1.1;
+        // if (selectedDatas?.type === "surah") {
+        const ket = [];
+        selectedDatas?.data.map((surah) => {
+            ket.push(getJuzOrSurahSpeed(surah?.ayats));
+        });
 
-            if (timeDifference <= threshold * (fixedTotalAyat / 2)) {
-                speed = "Sangat baik";
-            } else if (timeDifference <= 2 * threshold * (fixedTotalAyat / 2)) {
-                speed = "Baik";
-            } else if (
-                timeDifference <=
-                2.5 * threshold * (fixedTotalAyat / 2)
-            ) {
-                speed = "Cukup baik";
-            } else {
-                speed = "Buruk";
+        // Menghitung nilai numerik untuk setiap keterangan
+        const numericValues = ket.map((keterangan) => {
+            switch (keterangan) {
+                case "Sangat baik":
+                    return 4;
+                case "Baik":
+                    return 3;
+                case "Cukup baik":
+                    return 2;
+                case "Buruk":
+                    return 1;
+                default:
+                    return 0; // Nilai default jika keterangan tidak dikenali
             }
+        });
+
+        // Menghitung rata-rata
+        const sum = numericValues.reduce((total, value) => total + value, 0);
+        const average = sum / numericValues.length;
+
+        // Menentukan keterangan berdasarkan rata-rata
+        if (average >= 3.5) {
+            speed = "Sangat baik";
+        } else if (average >= 2.5) {
+            speed = "Baik";
+        } else if (average >= 1.5) {
+            speed = "Cukup baik";
         } else {
-            const totalAyat = selectedDatas?.data.reduce(
-                (total, surah) => total + (surah.ayatEnd - surah.ayatStart + 1),
-                0
-            );
-            const threshold = totalAyat > 65 ? 10 : 5;
-
-            if (timeDifference <= threshold * totalAyat) {
-                speed = "Sangat baik";
-            } else if (timeDifference <= 1.5 * threshold * totalAyat) {
-                speed = "Baik";
-            } else if (timeDifference <= 2 * threshold * totalAyat) {
-                speed = "Cukup baik";
-            } else {
-                speed = "Buruk";
-            }
+            speed = "Buruk";
         }
+        // const totalAyat = selectedDatas?.data.reduce(
+        //     (total, surah) => total + (surah.ayatEnd - surah.ayatStart + 1),
+        //     0
+        // );
+        // const fixedTotalAyat = getTotalAyatTested(totalAyat);
+        // const threshold = fixedTotalAyat > 50 ? 2 : 1.1;
+
+        // if (timeDifference <= threshold * (fixedTotalAyat / 2)) {
+        //     speed = "Sangat baik";
+        // } else if (timeDifference <= 2 * threshold * (fixedTotalAyat / 2)) {
+        //     speed = "Baik";
+        // } else if (
+        //     timeDifference <=
+        //     2.5 * threshold * (fixedTotalAyat / 2)
+        // ) {
+        //     speed = "Cukup baik";
+        // } else {
+        //     speed = "Buruk";
+        // }
+        // } else {
+        // const totalAyat = selectedDatas?.data.reduce(
+        //     (total, surah) => total + (surah.ayatEnd - surah.ayatStart + 1),
+        //     0
+        // );
+        // const threshold = totalAyat > 65 ? 10 : 5;
+        // if (timeDifference <= threshold * totalAyat) {
+        //     speed = "Sangat baik";
+        // } else if (timeDifference <= 1.5 * threshold * totalAyat) {
+        //     speed = "Baik";
+        // } else if (timeDifference <= 2 * threshold * totalAyat) {
+        //     speed = "Cukup baik";
+        // } else {
+        //     speed = "Buruk";
+        // }
+        // }
 
         // let speed = "";
         // if (selectedDatas?.type == "surah") {
@@ -255,16 +290,54 @@ export default function SambungAyatHasil() {
     const getJuzOrSurahSpeed = (data) => {
         // Menghitung selisih waktu dalam menit
         if (data?.length > 0) {
-            const quizStart = new Date(data[0].quizStart);
-            const quizEnd = new Date(data[data.length - 1].quizEnd);
-            const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
+            // const quizStart = new Date(data[0].quizStart);
+            // const quizEnd = new Date(data[data.length - 1].quizEnd);
+            // const timeDifference = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
 
-            // Menghitung kecepatan
-            if (timeDifference <= 1.5) {
+            // // Menghitung kecepatan
+            // if (timeDifference <= 1.5) {
+            //     return "Sangat baik";
+            // } else if (timeDifference <= 2) {
+            //     return "Baik";
+            // } else if (timeDifference <= 2.5) {
+            //     return "Cukup baik";
+            // } else {
+            //     return "Buruk";
+            // }
+            const ket = [];
+            data.map((ayat) => {
+                ket.push(getAyatSpeed(ayat));
+            });
+
+            // Menghitung nilai numerik untuk setiap keterangan
+            const numericValues = ket.map((keterangan) => {
+                switch (keterangan) {
+                    case "Sangat baik":
+                        return 4;
+                    case "Baik":
+                        return 3;
+                    case "Cukup baik":
+                        return 2;
+                    case "Buruk":
+                        return 1;
+                    default:
+                        return 0; // Nilai default jika keterangan tidak dikenali
+                }
+            });
+
+            // Menghitung rata-rata
+            const sum = numericValues.reduce(
+                (total, value) => total + value,
+                0
+            );
+            const average = sum / numericValues.length;
+
+            // Menentukan keterangan berdasarkan rata-rata
+            if (average >= 3.5) {
                 return "Sangat baik";
-            } else if (timeDifference <= 2) {
+            } else if (average >= 2.5) {
                 return "Baik";
-            } else if (timeDifference <= 2.5) {
+            } else if (average >= 1.5) {
                 return "Cukup baik";
             } else {
                 return "Buruk";
@@ -281,12 +354,14 @@ export default function SambungAyatHasil() {
 
         // Menghitung kecepatan
         let speed;
-        if (elapsedSeconds >= 4 && elapsedSeconds <= 8) {
+        if (elapsedSeconds >= 4 && elapsedSeconds <= 6) {
             speed = "Baik";
         } else if (elapsedSeconds < 4) {
-            speed = "Sangat Baik";
+            speed = "Sangat baik";
+        } else if (elapsedSeconds >= 7 && elapsedSeconds <= 9) {
+            speed = "Cukup baik";
         } else {
-            speed = "Cukup Baik";
+            speed = "Buruk";
         }
 
         return speed;
@@ -352,17 +427,55 @@ export default function SambungAyatHasil() {
                     tipe: "SAMBUNG_AYAT",
                 };
 
-                await axios.post(
-                    `${apiBackendUrl}/api/v1/quran/kuis/SAMBUNG_AYAT`,
-                    formData,
-                    {
+                // Melakukan permintaan ke backend
+                await axios
+                    .post(`${apiBackendUrl}/api/v1/quran/kuis`, formData, {
                         headers: {
                             Authorization: `Bearer ${authData?.access_token}`,
                             "Content-Type": "application/json",
                             "ngrok-skip-browser-warning": true,
                         },
-                    }
-                );
+                    })
+                    .catch(async (error) => {
+                        if (error.response && error.response.status === 405) {
+                            // Tangani error 405
+                            try {
+                                // Dapatkan access token dengan fungsi getAccessToken
+                                const newAccessToken = await getAccessToken();
+
+                                // Simpan access token ke dalam authData
+                                setAuthData({
+                                    ...authData,
+                                    access_token: newAccessToken,
+                                });
+
+                                // Lakukan ulang permintaan ke backend dengan access token yang baru
+                                await axios.post(
+                                    `${apiBackendUrl}/api/v1/quran/kuis`,
+                                    formData,
+                                    {
+                                        headers: {
+                                            Authorization: `Bearer ${newAccessToken}`,
+                                            "Content-Type": "application/json",
+                                            "ngrok-skip-browser-warning": true,
+                                        },
+                                    }
+                                );
+                            } catch (err) {
+                                // Handle kesalahan dalam mendapatkan access token
+                                console.error(
+                                    "Gagal mendapatkan access token:",
+                                    err
+                                );
+                            }
+                        } else {
+                            // Handle error lainnya
+                            console.error(
+                                "Terjadi kesalahan dalam permintaan:",
+                                error
+                            );
+                        }
+                    });
             } else {
                 if (title && allSpeed) {
                     // Mengambil data lama dari localStorage (jika ada)
@@ -455,7 +568,7 @@ export default function SambungAyatHasil() {
                 context.fillText(line, x, y);
             };
 
-            context.font = 'bold 60px "poppins", sans-serif';
+            context.font = 'bold 50px "poppins", sans-serif';
             context.fillStyle = "white";
             context.textAlign = "center";
             context.textBaseline = "top";
@@ -466,10 +579,10 @@ export default function SambungAyatHasil() {
             const textDate = getLocalDate(selectedDatas?.quizStart);
 
             const x = width / 2;
-            const yT = 390;
-            const yS = 820;
-            const yD = 1050;
-            const yDt = 1365;
+            const yT = 290;
+            const yS = 605;
+            const yD = 785;
+            const yDt = 1010;
             const maxWidth = width - 40; // Lebar maksimum
 
             // Menggambar teks dengan word break
@@ -477,7 +590,7 @@ export default function SambungAyatHasil() {
             drawTextWithWordBreak(textDescription, x, yS, maxWidth, 70);
             drawTextWithWordBreak(textSpeed, x, yD, maxWidth, 70);
 
-            context.font = '40px "poppins", sans-serif';
+            context.font = '35px "poppins", sans-serif';
             drawTextWithWordBreak(textDate, x, yDt, maxWidth, 50);
 
             // Mengonversi canvas menjadi gambar

@@ -109,6 +109,6 @@ ShareModal.propTypes = {
     handleDownloadClick: PropTypes.func.isRequired,
     title: PropTypes.string.isRequired,
     text: PropTypes.string.isRequired,
-    showAll: PropTypes.bool.isRequired,
-    disable: PropTypes.bool.isRequired,
+    showAll: PropTypes.bool,
+    disable: PropTypes.bool,
 };
