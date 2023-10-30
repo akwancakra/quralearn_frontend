@@ -124,7 +124,7 @@ export default function FunFactsDetil() {
 
                 // Menggambar gambar latar belakang ke canvas
                 context.drawImage(bgImage, 0, 0, width, height);
-                context.drawImage(addImage, 0, 540, width, 1000);
+                context.drawImage(addImage, 0, 200, width, 400);
 
                 // Fungsi untuk menggambar teks dengan word break
                 const drawTextWithWordBreak = (
@@ -154,13 +154,13 @@ export default function FunFactsDetil() {
                     context.fillText(line, x, y);
                 };
 
-                context.font = '80px "poppins", sans-serif';
+                context.font = '26px "poppins", sans-serif';
                 context.fillStyle = "white";
                 context.textAlign = "center";
                 context.textBaseline = "top";
 
                 const x = width / 2;
-                const yT = 1650;
+                const yT = 650;
                 const maxWidth = width - 40; // Lebar maksimum
 
                 // Menggambar teks dengan word break
@@ -169,7 +169,7 @@ export default function FunFactsDetil() {
                     x,
                     yT,
                     maxWidth,
-                    100
+                    32
                 );
 
                 // Mengonversi canvas menjadi gambar

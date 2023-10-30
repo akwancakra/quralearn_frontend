@@ -422,7 +422,7 @@ MulaiMenghafal.propTypes = {
         .isRequired,
     nextSurahHandler: PropTypes.func.isRequired,
     type: PropTypes.string.isRequired,
-    setDoneAll: PropTypes.func.isRequired,
+    // setDoneAll: PropTypes.func.isRequired,
     getNextUnfinishedSurahByJuz: PropTypes.func.isRequired,
     getNextUnfinishedAyat: PropTypes.func.isRequired,
     currentAyat: PropTypes.array.isRequired, // Ganti dengan tipe data yang sesuai

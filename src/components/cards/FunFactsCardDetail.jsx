@@ -29,5 +29,5 @@ export default function FunFactsCardDetail({ funfact, imgUrl }) {
 FunFactsCardDetail.propTypes = {
     funfact: PropTypes.oneOfType([PropTypes.array, PropTypes.object])
         .isRequired,
-    imgUrl: PropTypes.string.isRequired,
+    imgUrl: PropTypes.string,
 };

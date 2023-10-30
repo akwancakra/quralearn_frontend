@@ -100,8 +100,8 @@ export default function TebakSurahHasil() {
         let speed = "";
 
         const ket = [];
-        selectedDatas?.data.map((surah) => {
-            ket.push(getJuzSpeed(surah?.ayats));
+        finalResults?.map((surah) => {
+            ket.push(getJuzSpeed(surah?.data));
         });
 
         // Menghitung nilai numerik untuk setiap keterangan
@@ -123,6 +123,8 @@ export default function TebakSurahHasil() {
         // Menghitung rata-rata
         const sum = numericValues.reduce((total, value) => total + value, 0);
         const average = sum / numericValues.length;
+
+        console.log(finalResults, ket, sum, average);
 
         // Menentukan keterangan berdasarkan rata-rata
         if (average >= 3.5) {
@@ -428,7 +430,7 @@ export default function TebakSurahHasil() {
                 context.fillText(line, x, y);
             };
 
-            context.font = 'bold 60px "poppins", sans-serif';
+            context.font = 'bold 50px "poppins", sans-serif';
             context.fillStyle = "white";
             context.textAlign = "center";
             context.textBaseline = "top";
@@ -450,7 +452,7 @@ export default function TebakSurahHasil() {
             drawTextWithWordBreak(textDescription, x, yS, maxWidth, 70);
             drawTextWithWordBreak(textSpeed, x, yD, maxWidth, 70);
 
-            context.font = '40px "poppins", sans-serif';
+            context.font = '35px "poppins", sans-serif';
             drawTextWithWordBreak(textDate, x, yDt, maxWidth, 50);
 
             // Mengonversi canvas menjadi gambar
@@ -542,7 +544,7 @@ export default function TebakSurahHasil() {
                             </thead>
                             <tbody>
                                 {/* ITERASI PER-JUZ */}
-                                {finalResults.map((data, key) => (
+                                {finalResults?.map((data, key) => (
                                     <tr key={key}>
                                         <td colSpan="3">
                                             <div className="collapse rounded-none border-none p-0">

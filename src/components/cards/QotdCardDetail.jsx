@@ -43,5 +43,5 @@ QotdCardDetail.propTypes = {
     quote: PropTypes.object.isRequired,
     textColor: PropTypes.string.isRequired,
     bgColorTransparent: PropTypes.string.isRequired,
-    imgUrl: PropTypes.string.isRequired,
+    imgUrl: PropTypes.string,
 };
