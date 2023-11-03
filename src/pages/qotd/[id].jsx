@@ -194,6 +194,7 @@ export default function Card() {
     const getNextQuote = () => {
         setIsLoading(true);
         setQuoteOld(quote?.image);
+        setImgUrl(null);
         const quotes = receivedData.quotes;
         const currentIndex = quotes.findIndex((qt) => qt.id === quote.id);
         const nextIndex =
@@ -203,7 +204,9 @@ export default function Card() {
 
         // Mengambil kutipan selanjutnya berdasarkan indeks
         const nextQuote = quotes[nextIndex];
+        getImageFile(nextQuote);
         setQuote(nextQuote);
+
         setIsLoading(false);
     };
 
@@ -409,7 +412,7 @@ export default function Card() {
                                     {quote?.description}
                                 </p>
                             </>
-                        ) : isLoading ? (
+                        ) : isLoading || !imgUrl ? (
                             <Skeleton className="w-80 min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden" />
                         ) : (
                             <div

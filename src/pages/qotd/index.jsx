@@ -113,7 +113,7 @@ export default function Qotd() {
                 <div className="text-center absolute inset-0 flex flex-col justify-end items-center bg-gradient-to-t from-gray-800 to-transparent">
                     <div className="mb-6">
                         <p className="text-white font-poppins font-semibold text-2xl md:text-4xl">
-                            Quote Of The Day
+                            Islamic Quotes
                         </p>
                         <p className="text-gray-300 mb-3">
                             Temukan banyak kata-kata motivasi serta mengugah
