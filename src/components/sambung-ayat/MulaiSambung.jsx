@@ -471,7 +471,7 @@ export default function MulaiSambung({
             <p className="text-center font-poppins font-semibold mb-2">
                 {isAnswered ? "Hasil anda" : "Jawab"}
             </p>
-            {isAnswered && (
+            {!isLoading && isAnswered && (
                 <p className="text-center text-3xl font-uthman mb-2">
                     {answerText}
                 </p>
