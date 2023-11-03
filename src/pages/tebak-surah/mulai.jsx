@@ -641,7 +641,7 @@ export default function TebakSurahMulai() {
             </section>
 
             {!isDone && (
-                <section className="container mx-auto my-10 p-2 max-w-4xl sm:p-2">
+                <section className="container mx-auto my-10 p-2 max-w-4xl mb-5">
                     <div className="flex justify-center items-center mb-5">
                         {/* <button
                             className={`btn${
@@ -863,7 +863,9 @@ export default function TebakSurahMulai() {
                 </div>
             )}
 
-            {modalVisible && <HelpModal {...{ hideModal }} />}
+            {modalVisible && (
+                <HelpModal {...{ hideModal, type: "TEBAK_SURAH" }} />
+            )}
 
             <Footer />
         </>

@@ -164,7 +164,7 @@ export default function MulaiSambung({
                     setIsErrorFetch(true);
                 }
 
-                console.log(ayat);
+                // console.log(ayat);
                 if (ayat) {
                     setAudioUrl(ayat?.audio?.primary);
                     setAyatDatas(ayat);
@@ -210,6 +210,7 @@ export default function MulaiSambung({
         setIsProcess(true);
         setIsLoading(true);
         await sendAudioToAPI(audioBlob);
+        setIsProcess(false);
     };
 
     const sendAudioToAPI = async (audioBlob) => {
@@ -495,7 +496,7 @@ export default function MulaiSambung({
                     isAnswered
                         ? "hidden invisible"
                         : "flex justify-center items-start"
-                }`}
+                } mb-5`}
             >
                 <div className="w-fit">
                     <button
@@ -667,7 +668,11 @@ export default function MulaiSambung({
                 </div>
             )}
 
-            {modalHelpVisible && <HelpModal hideModal={hideHelpModal} />}
+            {modalHelpVisible && (
+                <HelpModal
+                    {...{ hideModal: hideHelpModal, type: "SAMBUNG_AYAT" }}
+                />
+            )}
         </section>
     );
 }

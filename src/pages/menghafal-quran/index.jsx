@@ -337,6 +337,12 @@ export default function MenghafalQuran() {
                     );
 
                     const data = response?.data;
+                    if (data && data.data) {
+                        data.data.sort(
+                            (a, b) => new Date(b.tanggal) - new Date(a.tanggal)
+                        );
+                    }
+
                     if (data) {
                         // Jika data berhasil diambil, setHistories dengan data tersebut
                         setHitories(data.data);

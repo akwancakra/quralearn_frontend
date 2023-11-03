@@ -133,7 +133,7 @@ export default function MulaiMenghafal({
         setLoadingButton(true);
         setIsLoading(true);
         const fetchDataAndSetData = async () => {
-            console.log(currentAyat);
+            // console.log(currentAyat);
 
             if (type === "surah") {
                 if (currentAyat && currentAyat.length >= 0) {
@@ -154,7 +154,7 @@ export default function MulaiMenghafal({
                 if (currentAyat && currentAyat.length >= 0) {
                     const surah = getNextUnfinishedSurahByJuz();
                     const nextAyat = getNextUnfinishedAyat(surah.ayats);
-                    console.log(surah, currentData, currentAyat, nextAyat);
+                    // console.log(surah, currentData, currentAyat, nextAyat);
 
                     setCurrentSurahName(getSurahName());
 
@@ -305,7 +305,7 @@ export default function MulaiMenghafal({
             </div>
 
             {/* TOMBOL PLAY DAN SETTINGS  */}
-            <div className="flex justify-center items-start">
+            <div className="flex justify-center items-start mb-5">
                 <div className="w-fit">
                     <button
                         className={`btn ${
@@ -412,7 +412,11 @@ export default function MulaiMenghafal({
                 />
             )}
 
-            {modalHelpVisible && <HelpModal hideModal={hideHelpModal} />}
+            {modalHelpVisible && (
+                <HelpModal
+                    {...{ hideModal: hideHelpModal, type: "MENGHAFAL_QURAN" }}
+                />
+            )}
         </section>
     );
 }
