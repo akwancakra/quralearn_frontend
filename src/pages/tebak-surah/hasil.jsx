@@ -219,16 +219,15 @@ export default function TebakSurahHasil() {
         // Menghitung selisih waktu dalam menit
         const quizStart = new Date(ayat.quizStart);
         const quizEnd = new Date(ayat.quizEnd);
-        const elapsedSeconds = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
+        const elapsedMinutes = (quizEnd - quizStart) / (1000 * 60); // Menyatakan selisih waktu dalam menit
 
         // Menghitung kecepatan
-        // console.log(ayat, quizStart, quizEnd);
         let speed;
-        if (elapsedSeconds >= 1 && elapsedSeconds <= 2) {
-            speed = "Baik";
-        } else if (elapsedSeconds < 1) {
+        if (elapsedMinutes <= 1) {
             speed = "Sangat baik";
-        } else if (elapsedSeconds >= 3 && elapsedSeconds <= 5) {
+        } else if (elapsedMinutes <= 2) {
+            speed = "Baik";
+        } else if (elapsedMinutes <= 4) {
             speed = "Cukup baik";
         } else {
             speed = "Buruk";
