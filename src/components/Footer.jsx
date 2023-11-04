@@ -43,7 +43,7 @@ export default function Footer() {
                             </div>
                         </div>
                         <form>
-                            <div className="flex items-end gap-2">
+                            {/* <div className="flex items-end gap-2">
                                 <div className="form-control w-full">
                                     <label className="label ps-0">
                                         <span className="label-text text-gray-600 text-xs dark:text-gray-300">
@@ -62,7 +62,7 @@ export default function Footer() {
                                 >
                                     Ikuti
                                 </button>
-                            </div>
+                            </div> */}
                         </form>
                     </div>
                     <div className="divider" />
