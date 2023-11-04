@@ -14,7 +14,7 @@ export default function Footer() {
                                 <div className="mb-2 flex gap-4 text-sm sm:mb-2">
                                     <span>
                                         <a
-                                            href="https://www.youtube.com/watch?v=iyWlz7BOBlE"
+                                            href="https://youtu.be/Ihj06dJrUyg"
                                             target="_blank"
                                             rel="noreferrer"
                                         >
