@@ -157,14 +157,14 @@ export default function Disclaimer() {
                     </em>
                 </div>
 
-                <div className="mt-5">
+                {/* <div className="mt-5">
                     <p>
                         <strong>Versi Terakhir:</strong> -
                     </p>
                     <p>
                         <strong>Terakhir Diperbarui:</strong> -
                     </p>
-                </div>
+                </div> */}
             </section>
 
             <Footer />
