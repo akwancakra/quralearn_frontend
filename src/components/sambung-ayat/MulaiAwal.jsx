@@ -8,16 +8,6 @@ import PropTypes from "prop-types";
 // LOCAL ASSETS
 import { selectedDataVar } from "../../assets/js/selectedDataState";
 
-const validationSchema = Yup.object().shape({
-    startAyat: Yup.number().required("Pilih ayat mulai"),
-    endAyat: Yup.number()
-        .required("Pilih ayat terakhir")
-        .min(
-            Yup.ref("startAyat"),
-            "Ayat terakhir harus lebih besar dari ayat mulai"
-        ),
-});
-
 export default function MulaiAwal({
     options,
     customStylesAyat,
@@ -39,6 +29,27 @@ export default function MulaiAwal({
     const [isLoading, setIsLoading] = useState(true);
     const selectedDatas = useReactiveVar(selectedDataVar);
 
+    const validationSchema = Yup.object().shape({
+        startAyat: Yup.number().required("Pilih ayat mulai"),
+        endAyat: Yup.number()
+            .required("Pilih ayat terakhir")
+            .min(
+                Yup.ref("startAyat"),
+                "Ayat terakhir harus lebih besar dari ayat mulai"
+            )
+            .test(
+                "not-both-6",
+                "Tidak ada ayat selanjutnya, pilih ayat lain!",
+                function (value) {
+                    // Cek apakah currentData.id adalah 114 dan startAyat serta endAyat sama-sama 6
+                    if (currentData?.id === 114) {
+                        return value !== 6 || this.parent.startAyat !== 6;
+                    }
+                    return true; // Lanjutkan validasi jika currentData.id bukan 114
+                }
+            ),
+    });
+
     useEffect(() => {
         if (type == "surah") {
             const optionsAyat = [];
@@ -50,6 +61,8 @@ export default function MulaiAwal({
             formik.setFieldValue("startAyat", startAyat);
             formik.setFieldValue("endAyat", endAyat);
         }
+
+        console.log(currentData);
         setIsLoading(false);
     }, [endAyat]);
     // , formik, startAyat, type

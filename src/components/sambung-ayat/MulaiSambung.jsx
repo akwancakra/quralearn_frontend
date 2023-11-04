@@ -96,7 +96,6 @@ export default function MulaiSambung({
 
             if (currentAyat && surahId) {
                 // Mendapatkan jumlah ayat dalam surah saat ini
-                // const currentSurah = await fetchData(surahId);
                 const currentSurah = surahList.find(
                     (surah) => surah.surahId == surahId
                 );
@@ -114,7 +113,7 @@ export default function MulaiSambung({
                     // Cari surah selanjutnya
                     if (currentSurahIndex < SURAH_INDEX) {
                         // Masih ada surah selanjutnya
-                        nextSurahId = surahList[currentSurahIndex + 1].id;
+                        nextSurahId = surahList[currentSurahIndex + 1].surahId;
                         nextAyatNumber = 1; // Ayat pertama dalam surah selanjutnya
                     } else {
                         // Anda sudah di surah terakhir
@@ -125,6 +124,7 @@ export default function MulaiSambung({
             }
 
             // Lakukan permintaan data untuk ayat selanjutnya
+            console.log(nextSurahId, nextAyatNumber);
             const { data } = await fetchData(nextSurahId, nextAyatNumber);
 
             // Lakukan apa pun yang perlu Anda lakukan dengan data ayat selanjutnya di sini
