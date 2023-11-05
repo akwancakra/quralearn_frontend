@@ -5,12 +5,10 @@ import "react-loading-skeleton/dist/skeleton.css";
 import axios from "axios";
 
 // LOCAL COMPS
-import HelpModal from "../../components/modals/HelpModal";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import CustomOverlay from "../../components/CustomOverlay";
 import surahList from "../../assets/json/L_surahList.json";
-import HelpButton from "../../components/HelpButton";
 import { apiQuranAPi } from "../../env";
 import ShareModal from "../../components/modals/ShareModal";
 
@@ -22,7 +20,6 @@ export default function BacaQuranDetil() {
     const [isPlaying, setIsPlaying] = useState(false);
     const [isProcess, setisProcess] = useState(false);
 
-    const [modalVisible, setModalVisible] = useState(false);
     const [modalShareVisible, setModalShareVisible] = useState(false);
 
     const [ayatData, setAyatData] = useState(null);
@@ -47,14 +44,6 @@ export default function BacaQuranDetil() {
 
     const hideShareModal = () => {
         setModalShareVisible(false);
-    };
-
-    const showModal = () => {
-        setModalVisible(true);
-    };
-
-    const hideModal = () => {
-        setModalVisible(false);
     };
 
     const nextAndPrevAyat = () => {
@@ -247,9 +236,6 @@ export default function BacaQuranDetil() {
         <>
             <CustomOverlay visible={isProcess || isLoading} />
             <Navbar />
-
-            {/* HELP BUTTON */}
-            <HelpButton {...{ isErrorFetch, showHelpModal: showModal }} />
 
             <span id="container">
                 <section className="bg-primary-green relative dark:bg-green-600">
@@ -576,10 +562,6 @@ export default function BacaQuranDetil() {
                     </button>
                 </div>
             )} */}
-
-            {modalVisible && (
-                <HelpModal {...{ hideModal, type: "BACA_QURAN" }} />
-            )}
 
             {modalShareVisible && (
                 <ShareModal
