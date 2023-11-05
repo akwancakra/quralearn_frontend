@@ -209,14 +209,16 @@ export default function BacaQuranMulai() {
     };
 
     const checkBookmarked = (ayat) => {
-        // const getData =
-        //     bacaHistory?.find(
-        //         (item) => item.number.inQuran === ayat.number.inQuran
-        //     ) || {};
-        // if (getData?.number?.inQuran) {
-        //     return true;
-        // }
-        // return false;
+        if (bacaHistory || bacaHistory?.length > 0) {
+            const getData =
+                bacaHistory.find(
+                    (item) => item.number.inQuran === ayat.number.inQuran
+                ) || {};
+            if (getData?.number?.inQuran) {
+                return true;
+            }
+        }
+        return false;
     };
 
     // const togglePause = () => {
