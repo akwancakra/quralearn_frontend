@@ -122,6 +122,6 @@
     }
     @font-face {
         font-family: "Surahnames";
-        src: url("/src/assets/fonts/surah-names.ttf") format("truetype");
+        src: url("/src/assets/fonts/surah_names.woff2") format("woff2");
     }
 }

@@ -128,9 +128,16 @@ export default function BacaQuran() {
                                         <p className="font-poppins font-semibold">
                                             {ayat.name.transliteration.id}
                                         </p>
-                                        <p className="font-poppins text-sm">
-                                            Ayat {ayat.number.inSurah}
-                                        </p>
+                                        <div className="p-2 bg-gray-600 mt-3 text-center">
+                                            <p className="font-surahnames text-3xl">
+                                                {ayat.numberSurah
+                                                    .toString()
+                                                    .padStart(3, "0")}
+                                            </p>
+                                            <p className="font-poppins text-sm">
+                                                Ayat {ayat.number.inSurah}
+                                            </p>
+                                        </div>
                                     </Link>
                                 </SplideSlide>
                             ))}
