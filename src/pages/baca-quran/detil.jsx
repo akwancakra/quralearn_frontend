@@ -143,6 +143,7 @@ export default function BacaQuranDetil() {
     useEffect(() => {
         document.title = `Baca quran | QuraLearn`;
 
+        setIsPlaying(false);
         setisProcess(true);
         async function fetchData() {
             try {
@@ -184,20 +185,9 @@ export default function BacaQuranDetil() {
     useEffect(() => {
         if (currentData?.number) {
             nextAndPrevAyat();
+            setAudioUrl(currentData?.audio?.primary);
         }
     }, [currentData]);
-
-    // useEffect(() => {
-    //     async function fetchData() {
-    //         await initializeNextAyat();
-    //         if (audioRef.current) {
-    //             audioRef.current.pause();
-    //             audioRef.current.currentTime = 0;
-    //         }
-    //     }
-
-    //     fetchData();
-    // }, [currentAyat]);
 
     return (
         <>
@@ -293,10 +283,14 @@ export default function BacaQuranDetil() {
                             <Skeleton className="w-36 h-8 mb-3" />
                         </div>
                     ) : (
-                        <div className="flex justify-center mb-3">
+                        <div className="flex justify-center mb-3 z-40 sticky top-4">
                             <div className="tabs tabs-boxed">
                                 <Link
-                                    className="tab hover:tab-active"
+                                    className={`tab ${
+                                        !prevAyat?.surahId
+                                            ? ""
+                                            : "text-gray-600 dark:text-gray-300 hover:tab-active"
+                                    }`}
                                     to={
                                         prevAyat?.surahId &&
                                         `/baca-quran/${prevAyat?.surahId}/${prevAyat?.ayatId}`
@@ -335,7 +329,11 @@ export default function BacaQuranDetil() {
                                 </Link>
 
                                 <Link
-                                    className="tab hover:tab-active"
+                                    className={`tab ${
+                                        !nextAyat?.surahId
+                                            ? ""
+                                            : "text-gray-600 dark:text-gray-300 hover:tab-active"
+                                    }`}
                                     to={
                                         nextAyat?.surahId &&
                                         `/baca-quran/${nextAyat?.surahId}/${nextAyat?.ayatId}`
@@ -387,6 +385,45 @@ export default function BacaQuranDetil() {
                         !isErrorFetch ? (
                             <div className="py-5 px-3">
                                 <div className="flex gap-1 justify-end">
+                                    <button
+                                        className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
+                                        type="button"
+                                        onClick={
+                                            isPlaying ? stopSound : handlePlay
+                                        }
+                                    >
+                                        {isPlaying ? (
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth={1.5}
+                                                stroke="currentColor"
+                                                className="w-5 h-5 dark:text-gray-300"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M15.75 5.25v13.5m-7.5-13.5v13.5"
+                                                />
+                                            </svg>
+                                        ) : (
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth={1.5}
+                                                stroke="currentColor"
+                                                className="w-5 h-5 dark:text-gray-300"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"
+                                                />
+                                            </svg>
+                                        )}
+                                    </button>
                                     <button
                                         className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
                                         type="button"

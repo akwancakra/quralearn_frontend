@@ -65,7 +65,7 @@ export default function MulaiSambung({
             nextSurahHandler({ correct, attempts: recordCount });
 
             const nextUnfinishedAyat = getNextRandomAyat();
-            console.log("=====================", nextUnfinishedAyat);
+            // console.log("=====================", nextUnfinishedAyat);
 
             if (nextUnfinishedAyat) {
                 setCurrentAyat(nextUnfinishedAyat);

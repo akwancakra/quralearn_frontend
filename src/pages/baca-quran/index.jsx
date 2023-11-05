@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "react-loading-skeleton/dist/skeleton.css";
 import Select from "react-select";
@@ -45,8 +45,6 @@ const customStyles = {
 };
 
 export default function BacaQuran() {
-    const [visibleSurahCount, setVisibleSurahCount] = useState(12);
-
     const navigate = useNavigate();
 
     const options = surahLists.map((surah) => {
@@ -61,11 +59,6 @@ export default function BacaQuran() {
                 " ayat",
         };
     });
-
-    const showMoreSurahs = () => {
-        // Tambah 15 surah pada setiap klik "Lihat Lainnya"
-        setVisibleSurahCount((prevCount) => prevCount + 12);
-    };
 
     useEffect(() => {
         document.title = "Baca Qur'an | QuraLearn";
@@ -102,7 +95,7 @@ export default function BacaQuran() {
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mb-5">
-                    {surahLists.slice(0, visibleSurahCount).map((surah) => (
+                    {surahLists.map((surah) => (
                         <Link
                             key={surah.surahId}
                             id={surah.surahId}
@@ -121,17 +114,6 @@ export default function BacaQuran() {
                             </label>
                         </Link>
                     ))}
-                </div>
-                <div className="flex justify-center gap-2">
-                    {visibleSurahCount <= 114 && (
-                        <button
-                            className={`btnbg-primary-ulgreen text-primary hover:bg-primary-lgreen dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:border-gray-400 py-2 px-3 h-fit min-h-fit text-sm`}
-                            onClick={showMoreSurahs}
-                            type="button"
-                        >
-                            Tampilkan lebih
-                        </button>
-                    )}
                 </div>
             </section>
 

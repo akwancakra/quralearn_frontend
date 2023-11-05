@@ -6,12 +6,10 @@ import { Element } from "react-scroll";
 import axios from "axios";
 
 // LOCAL COMPS
-import HelpModal from "../../components/modals/HelpModal";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import CustomOverlay from "../../components/CustomOverlay";
 import surahList from "../../assets/json/L_surahList.json";
-import HelpButton from "../../components/HelpButton";
 import { apiQuranAPi } from "../../env";
 import InfoSurahModal from "../../components/modals/InfoSurahModal";
 
@@ -23,28 +21,18 @@ export default function BacaQuranMulai() {
     const [isPlaying, setIsPlaying] = useState(false);
     const [isProcess, setisProcess] = useState(false);
 
-    const [modalVisible, setModalVisible] = useState(false);
     const [modalSurahVisible, setModalSurahVisible] = useState(false);
 
     const [prevSurah, setPrevSurah] = useState(null);
     const [nextSurah, setNextSurah] = useState(null);
     const [currentData, setCurrentData] = useState(null);
 
-    const [audioUrl, setAudioUrl] = useState("");
-    const [oldAudioIndex, setOldAudioIndex] = useState(null);
+    const [oldAudioIndex, setOldAudioIndex] = useState(0);
 
     const audioRef = useRef(new Audio());
     const navigate = useNavigate();
 
     const { id } = useParams();
-
-    const showModal = () => {
-        setModalVisible(true);
-    };
-
-    const hideModal = () => {
-        setModalVisible(false);
-    };
 
     const showSurahModal = () => {
         setModalSurahVisible(true);
@@ -81,41 +69,38 @@ export default function BacaQuranMulai() {
     // ========================
     const playAudio = () => {
         if (currentData?.verses) {
-            let currentIndex = 0;
+            let currentIndex = oldAudioIndex;
 
             const playNextAudio = () => {
+                console.log(currentIndex, currentData.verses.length);
                 if (currentIndex < currentData.verses.length) {
                     if (!audioRef.current.src) {
                         const audioUrl =
                             currentData.verses[currentIndex].audio.primary;
-
-                        // Hentikan event handler sebelumnya jika ada
-                        audioRef.current.onended = null;
-
-                        audioRef.current.onended = () => {
-                            currentIndex++;
-                            playNextAudio(); // Jika masih ada ayat berikutnya, mainkan audio berikutnya
-                        };
-
-                        audioRef.current.src = audioUrl; // Set src ke audio berikutnya
+                        audioRef.current.src = audioUrl;
                     }
 
-                    audioRef.current.play().then(() => {
-                        setIsPlaying(true);
-                    });
+                    setTimeout(() => {
+                        audioRef.current.play();
+                        audioRef.current.onended = () => {
+                            currentIndex++;
+                            setOldAudioIndex(currentIndex);
+                            if (currentIndex < currentData.verses.length) {
+                                const audioUrl =
+                                    currentData.verses[currentIndex].audio
+                                        .primary;
+                                audioRef.current.src = audioUrl;
+                            }
 
-                    audioRef.current.onended = () => {
-                        const audioUrl =
-                            currentData.verses[currentIndex].audio.primary;
-                        audioRef.current.src = audioUrl; // Set src ke audio berikutnya
-
-                        currentIndex++;
-                        playNextAudio(); // Jika masih ada ayat berikutnya, mainkan audio berikutnya
-                    };
+                            playNextAudio(); // Jika masih ada ayat berikutnya, mainkan audio berikutnya
+                        };
+                    }, 500);
                 } else {
                     // Tidak ada ayat berikutnya, hentikan pemutaran
                     const audioUrl = currentData.verses[0].audio.primary;
-                    audioRef.current.src = audioUrl; // Set src ke audio berikutnya
+                    audioRef.current.src = audioUrl;
+                    audioRef.current.pause();
+                    setOldAudioIndex(0);
                     setIsPlaying(false);
                 }
             };
@@ -128,27 +113,8 @@ export default function BacaQuranMulai() {
         }
     };
 
-    const playAudios = () => {
-        currentData?.verses;
-
-        if (!audioRef.current) {
-            if (audioRef.current) {
-                audioRef.current.pause();
-                audioRef.current.currentTime = 0;
-            }
-
-            audioRef.current = new Audio(audioUrl);
-        }
-
-        setTimeout(() => {
-            audioRef.current.play();
-            audioRef.current.onended = () => {
-                setIsPlaying(false);
-            };
-        }, 500); // Delay 0.5 detik sebelum memulai pemutaran audio
-    };
-
     const handlePlay = () => {
+        console.log(currentData?.verses);
         if (audioRef.current && isPlaying) {
             audioRef.current.pause();
             setIsPlaying(false);
@@ -175,6 +141,29 @@ export default function BacaQuranMulai() {
             if (targetElement) {
                 targetElement.scrollIntoView({ behavior: "smooth" });
             }
+        }
+    };
+
+    // BUAT GANTI ID
+    const updateHashForVisibleElement = () => {
+        const elements = document.querySelectorAll(".ayat-block"); // Ganti dengan selektor yang sesuai
+        const currentScroll = window.scrollY;
+
+        let visibleElement = null;
+
+        elements.forEach((element) => {
+            const elementTop = element.offsetTop;
+            const elementBottom = elementTop + element.clientHeight;
+
+            if (currentScroll >= elementTop && currentScroll < elementBottom) {
+                visibleElement = element;
+                return;
+            }
+        });
+
+        if (visibleElement) {
+            const elementId = visibleElement.id;
+            window.location.hash = `#${elementId}`;
         }
     };
 
@@ -226,6 +215,7 @@ export default function BacaQuranMulai() {
     useEffect(() => {
         document.title = `Baca quran | QuraLearn`;
 
+        window.scrollTo(0, 0);
         setisProcess(true);
         async function fetchData() {
             try {
@@ -271,25 +261,13 @@ export default function BacaQuranMulai() {
         }
     }, [currentData]);
 
-    // useEffect(() => {
-    //     async function fetchData() {
-    //         await initializeNextAyat();
-    //         if (audioRef.current) {
-    //             audioRef.current.pause();
-    //             audioRef.current.currentTime = 0;
-    //         }
-    //     }
-
-    //     fetchData();
-    // }, [currentAyat]);
+    // Event listener untuk mengikuti perubahan scroll
+    // window.addEventListener("scroll", updateHashForVisibleElement);
 
     return (
         <>
             <CustomOverlay visible={isProcess || isLoading} />
             <Navbar />
-
-            {/* HELP BUTTON */}
-            <HelpButton {...{ isErrorFetch, showHelpModal: showModal }} />
 
             <span id="container">
                 <section className="bg-primary-green relative dark:bg-green-600">
@@ -348,10 +326,14 @@ export default function BacaQuranMulai() {
                             <Skeleton className="w-36 h-8 mb-3" />
                         </div>
                     ) : (
-                        <div className="flex justify-center mb-3">
+                        <div className="flex justify-center mb-3 z-40 sticky top-4">
                             <div className="tabs tabs-boxed">
                                 <Link
-                                    className="tab text-gray-600 dark:text-gray-300 hover:tab-active"
+                                    className={`tab ${
+                                        !prevSurah?.surahId
+                                            ? ""
+                                            : "text-gray-600 dark:text-gray-300 hover:tab-active"
+                                    }`}
                                     to={
                                         prevSurah?.surahId &&
                                         `/baca-quran/${prevSurah?.surahId}`
@@ -377,7 +359,11 @@ export default function BacaQuranMulai() {
                                     </p>
                                 </Link>
                                 <Link
-                                    className="tab text-gray-600 dark:text-gray-300 hover:tab-active"
+                                    className={`tab ${
+                                        !nextSurah?.surahId
+                                            ? ""
+                                            : "text-gray-600 dark:text-gray-300 hover:tab-active"
+                                    }`}
                                     to={
                                         nextSurah?.surahId &&
                                         `/baca-quran/${nextSurah?.surahId}`
@@ -506,7 +492,7 @@ export default function BacaQuranMulai() {
                                     id={`${item?.number?.inSurah}`}
                                     name={`${item?.number?.inSurah}`}
                                     key={index}
-                                    className={`py-5 px-3 ${
+                                    className={`ayat-block py-5 px-3 ${
                                         index % 2 !== 0 &&
                                         "bg-gray-100 dark:bg-gray-700"
                                     }`}
@@ -600,10 +586,6 @@ export default function BacaQuranMulai() {
                     </button>
                 </div>
             )} */}
-
-            {modalVisible && (
-                <HelpModal {...{ hideModal, type: "BACA_QURAN" }} />
-            )}
 
             {modalSurahVisible && (
                 <InfoSurahModal
