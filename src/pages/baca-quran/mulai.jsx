@@ -85,7 +85,6 @@ export default function BacaQuranMulai() {
             let currentIndex = oldAudioIndex;
 
             const playNextAudio = () => {
-                console.log(currentIndex, currentData.verses.length);
                 if (currentIndex < currentData.verses.length) {
                     if (!audioRef.current.src) {
                         const audioUrl =
@@ -127,7 +126,6 @@ export default function BacaQuranMulai() {
     };
 
     const handlePlay = () => {
-        console.log(currentData?.verses);
         if (audioRef.current && isPlaying) {
             audioRef.current.pause();
             setIsPlaying(false);
@@ -215,7 +213,7 @@ export default function BacaQuranMulai() {
 
     const checkBookmarked = (ayat) => {
         const getData =
-            bacaHistory.find(
+            bacaHistory?.find(
                 (item) => item.number.inQuran === ayat.number.inQuran
             ) || {};
 
