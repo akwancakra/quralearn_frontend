@@ -351,8 +351,8 @@ export default function BacaQuranDetil() {
                                             d="M15.75 19.5L8.25 12l7.5-7.5"
                                         />
                                     </svg>
-                                    {prevAyat ? (
-                                        <p className="hidden sm:me-5">
+                                    {prevAyat?.name ? (
+                                        <p className="hidden sm:block sm:me-5">
                                             {"Ayat " +
                                                 prevAyat?.ayatId +
                                                 " - " +
