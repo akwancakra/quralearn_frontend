@@ -120,10 +120,10 @@ export default function BacaQuran() {
                                     >
                                         <div>
                                             <div className="flex justify-between items-center gap-2 mb-3">
-                                                <span className="font-poppins text-sm text-gray-400 dark:text-gray-400">
+                                                <span className="break-words max-w-[80%] font-poppins text-sm text-gray-400 dark:text-gray-400">
                                                     {ayat.name.translation.id}
                                                 </span>
-                                                <span className="font-poppins text-sm text-gray-400 dark:text-gray-400">
+                                                <span className="font-poppins max-w-[20%] text-sm text-gray-400 dark:text-gray-400">
                                                     {ayat.numberSurah}
                                                 </span>
                                             </div>
@@ -131,7 +131,7 @@ export default function BacaQuran() {
                                                 {ayat.name.transliteration.id}
                                             </p>
                                         </div>
-                                        <div className="p-2 mt-3 text-center bg-gray-200 transition-all dark:bg-gray-600 group-hover:bg-green-100 group-hover:dark:bg-green-700">
+                                        <div className="p-2 mt-3 text-center bg-gray-200 transition-all dark:bg-gray-600 group-hover:bg-green-100 group-hover:dark:bg-green-600">
                                             <p className="font-surahnames text-2xl sm:text-3xl">
                                                 {ayat.numberSurah
                                                     .toString()
