@@ -366,7 +366,7 @@ export default function BacaQuranMulai() {
                             <Skeleton className="w-36 h-8 mb-3" />
                         </div>
                     ) : (
-                        <div className="flex justify-center mb-3 z-40 sticky top-4">
+                        <div className="flex justify-center mb-3 sticky top-4 z-[9]">
                             <div className="tabs tabs-boxed">
                                 <Link
                                     className={`tab ${

@@ -10,6 +10,7 @@ export default {
       sans: ['Inter', 'sans-serif'],
       'poppins': ['Poppins', 'sans-serif'],
       'uthman': ['Uthman', 'sans-serif'],
+      'surahnames': ['Surahnames', 'sans-serif'],
       // 'noorehidayat': ['Noorehidayat', 'sans-serif'],
     },
     extend: {

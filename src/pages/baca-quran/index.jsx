@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "react-loading-skeleton/dist/skeleton.css";
 import Select from "react-select";
+import { Splide, SplideSlide } from "@splidejs/react-splide";
+import "@splidejs/react-splide/css";
 
 // LOCAL ASSETS
 import Footer from "../../components/Footer";
@@ -42,6 +44,27 @@ const customStyles = {
             color: "#000",
         },
     }),
+};
+
+const settings = {
+    // type: "",
+    width: "100%",
+    gap: ".5rem",
+    perPage: 6,
+    rewind: false,
+    arrows: false,
+    pagination: false,
+    breakpoints: {
+        1024: {
+            perPage: 5,
+        },
+        768: {
+            perPage: 4,
+        },
+        640: {
+            perPage: 2,
+        },
+    },
 };
 
 export default function BacaQuran() {
@@ -85,30 +108,33 @@ export default function BacaQuran() {
                             Penanda
                         </p>
 
-                        <div className="grid grid-cols-6 gap-2">
+                        <Splide options={settings}>
                             {bacaHistory.map((ayat, index) => (
-                                <Link
-                                    className="p-2 border rounded-md w-full border-gray-300 dark:border-gray-500 hover:border-primary-green dark:hover:border-green-400"
-                                    to={`/baca-quran/${ayat.numberSurah}/${ayat.number.inSurah}`}
+                                <SplideSlide
                                     key={index}
+                                    className="p-2 border rounded-md w-full border-gray-300 dark:border-gray-500 hover:border-primary-green dark:hover:border-green-400"
                                 >
-                                    <div className="flex justify-between items-center gap-2 mb-3">
-                                        <span className="font-poppins font-semibold text-sm text-gray-600 dark:text-gray-400">
-                                            {ayat.name.translation.id}
-                                        </span>
-                                        <span className="font-poppins font-semibold text-sm text-gray-600 dark:text-gray-400">
-                                            {ayat.numberSurah}
-                                        </span>
-                                    </div>
-                                    <p className="font-poppins font-semibold">
-                                        {ayat.name.transliteration.id}
-                                    </p>
-                                    <p className="font-poppins text-sm">
-                                        Ayat {ayat.number.inSurah}
-                                    </p>
-                                </Link>
+                                    <Link
+                                        to={`/baca-quran/${ayat.numberSurah}/${ayat.number.inSurah}`}
+                                    >
+                                        <div className="flex justify-between items-center gap-2 mb-3">
+                                            <span className="font-poppins font-semibold text-sm text-gray-600 dark:text-gray-400">
+                                                {ayat.name.translation.id}
+                                            </span>
+                                            <span className="font-poppins font-semibold text-sm text-gray-600 dark:text-gray-400">
+                                                {ayat.numberSurah}
+                                            </span>
+                                        </div>
+                                        <p className="font-poppins font-semibold">
+                                            {ayat.name.transliteration.id}
+                                        </p>
+                                        <p className="font-poppins text-sm">
+                                            Ayat {ayat.number.inSurah}
+                                        </p>
+                                    </Link>
+                                </SplideSlide>
                             ))}
-                        </div>
+                        </Splide>
                     </div>
                 )}
 
