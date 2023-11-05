@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/react";
 import { useReactiveVar } from "@apollo/client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { Toaster } from "sonner";
 import { SkeletonTheme } from "react-loading-skeleton";
@@ -9,8 +9,8 @@ import "regenerator-runtime/runtime";
 // import * as Middleware from "./middleware/App";
 // import { useReactiveVar } from "@apollo/client";
 import { themeVar } from "./assets/js/themeState";
-import { apiBackendUrl } from "./env";
-import { ngrokVisitVar } from "./assets/js/ngrokVisitState";
+// import { apiBackendUrl } from "./env";
+// import { ngrokVisitVar } from "./assets/js/ngrokVisitState";
 
 // LOCAL PAGES
 import LandingPage from "./pages";
@@ -31,7 +31,7 @@ import QotdCreate from "./pages/qotd/create";
 import Login from "./pages/login";
 import Register from "./pages/register";
 import NotFound from "./pages/notfound";
-import VisitModal from "./components/modals/VisitModal";
+// import VisitModal from "./components/modals/VisitModal";
 import NotAuthenticated from "./middleware/NotAuthenticated";
 import Accessible from "./middleware/Accessible";
 import Disclaimer from "./pages/disclaimer";
@@ -76,32 +76,32 @@ import BacaQuranDetil from "./pages/baca-quran/detil";
 // );
 
 const App = () => {
-    const [showVisitModal, setShowVisitModal] = useState(false);
+    // const [showVisitModal, setShowVisitModal] = useState(false);
 
     const theme = useReactiveVar(themeVar);
-    const ngrokVisit = useReactiveVar(ngrokVisitVar);
+    // const ngrokVisit = useReactiveVar(ngrokVisitVar);
 
-    const showModal = () => {
-        setShowVisitModal(true);
-    };
+    // const showModal = () => {
+    //     setShowVisitModal(true);
+    // };
 
-    const hideModal = () => {
-        setShowVisitModal(false);
-    };
+    // const hideModal = () => {
+    //     setShowVisitModal(false);
+    // };
 
-    const visitHanlder = () => {
-        localStorage.setItem(
-            "ngrokVisit",
-            JSON.stringify({ visited: true, url: apiBackendUrl })
-        );
-        ngrokVisitVar({ visited: true, url: apiBackendUrl });
-    };
+    // const visitHanlder = () => {
+    //     localStorage.setItem(
+    //         "ngrokVisit",
+    //         JSON.stringify({ visited: true, url: apiBackendUrl })
+    //     );
+    //     ngrokVisitVar({ visited: true, url: apiBackendUrl });
+    // };
 
-    useEffect(() => {
-        if (apiBackendUrl != ngrokVisit?.url || !ngrokVisit) {
-            showModal(); // Tampilkan modal jika kondisi terpenuhi
-        }
-    }, [ngrokVisit]);
+    // useEffect(() => {
+    //     if (apiBackendUrl != ngrokVisit?.url || !ngrokVisit) {
+    //         showModal(); // Tampilkan modal jika kondisi terpenuhi
+    //     }
+    // }, [ngrokVisit]);
 
     useEffect(() => {
         const prefersDarkTheme =
@@ -249,12 +249,12 @@ const App = () => {
                         ></Route>
                     </Routes>
 
-                    {showVisitModal && (
+                    {/* {showVisitModal && (
                         <VisitModal
                             hideModal={hideModal}
                             visitHanlder={visitHanlder}
                         />
-                    )}
+                    )} */}
                     {/* </Suspense> */}
                 </Router>
             </SkeletonTheme>
