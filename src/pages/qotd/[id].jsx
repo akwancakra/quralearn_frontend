@@ -436,28 +436,37 @@ export default function Card() {
                             <p className="text-white text-center font-semibold font-poppins text-xl mb-2">
                                 Reaksi
                             </p>
-                            <div className="flex gap-3">
-                                <ImageAnimated
-                                    {...{
-                                        image: react1,
-                                    }}
-                                />
-                                <ImageAnimated
-                                    {...{
-                                        image: react2,
-                                    }}
-                                />
-                                <ImageAnimated
-                                    {...{
-                                        image: react3,
-                                    }}
-                                />
-                                <ImageAnimated
-                                    {...{
-                                        image: react4,
-                                    }}
-                                />
-                            </div>
+                            {isLoading ? (
+                                <div className="grid grid-cols-4 gap-2 justify-center items-center">
+                                    <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
+                                    <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
+                                    <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
+                                    <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
+                                </div>
+                            ) : (
+                                <div className="flex gap-3">
+                                    <ImageAnimated
+                                        {...{
+                                            image: react1,
+                                        }}
+                                    />
+                                    <ImageAnimated
+                                        {...{
+                                            image: react2,
+                                        }}
+                                    />
+                                    <ImageAnimated
+                                        {...{
+                                            image: react3,
+                                        }}
+                                    />
+                                    <ImageAnimated
+                                        {...{
+                                            image: react4,
+                                        }}
+                                    />
+                                </div>
+                            )}
                         </div>
                     </div>
                     <div className="flex justify-between gap-2 pb-5 text-white">
