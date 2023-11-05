@@ -366,7 +366,7 @@ export default function BacaQuranDetil() {
                                         />
                                     </svg>
                                     {prevAyat ? (
-                                        <p className="hidden sm:block sm:me-5">
+                                        <p className="hidden sm:me-5">
                                             {"Ayat " +
                                                 prevAyat?.ayatId +
                                                 " - " +
@@ -440,7 +440,7 @@ export default function BacaQuranDetil() {
                             <div className="py-5 px-3">
                                 <div className="flex gap-1 justify-end">
                                     <button
-                                        className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
+                                        className="btn py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
                                         type="button"
                                         onClick={
                                             isPlaying ? stopSound : handlePlay
@@ -479,7 +479,7 @@ export default function BacaQuranDetil() {
                                         )}
                                     </button>
                                     <button
-                                        className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
+                                        className="btn py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400"
                                         type="button"
                                         onClick={() => saveToBookmark()}
                                     >
@@ -503,7 +503,7 @@ export default function BacaQuranDetil() {
                                         </svg>
                                     </button>
                                     <button
-                                        className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
+                                        className="btn py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400"
                                         type="button"
                                         onClick={showShareModal}
                                     >
