@@ -201,6 +201,7 @@ export default function BacaQuranMulai() {
             numberSurah: currentData.number,
             revelation: currentData.revelation,
         };
+
         if (getExistedAyatIndex === -1) {
             bookmark.push(newAyat);
         } else {
