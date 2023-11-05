@@ -27,7 +27,7 @@ const customStylesAyat = {
 };
 
 export default function MenghafalQuranMulai() {
-    const [isFinished, setIsFinished] = useState(false);
+    // const [isFinished, setIsFinished] = useState(false);
     const [isReady, setIsReady] = useState(false);
     const [isProcess, setIsProcess] = useState(false);
 
@@ -126,7 +126,7 @@ export default function MenghafalQuranMulai() {
                     navigate("/menghafal-quran/hasil", {
                         state: { accessible: true },
                     });
-                    setIsFinished(true);
+                    // setIsFinished(true);
                 }
             }
         } else if (!nextUnfinishedAyat && selectedDatas?.type == "surah") {
@@ -158,7 +158,7 @@ export default function MenghafalQuranMulai() {
                 navigate("/menghafal-quran/hasil", {
                     state: { accessible: true },
                 });
-                setIsFinished(true);
+                // setIsFinished(true);
             }
         } else {
             const updatedData = selectedDatas?.data.map((juzGroup) =>
@@ -359,7 +359,7 @@ export default function MenghafalQuranMulai() {
                     setCurrentJuzId(parseInt(nextUnfinishedJuz.id));
                 } else {
                     // JIKA SEMUA SURAH/JUZ TELAH SELESAI
-                    setIsFinished(true);
+                    // setIsFinished(true);
                     console.log("Semua data telah selesai.");
                 }
             }
@@ -451,9 +451,11 @@ export default function MenghafalQuranMulai() {
                 </div>
             </section>
 
-            {isFinished ? (
+            {/* isFinished ? (
                 <p className="text-center">Selesai semua coy</p>
-            ) : isReady ? (
+            ) :  */}
+
+            {isReady ? (
                 <MulaiMenghafal
                     {...{
                         currentData,

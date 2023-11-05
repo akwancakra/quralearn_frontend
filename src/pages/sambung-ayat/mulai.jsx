@@ -108,7 +108,7 @@ const customStylesMetode = {
 };
 
 export default function SambungAyatMulai() {
-    const [isFinished, setIsFinished] = useState(false);
+    // const [isFinished, setIsFinished] = useState(false);
     const [isReady, setIsReady] = useState(false);
     const [isProcess, setIsProcess] = useState(false);
 
@@ -175,7 +175,7 @@ export default function SambungAyatMulai() {
             } else {
                 // JIKA GADAPET DATA YANG BELUM SELESAI MAKA
                 selectedDatas.quizEnd = formattedDate;
-                setIsFinished(true);
+                // setIsFinished(true);
                 navigate("/sambung-ayat/hasil", {
                     state: { accessible: true },
                 });
@@ -209,7 +209,7 @@ export default function SambungAyatMulai() {
             } else {
                 // JIKA GADAPET DATA YANG BELUM SELESAI MAKA
                 selectedDatas.quizEnd = formattedDate;
-                setIsFinished(true);
+                // setIsFinished(true);
                 navigate("/sambung-ayat/hasil", {
                     state: { accessible: true },
                 });
@@ -451,7 +451,7 @@ export default function SambungAyatMulai() {
                 setCurrentJuzId(parseInt(nextUnfinishedJuz.juzId));
             } else {
                 // JIKA SEMUA SURAH/JUZ TELAH SELESAI
-                setIsFinished(true);
+                // setIsFinished(true);
                 console.log("Semua data telah selesai.");
             }
         }
@@ -548,9 +548,11 @@ export default function SambungAyatMulai() {
                 </div>
             </section>
 
-            {isFinished ? (
+            {/* isFinished ? (
                 <p className="text-center">Selesai semua coy</p>
-            ) : isReady ? (
+            ) :  */}
+
+            {isReady ? (
                 <MulaiSambung
                     {...{
                         currentSurahId,
