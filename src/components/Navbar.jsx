@@ -141,7 +141,7 @@ export default function Navbar({ classAdds = "" }) {
                                     QuraLearn
                                 </Link>
                             </div>
-                            <div className="hidden sm:ml-6 sm:block">
+                            <div className="hidden md:ml-6 sm:ml-4 sm:block">
                                 <div className="flex space-x-4">
                                     {/* Current: "bg-gray-900 text-white", Default: "text-gray-300 hover:bg-gray-700 hover:text-white" */}
                                     <Link
@@ -150,11 +150,12 @@ export default function Navbar({ classAdds = "" }) {
                                     >
                                         Beranda
                                     </Link>
-                                    {/* <a
-                                        href="#"
-                                        class="text-gray-700 rounded-md px-3 py-2 text-sm font-medium transition-all ease-in-out hover:bg-gray-100"
-                                        >FItur</a
-                                    > */}
+                                    <Link
+                                        className="!ml-0 whitespace-nowrap text-gray-700 rounded-md px-3 py-2 text-sm font-medium transition-all ease-in-out hover:bg-gray-100 dark:hover:bg-base-100 dark:text-gray-400"
+                                        to="/baca-quran"
+                                    >
+                                        Baca quran
+                                    </Link>
                                     <div className="dropdown !ml-0 cursor-pointer">
                                         <div className="flex items-center w-full h-full">
                                             <label
@@ -190,11 +191,6 @@ export default function Navbar({ classAdds = "" }) {
                                             </li>
                                         </ul>
                                     </div>
-                                    {/* <a
-                                    href="#"
-                                    class="text-gray-700 rounded-md px-3 py-2 text-sm font-medium transition-all ease-in-out hover:bg-gray-100"
-                                    >Quoting</a
-                                > */}
                                     <div className="dropdown !ml-0 cursor-pointer">
                                         <div className="flex items-center w-full h-full">
                                             <label
@@ -209,9 +205,7 @@ export default function Navbar({ classAdds = "" }) {
                                             className="dropdown-content z-10 menu p-2 shadow-md bg-base-100 rounded-box w-52"
                                         >
                                             <li>
-                                                <Link to="/qotd">
-                                                    Quotes of the day
-                                                </Link>
+                                                <Link to="/qotd">Quotes</Link>
                                             </li>
                                             <li>
                                                 <Link to="/qotd/create">
@@ -387,6 +381,12 @@ export default function Navbar({ classAdds = "" }) {
                         >
                             Beranda
                         </Link>
+                        <Link
+                            className="text-gray-700 block rounded-md px-3 py-2 transition-all duration-75 ease-in-out text-sm hover:bg-gray-100 dark:hover:bg-base-200 dark:text-gray-400"
+                            to="/baca-quran"
+                        >
+                            Baca quran
+                        </Link>
                         {/* <a
                         href="#"
                         class="hover:bg-gray-700 hover:text-white block rounded-md px-3 py-2 text-sm"
@@ -442,7 +442,7 @@ export default function Navbar({ classAdds = "" }) {
                                     to="/qotd"
                                     className="hover:bg-gray-700 hover:text-white block rounded-md px-3 py-2 text-sm"
                                 >
-                                    Quotes of the day
+                                    Quotes
                                 </Link>
                                 <Link
                                     to="/qotd/create"

@@ -1,6 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { LazyLoadImage } from "react-lazy-load-image-component";
+import * as Yup from "yup";
+import { useFormik } from "formik";
+import axios from "axios";
 
 // IMAGES
 import Navbar from "../components/Navbar";
@@ -9,12 +12,76 @@ import backgroundCta from "../assets/images/quran-reading.jpg";
 import imgQuran from "../assets/images/quran-landing.jpg";
 import imgQuran2 from "../assets/images/quran-cta.jpg";
 import imgQuran3 from "../assets/images/quran-mothernchild.jpg";
+import comingSoon from "../assets/images/assets/coming_soon.png";
+import yrla from "../assets/images/assets/YYSN_yrla.jpg";
+import yqhi from "../assets/images/assets/YYSN_yqhi.png";
+import { apiBackendUrl } from "../env";
 // USER
 import avaDev1 from "../assets/images/user_dev 1.jpg";
 import avaDev2 from "../assets/images/user_dev 2.jpg";
 import avaDev3 from "../assets/images/user_dev 3.jpg";
 
+const validationSchema = Yup.object().shape({
+    email: Yup.string()
+        .email("Email harus sesuai!")
+        .required("Email wajib diisi!"),
+});
+
 export default function LandingPage() {
+    const [isLoading, setIsLoading] = useState(false);
+    const [message, setMessage] = useState(null);
+
+    const formik = useFormik({
+        initialValues: {
+            email: "",
+        },
+        validationSchema,
+        onSubmit: async (values) => {
+            setIsLoading(true);
+
+            try {
+                await axios
+                    .post(
+                        `${apiBackendUrl}/api/v1/miscellaneous/waiting_list`,
+                        {
+                            email: values.email,
+                        },
+                        {
+                            headers: {
+                                "Content-Type": "application/json",
+                                "ngrok-skip-browser-warning": true,
+                            },
+                        }
+                    )
+                    .then(() => {
+                        setMessage({
+                            info: true,
+                            msg: "Email berhasil didaftarkan!",
+                        }); // Set status jika berhasil
+                    })
+                    .catch((error) => {
+                        if (error.response && error.response.status === 409) {
+                            setMessage({
+                                info: false,
+                                msg: "Email sudah terdaftar!",
+                            }); // Set status jika email sudah terdaftar
+                        }
+                    })
+                    .finally(() => {
+                        setIsLoading(false);
+                    });
+            } catch (err) {
+                console.log(err);
+                setIsLoading(false);
+            }
+        },
+    });
+
+    const handleEmailChange = () => {
+        // Hapus pesan saat email berubah
+        setMessage(null);
+    };
+
     useEffect(() => {
         document.title = "Beranda | QuraLearn";
     }, []);
@@ -92,10 +159,58 @@ export default function LandingPage() {
                         Al-Qur&apos;an pengguna. Fitur ini sangat bermanfaat
                         bagi para penghafal Al-Qur&apos;an. Aplikasi kami juga
                         dilengkapi dengan fitur menarik seperti tebak surah, fun
-                        facts keislaman dan quote of the day. Kami membuat
-                        aplikasi ini dengan ridho dari Allah SWT, kami ingin
-                        membantu para penghafal Al-Qur&apos;an.
+                        facts keislaman dan quotes. Kami membuat aplikasi ini
+                        dengan ridho dari Allah SWT, kami ingin membantu para
+                        penghafal Al-Qur&apos;an.
                     </p>
+                </div>
+            </section>
+
+            <section className="container mx-auto mb-20 p-2 max-w-4xl">
+                <div className="text-center">
+                    <div className="mb-4 sm:mb-10">
+                        <h1 className="font-poppins font-semibold text-2xl md:text-4xl">
+                            Partner kami
+                        </h1>
+                        <h2>
+                            Kerja sama kami bangun agar membuat QuraLearn dapat
+                            terus berkembang dan dikembangkan
+                        </h2>
+                    </div>
+
+                    <div className="my-10">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="flex flex-col items-center justify-center">
+                                <LazyLoadImage
+                                    src={yrla}
+                                    alt="Coming soon features"
+                                    className="max-h-28 mb-3"
+                                />
+                                <Link
+                                    className="text-center font-poppins font-semibold text-lg"
+                                    target="_blank"
+                                    to="https://rahmatanlilalamin.or.id/"
+                                >
+                                    Yayasan Rahmatan Lil &apos;Alamin
+                                </Link>
+                            </div>
+                            <div className="divider my-2 sm:hidden"></div>
+                            <div className="flex flex-col items-center justify-center">
+                                <LazyLoadImage
+                                    src={yqhi}
+                                    alt="Coming soon features"
+                                    className="max-h-28 mb-3"
+                                />
+                                <Link
+                                    className="text-center font-poppins font-semibold text-lg"
+                                    target="_blank"
+                                    to="https://qolbuhasanah.org"
+                                >
+                                    Yayasan Qolbu Hasanah Indonesia
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -341,6 +456,133 @@ export default function LandingPage() {
             </section>
 
             <section className="container mx-auto mb-20 p-2 max-w-4xl">
+                <div className="text-center">
+                    <div className="mb-4 sm:mb-10">
+                        <h1 className="font-poppins font-semibold text-2xl md:text-4xl">
+                            Segera hadir
+                        </h1>
+                        <h2>
+                            Kami akan segera membuat aplikasi QuraLearn berbasis
+                            android & iOS
+                        </h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div className="flex justify-center items-center">
+                            <LazyLoadImage
+                                src={comingSoon}
+                                alt="Coming soon features"
+                                className="max-h-72 sm:max-h-none"
+                            />
+                        </div>
+                        <div className="text-start">
+                            <div className="mb-3">
+                                <h2 className="font-poppins font-bold text-xl mb-3">
+                                    Bergabung dalam Antrian Penunggu Aplikasi
+                                    QuraLearn
+                                </h2>
+                                <p>
+                                    Jangan lewatkan kesempatan untuk bergabung
+                                    dengan antrian penunggu kami. Dapatkan akses
+                                    eksklusif ke Aplikasi QuraLearn segera
+                                    setelah diluncurkan.
+                                </p>
+                            </div>
+                            <form onSubmit={formik.handleSubmit}>
+                                {message && !message?.info ? (
+                                    <div
+                                        className="px-4 py-3 w-full max-w-lg mb-3 mt-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-0 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
+                                        role="alert"
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            strokeWidth={1.5}
+                                            stroke="currentColor"
+                                            className="w-6 h-6"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                            />
+                                        </svg>
+                                        {message?.msg}
+                                    </div>
+                                ) : (
+                                    message &&
+                                    message?.info && (
+                                        <div
+                                            className="px-4 py-3 w-full max-w-lg mb-3 mt-5 text-sm text-green-800 rounded-lg bg-green-50 dark:bg-opacity-0 dark:text-green-300 ring-1 ring-green-400 flex items-center gap-1"
+                                            role="alert"
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth={1.5}
+                                                stroke="currentColor"
+                                                className="w-6 h-6"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
+                                                />
+                                            </svg>
+
+                                            {message?.msg}
+                                        </div>
+                                    )
+                                )}
+
+                                <div className="flex items-end gap-2">
+                                    <div className="form-control w-full">
+                                        <label className="label px-0">
+                                            <span className="label-text">
+                                                Alamat Email
+                                            </span>
+                                        </label>
+                                        <input
+                                            required
+                                            type="email"
+                                            name="email" // Atur name sesuai dengan nama properti di initialValues
+                                            placeholder="contoh@mail.com"
+                                            value={formik.values.email}
+                                            onChange={(e) => {
+                                                handleEmailChange(); // Panggil fungsi handleEmailChange saat email berubah
+                                                formik.handleChange(e); // Handle perubahan pada formik
+                                            }}
+                                            onBlur={formik.handleBlur}
+                                            className="input input-bordered w-full"
+                                        />
+                                    </div>
+                                    <button
+                                        type="submit"
+                                        className={`btn ${
+                                            isLoading
+                                                ? "btn-accent"
+                                                : "btn-primary"
+                                        }`}
+                                        disabled={isLoading}
+                                    >
+                                        Kirim
+                                    </button>
+                                </div>
+                                {formik.touched.email &&
+                                    formik.errors.email && (
+                                        <div className="text-sm text-error mt-2">
+                                            {formik.errors.email}
+                                        </div>
+                                    )}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section className="container mx-auto mb-20 p-2 max-w-4xl">
                 <div className="grid grid-cols-1 sm:grid-cols-2">
                     <div className="text-center mb-10 sm:text-start sm:mb-0">
                         <h1 className="font-poppins font-semibold text-2xl md:text-4xl">
@@ -348,7 +590,13 @@ export default function LandingPage() {
                         </h1>
                         <h2>
                             Tim kami yang berdedikasi dan berpengalaman siap
-                            membawa QuraLearn lebih baik untuk Anda.
+                            memberikan yang terbaik untuk Anda di QuraLearn.
+                        </h2>
+                        <br />
+                        <h2>
+                            Kami berkomitmen untuk menyediakan pengalaman
+                            pembelajaran yang unik dan bermanfaat, dan kami
+                            terus bekerja untuk meningkatkan layanan kami.
                         </h2>
                     </div>
 

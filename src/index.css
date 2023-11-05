@@ -19,6 +19,10 @@
         }
     }
 
+    html {
+        scroll-behavior: smooth;
+    }
+
     .animated-text {
         display: inline-block;
         font-size: 1.5rem;

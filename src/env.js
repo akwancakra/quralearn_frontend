@@ -1,4 +1,5 @@
 // https://48be-182-253-251-176.ngrok-free.app
+// http://quralearn.eastus.cloudapp.azure.com
 // http://localhost:8000
-export const apiBackendUrl = "https://48be-182-253-251-176.ngrok-free.app";
+export const apiBackendUrl = "http://quralearn.eastus.cloudapp.azure.com:8000";
 export const apiQuranAPi = "https://quralearn-quran-api.vercel.app";

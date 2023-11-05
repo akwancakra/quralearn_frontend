@@ -13,7 +13,7 @@ import backgroundCta from "../assets/images/aesthetic_bg.jpg";
 const validationSchema = Yup.object().shape({
     username: Yup.string()
         .required("Username wajib diisi")
-        .min(3, "Username harus terdiri dari minimal 5 karakter")
+        .min(3, "Username harus terdiri dari minimal 3 karakter")
         .max(20, "Username tidak boleh lebih dari 20 karakter"),
     password: Yup.string().required("Password wajib diisi"),
     // .min(8, "Password harus terdiri dari minimal 8 karakter"),

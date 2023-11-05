@@ -35,6 +35,9 @@ import VisitModal from "./components/modals/VisitModal";
 import NotAuthenticated from "./middleware/NotAuthenticated";
 import Accessible from "./middleware/Accessible";
 import Disclaimer from "./pages/disclaimer";
+import BacaQuran from "./pages/baca-quran";
+import BacaQuranMulai from "./pages/baca-quran/mulai";
+import BacaQuranDetil from "./pages/baca-quran/detil";
 
 // const pages = import.meta.glob("./pages/**/*.jsx", { eager: true });
 
@@ -142,6 +145,20 @@ const App = () => {
                             path="/disclaimer"
                             element={<Disclaimer />}
                         ></Route>
+
+                        <Route
+                            path="/baca-quran"
+                            element={<BacaQuran />}
+                        ></Route>
+                        <Route
+                            path="/baca-quran/:id"
+                            element={<BacaQuranMulai />}
+                        ></Route>
+                        <Route
+                            path="/baca-quran/:id/:ayat"
+                            element={<BacaQuranDetil />}
+                        ></Route>
+
                         <Route
                             path="/sambung-ayat"
                             element={<SambungAyat />}
@@ -164,6 +181,7 @@ const App = () => {
                                 />
                             }
                         ></Route>
+
                         <Route
                             path="/menghafal-quran"
                             element={<MenghafalQuran />}
@@ -186,6 +204,7 @@ const App = () => {
                                 />
                             }
                         ></Route>
+
                         <Route
                             path="/tebak-surah"
                             element={<TebakSurah />}
@@ -208,6 +227,7 @@ const App = () => {
                                 />
                             }
                         ></Route>
+
                         <Route path="/fun-facts" element={<FunFacts />}></Route>
                         <Route
                             path="/fun-facts/:id"
