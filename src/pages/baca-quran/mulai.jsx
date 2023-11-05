@@ -85,31 +85,38 @@ export default function BacaQuranMulai() {
 
             const playNextAudio = () => {
                 if (currentIndex < currentData.verses.length) {
-                    if (!audioRef?.current?.src) {
+                    if (!audioRef.current.src) {
                         const audioUrl =
                             currentData.verses[currentIndex].audio.primary;
-                        audioRef.current.src = audioUrl;
-                    }
 
-                    audioRef.current.onended = () => {
-                        currentIndex++;
-                        if (currentIndex < currentData.verses.length) {
-                            // Jika masih ada ayat berikutnya, mainkan audio berikutnya
-                            audioRef.current.src = ""; // Reset src agar audio bisa dimainkan lagi
-                            audioRef.current.load(); // Muat ulang audio
-                            audioRef.current.play();
-                        } else {
-                            // Tidak ada ayat berikutnya, hentikan pemutaran
-                            const audioUrl =
-                                currentData.verses[0].audio.primary;
-                            audioRef.current.src = audioUrl;
-                            setIsPlaying(false);
-                        }
-                    };
+                        // Hentikan event handler sebelumnya jika ada
+                        audioRef.current.onended = null;
+
+                        audioRef.current.onended = () => {
+                            currentIndex++;
+                            playNextAudio(); // Jika masih ada ayat berikutnya, mainkan audio berikutnya
+                        };
+
+                        audioRef.current.src = audioUrl; // Set src ke audio berikutnya
+                    }
 
                     audioRef.current.play().then(() => {
                         setIsPlaying(true);
                     });
+
+                    audioRef.current.onended = () => {
+                        const audioUrl =
+                            currentData.verses[currentIndex].audio.primary;
+                        audioRef.current.src = audioUrl; // Set src ke audio berikutnya
+
+                        currentIndex++;
+                        playNextAudio(); // Jika masih ada ayat berikutnya, mainkan audio berikutnya
+                    };
+                } else {
+                    // Tidak ada ayat berikutnya, hentikan pemutaran
+                    const audioUrl = currentData.verses[0].audio.primary;
+                    audioRef.current.src = audioUrl; // Set src ke audio berikutnya
+                    setIsPlaying(false);
                 }
             };
 
