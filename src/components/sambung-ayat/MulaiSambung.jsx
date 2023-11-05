@@ -218,7 +218,9 @@ export default function MulaiSambung({
 
         try {
             const formData = new FormData();
-            formData.append("sounds", audioBlob, "audio.wav");
+            formData.append("sounds", audioBlob, "audio.mp3");
+
+            console.log(audioBlob);
 
             const response = await axios.post(
                 `${apiBackendUrl}/api/v1/quran/recognizer`,
@@ -231,16 +233,19 @@ export default function MulaiSambung({
                 }
             );
 
+            console.log(response);
+
             if (response.status === 200) {
                 console.log("File audio berhasil terkirim");
                 setIsAnswered(true);
 
                 const nextAyat = await getNextAyatByCurrentAyat();
                 setCorrectAnswer(nextAyat);
-                console.log(nextAyat);
 
                 const text = response.data;
                 setAnswerText(text?.message);
+
+                console.log(nextAyat, text?.message);
 
                 const sim = stringSimilarity.compareTwoStrings(
                     text?.message,

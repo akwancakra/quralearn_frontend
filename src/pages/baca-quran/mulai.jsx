@@ -31,8 +31,9 @@ export default function BacaQuranMulai() {
     const [currentData, setCurrentData] = useState(null);
 
     const [audioUrl, setAudioUrl] = useState("");
+    const [oldAudioIndex, setOldAudioIndex] = useState(null);
 
-    const audioRef = useRef(null);
+    const audioRef = useRef(new Audio());
     const navigate = useNavigate();
 
     const { id } = useParams();
@@ -79,6 +80,50 @@ export default function BacaQuranMulai() {
     // PLAYING AUDIO
     // ========================
     const playAudio = () => {
+        if (currentData?.verses) {
+            let currentIndex = 0;
+
+            const playNextAudio = () => {
+                if (currentIndex < currentData.verses.length) {
+                    if (!audioRef?.current?.src) {
+                        const audioUrl =
+                            currentData.verses[currentIndex].audio.primary;
+                        audioRef.current.src = audioUrl;
+                    }
+
+                    audioRef.current.onended = () => {
+                        currentIndex++;
+                        if (currentIndex < currentData.verses.length) {
+                            // Jika masih ada ayat berikutnya, mainkan audio berikutnya
+                            audioRef.current.src = ""; // Reset src agar audio bisa dimainkan lagi
+                            audioRef.current.load(); // Muat ulang audio
+                            audioRef.current.play();
+                        } else {
+                            // Tidak ada ayat berikutnya, hentikan pemutaran
+                            const audioUrl =
+                                currentData.verses[0].audio.primary;
+                            audioRef.current.src = audioUrl;
+                            setIsPlaying(false);
+                        }
+                    };
+
+                    audioRef.current.play().then(() => {
+                        setIsPlaying(true);
+                    });
+                }
+            };
+
+            // Cek jika sedang memutar audio
+            if (!isPlaying) {
+                // Mulai pemutaran audio dari ayat pertama
+                playNextAudio();
+            }
+        }
+    };
+
+    const playAudios = () => {
+        currentData?.verses;
+
         if (!audioRef.current) {
             if (audioRef.current) {
                 audioRef.current.pause();
@@ -299,7 +344,7 @@ export default function BacaQuranMulai() {
                         <div className="flex justify-center mb-3">
                             <div className="tabs tabs-boxed">
                                 <Link
-                                    className="tab hover:tab-active"
+                                    className="tab text-gray-600 dark:text-gray-300 hover:tab-active"
                                     to={
                                         prevSurah?.surahId &&
                                         `/baca-quran/${prevSurah?.surahId}`
@@ -325,7 +370,7 @@ export default function BacaQuranMulai() {
                                     </p>
                                 </Link>
                                 <Link
-                                    className="tab hover:tab-active"
+                                    className="tab text-gray-600 dark:text-gray-300 hover:tab-active"
                                     to={
                                         nextSurah?.surahId &&
                                         `/baca-quran/${nextSurah?.surahId}`
@@ -406,7 +451,7 @@ export default function BacaQuranMulai() {
                             </div>
 
                             <button
-                                className="btn hidden py-1 px-2 text-sm bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
+                                className="btn py-1 px-2 text-sm bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:border-gray-400"
                                 type="button"
                                 onClick={isPlaying ? stopSound : handlePlay}
                             >
@@ -461,7 +506,7 @@ export default function BacaQuranMulai() {
                                 >
                                     <div className="flex gap-1 justify-end">
                                         <button
-                                            className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
+                                            className="btn py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400"
                                             type="button"
                                         >
                                             <svg
@@ -480,7 +525,7 @@ export default function BacaQuranMulai() {
                                             </svg>
                                         </button>
                                         <button
-                                            className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
+                                            className="btn py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400"
                                             type="button"
                                         >
                                             <svg
