@@ -187,29 +187,25 @@ export default function BacaQuranMulai() {
     // };
 
     const saveToBookmark = (ayat) => {
-        let bookmark = JSON.parse(localStorage.getItem("baca-bookmark")) || [];
-
-        const ayatNumber = ayat.number.inQuran;
-        const getExistedAyatIndex = bookmark.findIndex(
-            (item) => item.number.inQuran === ayatNumber
-        );
-
-        const newAyat = {
-            ...ayat,
-            numberOfVerses: currentData.numberOfVerses,
-            name: currentData.name,
-            numberSurah: currentData.number,
-            revelation: currentData.revelation,
-        };
-
-        if (getExistedAyatIndex === -1) {
-            bookmark.push(newAyat);
-        } else {
-            bookmark.splice(getExistedAyatIndex, 1);
-        }
-
-        localStorage.setItem("baca-bookmark", JSON.stringify(bookmark));
-        setBacaHistory(bookmark);
+        // let bookmark = JSON.parse(localStorage.getItem("baca-bookmark")) || [];
+        // const ayatNumber = ayat.number.inQuran;
+        // const getExistedAyatIndex = bookmark.findIndex(
+        //     (item) => item.number.inQuran === ayatNumber
+        // );
+        // const newAyat = {
+        //     ...ayat,
+        //     numberOfVerses: currentData.numberOfVerses,
+        //     name: currentData.name,
+        //     numberSurah: currentData.number,
+        //     revelation: currentData.revelation,
+        // };
+        // if (getExistedAyatIndex === -1) {
+        //     bookmark.push(newAyat);
+        // } else {
+        //     bookmark.splice(getExistedAyatIndex, 1);
+        // }
+        // localStorage.setItem("baca-bookmark", JSON.stringify(bookmark));
+        // setBacaHistory(bookmark);
     };
 
     const checkBookmarked = (ayat) => {
