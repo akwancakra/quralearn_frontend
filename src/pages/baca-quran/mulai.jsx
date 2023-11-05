@@ -13,6 +13,7 @@ import CustomOverlay from "../../components/CustomOverlay";
 import surahList from "../../assets/json/L_surahList.json";
 import HelpButton from "../../components/HelpButton";
 import { apiQuranAPi } from "../../env";
+import InfoSurahModal from "../../components/modals/InfoSurahModal";
 
 export default function BacaQuranMulai() {
     const [message, setMessage] = useState(null);
@@ -23,15 +24,14 @@ export default function BacaQuranMulai() {
     const [isProcess, setisProcess] = useState(false);
 
     const [modalVisible, setModalVisible] = useState(false);
+    const [modalSurahVisible, setModalSurahVisible] = useState(false);
 
     const [prevSurah, setPrevSurah] = useState(null);
     const [nextSurah, setNextSurah] = useState(null);
     const [currentData, setCurrentData] = useState(null);
 
     const [audioUrl, setAudioUrl] = useState("");
-    const [oldAudioUrl, setOldAudioUrl] = useState("");
 
-    // const reactSelectRef = useRef();
     const audioRef = useRef(null);
     const navigate = useNavigate();
 
@@ -39,6 +39,18 @@ export default function BacaQuranMulai() {
 
     const showModal = () => {
         setModalVisible(true);
+    };
+
+    const hideModal = () => {
+        setModalVisible(false);
+    };
+
+    const showSurahModal = () => {
+        setModalSurahVisible(true);
+    };
+
+    const hideSurahModal = () => {
+        setModalSurahVisible(false);
     };
 
     const nextAndPrevSurah = () => {
@@ -63,22 +75,17 @@ export default function BacaQuranMulai() {
         );
     };
 
-    const hideModal = () => {
-        setModalVisible(false);
-    };
-
     // ========================
     // PLAYING AUDIO
     // ========================
     const playAudio = () => {
-        if (!audioRef.current || audioUrl !== oldAudioUrl) {
+        if (!audioRef.current) {
             if (audioRef.current) {
                 audioRef.current.pause();
                 audioRef.current.currentTime = 0;
             }
 
             audioRef.current = new Audio(audioUrl);
-            setOldAudioUrl(audioUrl);
         }
 
         setTimeout(() => {
@@ -118,6 +125,10 @@ export default function BacaQuranMulai() {
             }
         }
     };
+
+    // const togglePause = () => {
+    //     setPause(!pause);
+    // };
 
     // const scrollAutoHandler = () => {
     //     // Dapatkan elemen yang akan di-scroll
@@ -343,8 +354,20 @@ export default function BacaQuranMulai() {
                         </div>
                     )}
 
-                    {/* <button className="btn btn-primary" type="button">
-                        Scroll
+                    {/* AUTO SCROLL */}
+                    {/* <Scroll.Link
+                        className="btn btn-primary cursor-pointer"
+                        to={`${currentData?.numberOfVerses}`}
+                        spy={true}
+                        smooth={!pause} // Hentikan scroll saat pause
+                        offset={0}
+                        duration={100000}
+                    >
+                        Scroll otomatis
+                    </Scroll.Link>
+
+                    <button onClick={togglePause} className="btn btn-primary">
+                        {pause ? "Play" : "Pause"}
                     </button> */}
 
                     <p
@@ -353,6 +376,75 @@ export default function BacaQuranMulai() {
                         {currentData?.preBismillah?.text?.arab}
                     </p>
                     <div className="divider my-2"></div>
+
+                    {isLoading || isErrorFetch ? (
+                        <div className="flex justify-between items-center">
+                            <Skeleton className="w-20 h-10" />
+                            <Skeleton className="w-20 h-10" />
+                        </div>
+                    ) : (
+                        <div className="flex justify-between items-center mb-5">
+                            <div
+                                className="tooltip py-1 px-2 text-sm flex items-center cursor-pointer"
+                                onClick={showSurahModal}
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    strokeWidth={1.5}
+                                    stroke="currentColor"
+                                    className="w-5 h-5 inline-block me-1"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
+                                    />
+                                </svg>
+                                Info surah
+                            </div>
+
+                            <button
+                                className="btn hidden py-1 px-2 text-sm bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
+                                type="button"
+                                onClick={isPlaying ? stopSound : handlePlay}
+                            >
+                                {isPlaying ? (
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        strokeWidth={1.5}
+                                        stroke="currentColor"
+                                        className="w-5 h-5 dark:text-gray-300 inline-block me-1"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            d="M15.75 5.25v13.5m-7.5-13.5v13.5"
+                                        />
+                                    </svg>
+                                ) : (
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        strokeWidth={1.5}
+                                        stroke="currentColor"
+                                        className="w-5 h-5 dark:text-gray-300 inline-block me-1"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"
+                                        />
+                                    </svg>
+                                )}
+                                Putar audio
+                            </button>
+                        </div>
+                    )}
 
                     {!isLoading ? (
                         !isErrorFetch ? (
@@ -367,6 +459,47 @@ export default function BacaQuranMulai() {
                                         "bg-gray-100 dark:bg-gray-700"
                                     }`}
                                 >
+                                    <div className="flex gap-1 justify-end">
+                                        <button
+                                            className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
+                                            type="button"
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth={1.5}
+                                                stroke="currentColor"
+                                                className="w-5 h-5 dark:text-gray-300"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"
+                                                />
+                                            </svg>
+                                        </button>
+                                        <button
+                                            className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
+                                            type="button"
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth={1.5}
+                                                stroke="currentColor"
+                                                className="w-5 h-5 dark:text-gray-300"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"
+                                                />
+                                            </svg>
+                                        </button>
+                                    </div>
+
                                     <Link
                                         to={`/baca-quran/${id}/${item?.number?.inSurah}`}
                                     >
@@ -418,6 +551,15 @@ export default function BacaQuranMulai() {
 
             {modalVisible && (
                 <HelpModal {...{ hideModal, type: "BACA_QURAN" }} />
+            )}
+
+            {modalSurahVisible && (
+                <InfoSurahModal
+                    {...{
+                        hideModal: hideSurahModal,
+                        content: currentData?.tafsir?.id,
+                    }}
+                />
             )}
 
             <Footer />

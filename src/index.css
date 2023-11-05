@@ -23,6 +23,39 @@
         scroll-behavior: smooth;
     }
 
+    /* Untuk scroll pelan */
+    .scroll-slow {
+        scroll-behavior: smooth;
+        scroll-snap-type: y proximity;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        --scroll-duration: 2s;
+        scroll-snap-type: none;
+        --scroll-snap-points-y: repeat(1px);
+    }
+
+    /* Untuk scroll normal */
+    .scroll-normal {
+        scroll-behavior: smooth;
+        scroll-snap-type: y proximity;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        --scroll-duration: 1s;
+        scroll-snap-type: none;
+        --scroll-snap-points-y: repeat(1px);
+    }
+
+    /* Untuk scroll cepat */
+    .scroll-fast {
+        scroll-behavior: smooth;
+        scroll-snap-type: y proximity;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        --scroll-duration: 0.5s;
+        scroll-snap-type: none;
+        --scroll-snap-points-y: repeat(1px);
+    }
+
     .animated-text {
         display: inline-block;
         font-size: 1.5rem;
