@@ -735,12 +735,29 @@ export default function SambungAyat() {
                                                     htmlFor={surah.surahId}
                                                     className="group border cursor-pointer border-gray-300 px-3 py-4 rounded-md flex justify-between transition-all ease-in-out hover:border-primary-green peer-checked:border-primary-dgreen peer-checked:text-primary-green dark:border-gray-500 dark:hover:border-green-400 dark:peer-checked:border-green-300 dark:peer-checked:text-green-400"
                                                 >
-                                                    <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
-                                                        {surah.name}
-                                                    </p>
-                                                    <p className="text-sm sm:text-base">
-                                                        {surah.ayatCount} ayat
-                                                    </p>
+                                                    <div>
+                                                        <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
+                                                            {surah.name}
+                                                        </p>
+                                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                            {surah.revelation}
+                                                        </p>
+                                                    </div>
+
+                                                    <div className="text-center">
+                                                        <p className="font-surahnames text-2xl sm:text-3xl">
+                                                            {surah.surahId
+                                                                .toString()
+                                                                .padStart(
+                                                                    3,
+                                                                    "0"
+                                                                )}
+                                                        </p>
+                                                        <p className="text-sm sm:text-xs">
+                                                            {surah.ayatCount}{" "}
+                                                            ayat
+                                                        </p>
+                                                    </div>
                                                 </label>
                                             </div>
                                         ))

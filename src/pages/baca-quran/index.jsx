@@ -112,24 +112,27 @@ export default function BacaQuran() {
                             {bacaHistory.map((ayat, index) => (
                                 <SplideSlide
                                     key={index}
-                                    className="p-2 border rounded-md w-full border-gray-300 dark:border-gray-500 hover:border-primary-green dark:hover:border-green-400"
+                                    className="group p-2 border rounded-md w-full border-gray-300 dark:border-gray-500 hover:border-primary-green dark:hover:border-green-400"
                                 >
                                     <Link
                                         to={`/baca-quran/${ayat.numberSurah}/${ayat.number.inSurah}`}
+                                        className="h-full flex flex-col justify-between"
                                     >
-                                        <div className="flex justify-between items-center gap-2 mb-3">
-                                            <span className="font-poppins font-semibold text-sm text-gray-600 dark:text-gray-400">
-                                                {ayat.name.translation.id}
-                                            </span>
-                                            <span className="font-poppins font-semibold text-sm text-gray-600 dark:text-gray-400">
-                                                {ayat.numberSurah}
-                                            </span>
+                                        <div>
+                                            <div className="flex justify-between items-center gap-2 mb-3">
+                                                <span className="font-poppins text-sm text-gray-400 dark:text-gray-400">
+                                                    {ayat.name.translation.id}
+                                                </span>
+                                                <span className="font-poppins text-sm text-gray-400 dark:text-gray-400">
+                                                    {ayat.numberSurah}
+                                                </span>
+                                            </div>
+                                            <p className="font-poppins font-semibold">
+                                                {ayat.name.transliteration.id}
+                                            </p>
                                         </div>
-                                        <p className="font-poppins font-semibold">
-                                            {ayat.name.transliteration.id}
-                                        </p>
-                                        <div className="p-2 bg-gray-600 mt-3 text-center">
-                                            <p className="font-surahnames text-3xl">
+                                        <div className="p-2 mt-3 text-center bg-gray-200 transition-all dark:bg-gray-600 group-hover:bg-green-100 group-hover:dark:bg-green-700">
+                                            <p className="font-surahnames text-2xl sm:text-3xl">
                                                 {ayat.numberSurah
                                                     .toString()
                                                     .padStart(3, "0")}
@@ -175,12 +178,25 @@ export default function BacaQuran() {
                                 htmlFor={surah.surahId}
                                 className="group border cursor-pointer border-gray-300 px-3 py-4 rounded-md flex justify-between transition-all ease-in-out hover:border-primary-green peer-checked:border-primary-dgreen peer-checked:text-primary-green dark:border-gray-500 dark:hover:border-green-400 dark:peer-checked:border-green-300 dark:peer-checked:text-green-400"
                             >
-                                <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
-                                    {surah.name}
-                                </p>
-                                <p className="text-sm sm:text-base">
-                                    {surah.ayatCount} ayat
-                                </p>
+                                <div>
+                                    <p className="font-semibold transition-all ease-in-out group-hover:text-primary-green text-sm sm:text-base dark:group-hover:text-green-500">
+                                        {surah.name}
+                                    </p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        {surah.revelation}
+                                    </p>
+                                </div>
+
+                                <div className="text-center">
+                                    <p className="font-surahnames text-2xl sm:text-3xl">
+                                        {surah.surahId
+                                            .toString()
+                                            .padStart(3, "0")}
+                                    </p>
+                                    <p className="text-sm sm:text-xs">
+                                        {surah.ayatCount} ayat
+                                    </p>
+                                </div>
                             </label>
                         </Link>
                     ))}
