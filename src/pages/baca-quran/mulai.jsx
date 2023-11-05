@@ -12,6 +12,7 @@ import CustomOverlay from "../../components/CustomOverlay";
 import surahList from "../../assets/json/L_surahList.json";
 import { apiQuranAPi } from "../../env";
 import InfoSurahModal from "../../components/modals/InfoSurahModal";
+import ShareModal from "../../components/modals/ShareModal";
 
 export default function BacaQuranMulai() {
     const [message, setMessage] = useState(null);
@@ -22,10 +23,13 @@ export default function BacaQuranMulai() {
     const [isProcess, setisProcess] = useState(false);
 
     const [modalSurahVisible, setModalSurahVisible] = useState(false);
+    const [modalVisible, setModalVisible] = useState(false);
 
+    const [ayatData, setAyatData] = useState(null);
     const [prevSurah, setPrevSurah] = useState(null);
     const [nextSurah, setNextSurah] = useState(null);
     const [currentData, setCurrentData] = useState(null);
+    const [bacaHistory, setBacaHistory] = useState([]);
 
     const [oldAudioIndex, setOldAudioIndex] = useState(0);
 
@@ -33,6 +37,15 @@ export default function BacaQuranMulai() {
     const navigate = useNavigate();
 
     const { id } = useParams();
+
+    const showModal = (item) => {
+        setAyatData({ ...item, numberSurah: currentData.number });
+        setModalVisible(true);
+    };
+
+    const hideModal = () => {
+        setModalVisible(false);
+    };
 
     const showSurahModal = () => {
         setModalSurahVisible(true);
@@ -145,26 +158,71 @@ export default function BacaQuranMulai() {
     };
 
     // BUAT GANTI ID
-    const updateHashForVisibleElement = () => {
-        const elements = document.querySelectorAll(".ayat-block"); // Ganti dengan selektor yang sesuai
-        const currentScroll = window.scrollY;
+    // let lastAyatId;
+    // const saveToHistory = () => {
+    //     const elements = document.querySelectorAll(".ayat-block"); // Ganti dengan selektor yang sesuai
+    //     const currentScroll = window.scrollY;
 
-        let visibleElement = null;
+    //     let visibleElement = null;
 
-        elements.forEach((element) => {
-            const elementTop = element.offsetTop;
-            const elementBottom = elementTop + element.clientHeight;
+    //     elements.forEach((element) => {
+    //         const elementTop = element.offsetTop;
+    //         const elementBottom = elementTop + element.clientHeight;
 
-            if (currentScroll >= elementTop && currentScroll < elementBottom) {
-                visibleElement = element;
-                return;
-            }
-        });
+    //         if (currentScroll >= elementTop && currentScroll < elementBottom) {
+    //             visibleElement = element;
+    //             return;
+    //         }
+    //     });
 
-        if (visibleElement) {
-            const elementId = visibleElement.id;
-            window.location.hash = `#${elementId}`;
+    //     if (visibleElement) {
+    //         const elementId = visibleElement.id;
+
+    //         if (!lastAyatId || lastAyatId !== visibleElement.id) {
+    //             console.log(elementId);
+    //         }
+
+    //         lastAyatId = visibleElement.id;
+
+    //         // localStorage.setItem("baca-quran-history", elementId);
+    //     }
+    // };
+
+    const saveToBookmark = (ayat) => {
+        let bookmark = JSON.parse(localStorage.getItem("baca-bookmark")) || [];
+
+        const ayatNumber = ayat.number.inQuran;
+        const getExistedAyatIndex = bookmark.findIndex(
+            (item) => item.number.inQuran === ayatNumber
+        );
+
+        const newAyat = {
+            ...ayat,
+            numberOfVerses: currentData.numberOfVerses,
+            name: currentData.name,
+            numberSurah: currentData.number,
+            revelation: currentData.revelation,
+        };
+        if (getExistedAyatIndex === -1) {
+            bookmark.push(newAyat);
+        } else {
+            bookmark.splice(getExistedAyatIndex, 1);
         }
+
+        localStorage.setItem("baca-bookmark", JSON.stringify(bookmark));
+        setBacaHistory(bookmark);
+    };
+
+    const checkBookmarked = (ayat) => {
+        const getData =
+            bacaHistory.find(
+                (item) => item.number.inQuran === ayat.number.inQuran
+            ) || {};
+
+        if (getData?.number?.inQuran) {
+            return true;
+        }
+        return false;
     };
 
     // const togglePause = () => {
@@ -223,6 +281,11 @@ export default function BacaQuranMulai() {
                     .get(`${apiQuranAPi}/surah/${id}`)
                     .then((res) => {
                         setCurrentData(res?.data?.data);
+
+                        let bookmark =
+                            JSON.parse(localStorage.getItem("baca-bookmark")) ||
+                            {}; // Ambil data bookmark atau inisialisasi dengan objek kosong
+                        setBacaHistory(bookmark);
                     })
                     .catch((err) => {
                         if (err?.response?.status === 404) {
@@ -262,7 +325,7 @@ export default function BacaQuranMulai() {
     }, [currentData]);
 
     // Event listener untuk mengikuti perubahan scroll
-    // window.addEventListener("scroll", updateHashForVisibleElement);
+    // window.addEventListener("scroll", saveToHistory);
 
     return (
         <>
@@ -279,18 +342,20 @@ export default function BacaQuranMulai() {
                                 ) : (
                                     <>
                                         <p className="font-poppins font-semibold mb-2 text-3xl md:text-5xl">
-                                            {
-                                                currentData?.name
-                                                    ?.transliteration?.id
-                                            }
+                                            {currentData?.name?.transliteration
+                                                ?.id || "Nama Surah"}
                                         </p>
                                         <div className="flex gap-2">
                                             <p>
-                                                {currentData?.numberOfVerses}{" "}
+                                                {currentData?.numberOfVerses ||
+                                                    "Nomor"}{" "}
                                                 ayat
                                             </p>
                                             <p> - </p>
-                                            <p>{currentData?.revelation?.id}</p>
+                                            <p>
+                                                {currentData?.revelation?.id ||
+                                                    "Tempat Turun"}
+                                            </p>
                                         </div>
                                     </>
                                 )}
@@ -300,28 +365,7 @@ export default function BacaQuranMulai() {
                 </section>
 
                 <section className="container mx-auto p-2 max-w-4xl my-3">
-                    {message ? (
-                        <div
-                            className="px-4 py-3 w-full mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-30 dark:bg-yellow-600 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
-                            role="alert"
-                        >
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth={1.5}
-                                stroke="currentColor"
-                                className="w-6 h-6"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
-                                />
-                            </svg>
-                            {message}
-                        </div>
-                    ) : isLoading ? (
+                    {message || isLoading ? (
                         <div className="flex justify-center items-center">
                             <Skeleton className="w-36 h-8 mb-3" />
                         </div>
@@ -411,7 +455,7 @@ export default function BacaQuranMulai() {
                     <p
                         className={`text-3xl font-uthman !leading-[50px] sm:!leading-[60px] text-center sm:text-4xl`}
                     >
-                        {currentData?.preBismillah?.text?.arab}
+                        {currentData?.preBismillah?.text?.arab || "Ayat"}
                     </p>
                     <div className="divider my-2"></div>
 
@@ -484,7 +528,28 @@ export default function BacaQuranMulai() {
                         </div>
                     )}
 
-                    {!isLoading ? (
+                    {message ? (
+                        <div
+                            className="px-4 py-3 w-full mb-5 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-opacity-30 dark:bg-yellow-600 dark:text-yellow-300 ring-1 ring-yellow-400 flex items-center gap-1"
+                            role="alert"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                strokeWidth={1.5}
+                                stroke="currentColor"
+                                className="w-6 h-6"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                                />
+                            </svg>
+                            {message}
+                        </div>
+                    ) : !isLoading ? (
                         !isErrorFetch ? (
                             currentData &&
                             currentData?.verses?.map((item, index) => (
@@ -501,10 +566,15 @@ export default function BacaQuranMulai() {
                                         <button
                                             className="btn py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400"
                                             type="button"
+                                            onClick={() => saveToBookmark(item)}
                                         >
                                             <svg
                                                 xmlns="http://www.w3.org/2000/svg"
-                                                fill="none"
+                                                fill={`${
+                                                    checkBookmarked(item)
+                                                        ? "currentColor"
+                                                        : "none"
+                                                }`}
                                                 viewBox="0 0 24 24"
                                                 strokeWidth={1.5}
                                                 stroke="currentColor"
@@ -520,6 +590,7 @@ export default function BacaQuranMulai() {
                                         <button
                                             className="btn py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400"
                                             type="button"
+                                            onClick={() => showModal(item)}
                                         >
                                             <svg
                                                 xmlns="http://www.w3.org/2000/svg"
@@ -586,6 +657,18 @@ export default function BacaQuranMulai() {
                     </button>
                 </div>
             )} */}
+
+            {modalVisible && (
+                <ShareModal
+                    {...{
+                        hideModal,
+                        title: "[📖Quralearn%20baca%20quran]",
+                        text: `Lihat%20deh%20ayat%20ini%0a${ayatData?.text?.arab}%0a%0aArtinya%0a${ayatData?.tafsir?.id?.short}`,
+                        type: "BACA_QURAN",
+                        data: ayatData,
+                    }}
+                />
+            )}
 
             {modalSurahVisible && (
                 <InfoSurahModal

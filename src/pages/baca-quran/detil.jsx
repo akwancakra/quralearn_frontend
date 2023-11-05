@@ -12,6 +12,7 @@ import CustomOverlay from "../../components/CustomOverlay";
 import surahList from "../../assets/json/L_surahList.json";
 import HelpButton from "../../components/HelpButton";
 import { apiQuranAPi } from "../../env";
+import ShareModal from "../../components/modals/ShareModal";
 
 export default function BacaQuranDetil() {
     const [message, setMessage] = useState(null);
@@ -22,13 +23,16 @@ export default function BacaQuranDetil() {
     const [isProcess, setisProcess] = useState(false);
 
     const [modalVisible, setModalVisible] = useState(false);
+    const [modalShareVisible, setModalShareVisible] = useState(false);
 
+    const [ayatData, setAyatData] = useState(null);
     const [prevAyat, setPrevAyat] = useState(null);
     const [nextAyat, setNextAyat] = useState(null);
     const [currentData, setCurrentData] = useState(null);
 
     const [audioUrl, setAudioUrl] = useState("");
     const [oldAudioUrl, setOldAudioUrl] = useState("");
+    const [bacaHistory, setBacaHistory] = useState(null);
 
     // const reactSelectRef = useRef();
     const audioRef = useRef(null);
@@ -36,8 +40,21 @@ export default function BacaQuranDetil() {
 
     const { id, ayat } = useParams();
 
+    const showShareModal = () => {
+        setAyatData(currentData);
+        setModalShareVisible(true);
+    };
+
+    const hideShareModal = () => {
+        setModalShareVisible(false);
+    };
+
     const showModal = () => {
         setModalVisible(true);
+    };
+
+    const hideModal = () => {
+        setModalVisible(false);
     };
 
     const nextAndPrevAyat = () => {
@@ -97,8 +114,41 @@ export default function BacaQuranDetil() {
         setNextAyat(nextAyat);
     };
 
-    const hideModal = () => {
-        setModalVisible(false);
+    const saveToBookmark = () => {
+        let bookmark = JSON.parse(localStorage.getItem("baca-bookmark")) || [];
+
+        const ayatNumber = currentData.number.inQuran;
+        const getExistedAyatIndex = bookmark.findIndex(
+            (item) => item.number.inQuran === ayatNumber
+        );
+
+        const newAyat = {
+            ...currentData,
+            numberOfVerses: currentData.surah.numberOfVerses,
+            name: currentData.surah.name,
+            numberSurah: currentData.surah.number,
+            revelation: currentData.surah.revelation,
+        };
+        if (getExistedAyatIndex === -1) {
+            bookmark.push(newAyat);
+        } else {
+            bookmark.splice(getExistedAyatIndex, 1);
+        }
+
+        localStorage.setItem("baca-bookmark", JSON.stringify(bookmark));
+        setBacaHistory(bookmark);
+    };
+
+    const checkBookmarked = () => {
+        const getData =
+            bacaHistory.find(
+                (item) => item.number.inQuran === currentData.number.inQuran
+            ) || {};
+
+        if (getData?.number?.inQuran) {
+            return true;
+        }
+        return false;
     };
 
     // ========================
@@ -151,6 +201,10 @@ export default function BacaQuranDetil() {
                     .get(`${apiQuranAPi}/surah/${id}/${ayat}`)
                     .then((res) => {
                         setCurrentData(res?.data?.data);
+                        let bookmark =
+                            JSON.parse(localStorage.getItem("baca-bookmark")) ||
+                            [];
+                        setBacaHistory(bookmark);
                     })
                     .catch((err) => {
                         if (err?.response?.status === 404) {
@@ -427,10 +481,15 @@ export default function BacaQuranDetil() {
                                     <button
                                         className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
                                         type="button"
+                                        onClick={() => saveToBookmark()}
                                     >
                                         <svg
                                             xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
+                                            fill={`${
+                                                checkBookmarked()
+                                                    ? "currentColor"
+                                                    : "none"
+                                            }`}
                                             viewBox="0 0 24 24"
                                             strokeWidth={1.5}
                                             stroke="currentColor"
@@ -446,6 +505,7 @@ export default function BacaQuranDetil() {
                                     <button
                                         className="btn hidden py-1 px-1 text-sm h-fit min-h-fit bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-green-100 dark:hover:bg-gray-800 dark:hover:border-gray-400 sm:block"
                                         type="button"
+                                        onClick={showShareModal}
                                     >
                                         <svg
                                             xmlns="http://www.w3.org/2000/svg"
@@ -519,6 +579,18 @@ export default function BacaQuranDetil() {
 
             {modalVisible && (
                 <HelpModal {...{ hideModal, type: "BACA_QURAN" }} />
+            )}
+
+            {modalShareVisible && (
+                <ShareModal
+                    {...{
+                        hideModal: hideShareModal,
+                        title: "[📖Quralearn%20baca%20quran]",
+                        text: `Lihat%20deh%20ayat%20ini%0a${ayatData?.text?.arab}%0a%0aArtinya%0a${ayatData?.tafsir?.id?.short}`,
+                        type: "BACA_QURAN",
+                        data: ayatData,
+                    }}
+                />
             )}
 
             <Footer />

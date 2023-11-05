@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "react-loading-skeleton/dist/skeleton.css";
 import Select from "react-select";
@@ -45,6 +45,7 @@ const customStyles = {
 };
 
 export default function BacaQuran() {
+    const [bacaHistory, setBacaHistory] = useState(null);
     const navigate = useNavigate();
 
     const options = surahLists.map((surah) => {
@@ -62,6 +63,9 @@ export default function BacaQuran() {
 
     useEffect(() => {
         document.title = "Baca Qur'an | QuraLearn";
+
+        let bookmark = JSON.parse(localStorage.getItem("baca-bookmark")) || []; // Ambil data bookmark atau inisialisasi dengan objek kosong
+        setBacaHistory(bookmark);
     }, []);
 
     return (
@@ -74,6 +78,39 @@ export default function BacaQuran() {
                         Membaca Al-Quran
                     </p>
                 </div>
+
+                {bacaHistory?.length > 0 && (
+                    <div className="mb-5">
+                        <p className="font-poppins font-semibold text-lg mb-3">
+                            Penanda
+                        </p>
+
+                        <div className="grid grid-cols-6 gap-2">
+                            {bacaHistory.map((ayat, index) => (
+                                <Link
+                                    className="p-2 border rounded-md w-full border-gray-300 dark:border-gray-500 hover:border-primary-green dark:hover:border-green-400"
+                                    to={`/baca-quran/${ayat.numberSurah}/${ayat.number.inSurah}`}
+                                    key={index}
+                                >
+                                    <div className="flex justify-between items-center gap-2 mb-3">
+                                        <span className="font-poppins font-semibold text-sm text-gray-600 dark:text-gray-400">
+                                            {ayat.name.translation.id}
+                                        </span>
+                                        <span className="font-poppins font-semibold text-sm text-gray-600 dark:text-gray-400">
+                                            {ayat.numberSurah}
+                                        </span>
+                                    </div>
+                                    <p className="font-poppins font-semibold">
+                                        {ayat.name.transliteration.id}
+                                    </p>
+                                    <p className="font-poppins text-sm">
+                                        Ayat {ayat.number.inSurah}
+                                    </p>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 <p className="font-poppins font-semibold text-lg mb-3">
                     Pilih surah

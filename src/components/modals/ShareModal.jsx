@@ -1,5 +1,6 @@
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 
 export default function ShareModal({
     hideModal,
@@ -8,7 +9,46 @@ export default function ShareModal({
     text = "TEXT",
     showAll = true,
     disable = false,
+    type = "OTHER",
+    data,
 }) {
+    const copyLink = () => {
+        const mainDomain = window.location.origin;
+
+        let link;
+        if (data?.surah?.number) {
+            link =
+                mainDomain +
+                "/baca-quran/" +
+                data?.surah?.number +
+                "/" +
+                data?.number?.inSurah;
+        } else {
+            link =
+                mainDomain +
+                "/baca-quran/" +
+                data?.numberSurah +
+                "/" +
+                data?.number?.inSurah;
+        }
+
+        navigator.clipboard
+            .writeText(link)
+            .then(() => {
+                showToast("Berhasil disalin", "Tautan telah berhasil disalin!");
+            })
+            .catch((err) => {
+                console.log(err.message);
+            });
+    };
+
+    const showToast = (title, options) => {
+        toast(title, {
+            description: options,
+            duration: 2500,
+        });
+    };
+
     return (
         <dialog className="modal modal-bottom modal-open sm:modal-middle">
             <form
@@ -74,23 +114,44 @@ export default function ShareModal({
                             </Link>
                         </>
                     )}
-                    <button
-                        className="group flex flex-col items-center cursor-pointer"
-                        disabled={disable}
-                        onClick={handleDownloadClick}
-                    >
-                        <div className="p-3 w-fit h-fit bg-gray-200 rounded-full sm:p-4">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 24 24"
-                                className="fill-gray-800 w-6 h-6 transition-all ease-in-out group-hover:fill-primary-green sm:w-8 sm:h-8"
-                            >
-                                <path d="m12 16 4-5h-3V4h-2v7H8z" />
-                                <path d="M20 18H4v-7H2v7c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2v-7h-2v7z" />
-                            </svg>
-                        </div>
-                        <p>Unduh</p>
-                    </button>
+
+                    {type === "OTHER" ? (
+                        <button
+                            className="group flex flex-col items-center cursor-pointer"
+                            disabled={disable}
+                            onClick={handleDownloadClick}
+                        >
+                            <div className="p-3 w-fit h-fit bg-gray-200 rounded-full sm:p-4">
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 24 24"
+                                    className="fill-gray-800 w-6 h-6 transition-all ease-in-out group-hover:fill-primary-green sm:w-8 sm:h-8"
+                                >
+                                    <path d="m12 16 4-5h-3V4h-2v7H8z" />
+                                    <path d="M20 18H4v-7H2v7c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2v-7h-2v7z" />
+                                </svg>
+                            </div>
+                            <p>Unduh</p>
+                        </button>
+                    ) : (
+                        <button
+                            className="group flex flex-col items-center cursor-pointer"
+                            disabled={disable}
+                            onClick={copyLink}
+                        >
+                            <div className="p-3 w-fit h-fit bg-gray-200 rounded-full sm:p-4">
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 24 24"
+                                    className="fill-gray-800 w-6 h-6 transition-all ease-in-out group-hover:fill-primary-green sm:w-8 sm:h-8"
+                                >
+                                    <path d="M20 2H10a2 2 0 0 0-2 2v2h8a2 2 0 0 1 2 2v8h2a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"></path>
+                                    <path d="M4 22h10c1.103 0 2-.897 2-2V10c0-1.103-.897-2-2-2H4c-1.103 0-2 .897-2 2v10c0 1.103.897 2 2 2zm2-10h6v2H6v-2zm0 4h6v2H6v-2z"></path>
+                                </svg>
+                            </div>
+                            <p>Salin</p>
+                        </button>
+                    )}
                 </div>
             </form>
             <form
@@ -106,9 +167,11 @@ export default function ShareModal({
 
 ShareModal.propTypes = {
     hideModal: PropTypes.func.isRequired,
-    handleDownloadClick: PropTypes.func.isRequired,
+    handleDownloadClick: PropTypes.func,
     title: PropTypes.string.isRequired,
     text: PropTypes.string.isRequired,
     showAll: PropTypes.bool,
     disable: PropTypes.bool,
+    type: PropTypes.string,
+    data: PropTypes.oneOfType([PropTypes.array, PropTypes.object]),
 };
