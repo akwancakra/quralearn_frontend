@@ -212,7 +212,7 @@ export default function BacaQuranMulai() {
         if (bacaHistory || bacaHistory?.length > 0) {
             const getData =
                 bacaHistory.find(
-                    (item) => item.number.inQuran === ayat.number.inQuran
+                    (item) => item?.number?.inQuran === ayat?.number?.inQuran
                 ) || {};
             if (getData?.number?.inQuran) {
                 return true;
@@ -569,6 +569,7 @@ export default function BacaQuranMulai() {
                                             <svg
                                                 xmlns="http://www.w3.org/2000/svg"
                                                 fill={`${
+                                                    item?.number &&
                                                     checkBookmarked(item)
                                                         ? "currentColor"
                                                         : "none"
