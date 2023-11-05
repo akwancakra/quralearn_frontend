@@ -218,7 +218,7 @@ export default function MulaiSambung({
 
         try {
             const formData = new FormData();
-            formData.append("sounds", audioBlob, "audio.mp3");
+            formData.append("sounds", audioBlob, "audio.wav");
 
             console.log(audioBlob);
 
