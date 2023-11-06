@@ -47,9 +47,7 @@ export default function Navbar({ classAdds = "" }) {
                     },
                 }
             )
-            .then((res) => {
-                console.log(res);
-
+            .then(() => {
                 localStorage.removeItem("usrdat");
                 checkAuthVar([]);
                 setAuthData(null);
@@ -65,7 +63,6 @@ export default function Navbar({ classAdds = "" }) {
     useEffect(() => {
         if (checkAuthenticate) {
             setAuthData(checkAuthenticate);
-            // console.log(checkAuthenticate);
         }
     }, [checkAuthenticate]);
 
@@ -243,6 +240,12 @@ export default function Navbar({ classAdds = "" }) {
                                             tabIndex={0}
                                             className="dropdown-content z-10 menu p-2 shadow-md bg-base-100 rounded-box w-52"
                                         >
+                                            {authData && (
+                                                <div className="text-gray-700 rounded-md px-3 py-2 text-sm font-medium transition-all ease-in-out dark:text-gray-400 cursor-text">
+                                                    Halo,{" "}
+                                                    <b>{authData?.username}</b>
+                                                </div>
+                                            )}
                                             <li>
                                                 <button
                                                     onClick={() =>
@@ -379,6 +382,11 @@ export default function Navbar({ classAdds = "" }) {
                 >
                     <div className="space-y-3 px-2 pb-3 pt-2">
                         {/* Current: "bg-gray-900 text-white", Default: "text-gray-300 hover:bg-gray-700 hover:text-white" */}
+                        {authData && (
+                            <div className="text-gray-700 rounded-md px-3 py-2 text-sm font-medium transition-all ease-in-out dark:text-gray-400">
+                                Halo, <b>{authData?.username}</b>
+                            </div>
+                        )}
                         <Link
                             className="text-gray-700 block rounded-md px-3 py-2 transition-all duration-75 ease-in-out text-sm hover:bg-gray-100 dark:hover:bg-base-200 dark:text-gray-400"
                             to="/"
