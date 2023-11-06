@@ -72,7 +72,11 @@ export default function Navbar({ classAdds = "" }) {
     return (
         <>
             <CustomOverlay visible={isLoading} />
-            <nav className={`${classAdds + " "}bg-base`}>
+            <nav
+                className={`${classAdds + " "}bg-base${
+                    show && " sticky top-0 bg-base-100 z-50"
+                }`}
+            >
                 <div className="container mx-auto px-2 sm:px-6 lg:px-8">
                     <div className="relative flex h-16 items-center justify-between">
                         <div className="inset-y-0 left-0 flex items-center sm:hidden">
