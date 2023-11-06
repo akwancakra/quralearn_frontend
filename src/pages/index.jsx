@@ -108,8 +108,8 @@ export default function LandingPage() {
                         </h1>
                     </div>
                     <h2 className="text-gray-600 mb-3 dark:text-gray-300">
-                        Penghafalan Al-Qur&apos;an semakin mudah dengan Speech
-                        Recognition.
+                        Penghafalan Al-Qur&apos;an semakin mudah dengan{" "}
+                        <i>Speech Recognition.</i>
                     </h2>
 
                     <div className="flex justify-center items-center gap-2">
@@ -154,14 +154,15 @@ export default function LandingPage() {
                         />
                     </div>
                     <p className="max-w-2xl">
-                        Aplikasi kami memiliki fitur speech recognition berbasis
-                        machine learning untuk mengenali dan mengevaluasi bacaan
-                        Al-Qur&apos;an pengguna. Fitur ini sangat bermanfaat
-                        bagi para penghafal Al-Qur&apos;an. Aplikasi kami juga
-                        dilengkapi dengan fitur menarik seperti tebak surah, fun
-                        facts keislaman dan quotes. Kami membuat aplikasi ini
-                        dengan ridho dari Allah SWT, kami ingin membantu para
-                        penghafal Al-Qur&apos;an.
+                        Aplikasi kami memiliki fitur speech <i>recognition</i>{" "}
+                        berbasis <i>machine learning</i> untuk mengenali dan
+                        mengevaluasi bacaan Al-Qur&apos;an pengguna. Fitur ini
+                        sangat bermanfaat bagi para penghafal Al-Qur&apos;an.
+                        Aplikasi kami juga dilengkapi dengan fitur menarik
+                        seperti tebak surah, fun facts keislaman dan quotes.
+                        Kami membuat aplikasi ini dengan ridho dari Allah SWT,
+                        kami ingin membantu para penghafal Al-Qur&apos;an dan
+                        seluruh penduduk islam di Indonesia.
                     </p>
                 </div>
             </section>

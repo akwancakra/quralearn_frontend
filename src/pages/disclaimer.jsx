@@ -7,6 +7,7 @@ import { useEffect } from "react";
 export default function Disclaimer() {
     useEffect(() => {
         document.title = "Disclaimer | Quralearn";
+        window.scrollTo(0, 0);
     }, []);
 
     return (
