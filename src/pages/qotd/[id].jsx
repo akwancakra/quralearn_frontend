@@ -289,6 +289,7 @@ export default function Card() {
             hueDistance: 0.083333333,
         };
 
+        setIsLoading(true);
         async function fetchData() {
             if (imgUrl) {
                 // Gunakan data URL untuk ekstraksi warna
@@ -413,72 +414,73 @@ export default function Card() {
                                 </p>
                             </>
                         ) : isLoading || !imgUrl ? (
-                            <Skeleton className="w-80 min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden" />
-                        ) : (
-                            <div
-                                className="min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden"
-                                style={{
-                                    backgroundColor: bgColorTransparent,
-                                }}
-                            >
-                                <QotdCardDetail
-                                    {...{
-                                        quote,
-                                        textColor,
-                                        bgColorTransparent,
-                                        imgUrl,
-                                    }}
-                                />
-                            </div>
-                        )}
-
-                        <div className="mb-3">
-                            <p className="text-white text-center font-semibold font-poppins text-xl mb-2">
-                                Reaksi
-                            </p>
-                            {isLoading ? (
+                            <>
+                                <Skeleton className="w-80 min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden" />
                                 <div className="grid grid-cols-4 gap-2 justify-center items-center">
                                     <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
                                     <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
                                     <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
                                     <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
                                 </div>
-                            ) : (
-                                <div className="flex gap-3">
-                                    <ImageAnimated
+                            </>
+                        ) : (
+                            <>
+                                <div
+                                    className="min-h-[500px] max-h-[550px] sm:min-w-[300px] max-w-[400px] backdrop-blur-md flex justify-center items-center rounded-2xl overflow-hidden"
+                                    style={{
+                                        backgroundColor: bgColorTransparent,
+                                    }}
+                                >
+                                    <QotdCardDetail
                                         {...{
-                                            image: react1,
-                                        }}
-                                    />
-                                    <ImageAnimated
-                                        {...{
-                                            image: react2,
-                                        }}
-                                    />
-                                    <ImageAnimated
-                                        {...{
-                                            image: react3,
-                                        }}
-                                    />
-                                    <ImageAnimated
-                                        {...{
-                                            image: react4,
+                                            quote,
+                                            textColor,
+                                            bgColorTransparent,
+                                            imgUrl,
                                         }}
                                     />
                                 </div>
-                            )}
-                        </div>
+
+                                <div className="mb-3">
+                                    <p className="text-white text-center font-semibold font-poppins text-xl mb-2">
+                                        Reaksi
+                                    </p>
+                                    <div className="flex gap-3">
+                                        <ImageAnimated
+                                            {...{
+                                                image: react1,
+                                            }}
+                                        />
+                                        <ImageAnimated
+                                            {...{
+                                                image: react2,
+                                            }}
+                                        />
+                                        <ImageAnimated
+                                            {...{
+                                                image: react3,
+                                            }}
+                                        />
+                                        <ImageAnimated
+                                            {...{
+                                                image: react4,
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            </>
+                        )}
                     </div>
                     <div className="flex justify-between gap-2 pb-5 text-white">
                         <div className="flex justify-center items-center gap-2">
                             <p className="font-semibold">Bagikan</p>
                             <button
                                 className={`btn ${
-                                    isLoading
+                                    isLoading || !imgUrl
                                         ? "btn-accent cursor-not-allowed"
                                         : "bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 dark:hover:border-gray-400"
                                 } py-2 px-2 text-sm h-fit min-h-fit me-2`}
-                                disabled={isLoading}
+                                disabled={isLoading || !imgUrl}
                                 onClick={showModal}
                             >
                                 <svg
@@ -499,11 +501,11 @@ export default function Card() {
                         </div>
                         <button
                             className={`btn${
-                                isLoading || isProcess
+                                isLoading || !imgUrl || isProcess
                                     ? " btn-accent disabled cursor-not-allowed"
                                     : " btn-primary"
                             } py-2 px-3 h-fit min-h-fit text-sm`}
-                            disabled={isLoading || isProcess}
+                            disabled={isLoading || !imgUrl || isProcess}
                             onClick={getNextQuote}
                         >
                             Selanjutnya

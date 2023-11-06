@@ -1,9 +1,12 @@
 import PropTypes from "prop-types";
 
 // LOCAL ASSETS
-import dana from "../../assets/images/assets/payment (1).png";
-import gopay from "../../assets/images/assets/payment (2).png";
+// import dana from "../../assets/images/assets/payment (1).png";
+// import gopay from "../../assets/images/assets/payment (2).png";
+// import saweria from "../../assets/images/assets/saweria_icon.svg";
+import saweriaQr from "../../assets/images/assets/saweria_qr.png";
 import { Link } from "react-router-dom";
+import { LazyLoadImage } from "react-lazy-load-image-component";
 
 export default function DonateModal({ hideModal }) {
     return (
@@ -30,12 +33,12 @@ export default function DonateModal({ hideModal }) {
                         <h3 className="font-semibold font-poppins text-lg mb-2">
                             Donasi
                         </h3>
-                        <p>
+                        <p className="mb-3">
                             Dengan tujuan untuk kelanjutan aplikasi ini, kami
                             berharap anda bisa berdonasi untuk aplikasi ini agar
                             tetap dapat diakses secara online.
                         </p>
-                        <div className="flex justify-start gap-3 my-3">
+                        {/* <div className="flex justify-start gap-3 my-3">
                             <img
                                 src={dana}
                                 alt="Dana"
@@ -50,7 +53,15 @@ export default function DonateModal({ hideModal }) {
                             />
                         </div>
                         <p>No 0859-6022-4084 a.n Akwan Cakra Tajimalela</p>
-                        <div className="divider">Atau</div>
+                        <div className="divider">Atau</div> */}
+                        <div className="flex justify-center items-center my-2">
+                            <LazyLoadImage
+                                src={saweriaQr}
+                                alt="Saweria Qr Code"
+                                draggable="false"
+                                className="w-auto max-h-40 sm:h-36"
+                            />
+                        </div>
                         <p>
                             Donasi melalui saweria{" "}
                             <Link
@@ -59,7 +70,8 @@ export default function DonateModal({ hideModal }) {
                                 className="underline"
                             >
                                 donasi sekarang
-                            </Link>
+                            </Link>{" "}
+                            a.n Quralearn
                         </p>
                     </div>
                 </div>

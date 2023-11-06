@@ -182,6 +182,7 @@ export default function BacaQuranDetil() {
     useEffect(() => {
         document.title = `Baca quran | QuraLearn`;
 
+        window.scrollTo(0, 0);
         setIsPlaying(false);
         setisProcess(true);
         async function fetchData() {
@@ -323,7 +324,7 @@ export default function BacaQuranDetil() {
                             <Skeleton className="w-36 h-8 mb-3" />
                         </div>
                     ) : (
-                        <div className="flex justify-center mb-3 z-40 sticky top-4">
+                        <div className="flex justify-center mb-3 z-[9] sticky top-4">
                             <div className="tabs tabs-boxed">
                                 <Link
                                     className={`tab ${

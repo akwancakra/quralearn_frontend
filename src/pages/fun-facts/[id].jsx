@@ -40,9 +40,9 @@ export default function FunFactsDetil() {
     };
 
     const getFunfact = async () => {
+        setIsLoading(true);
         setMessage(null);
         setFunfactOld(funfact?.image);
-        setIsLoading(true);
 
         await axios
             .get(`${apiBackendUrl}/api/v1/inspiration/funfacts`, {
@@ -58,9 +58,6 @@ export default function FunFactsDetil() {
             .catch((err) => {
                 console.error("Terjadi kesalahan:", err);
                 setMessage(err?.response?.data?.detail || err.message);
-            })
-            .finally(() => {
-                setIsLoading(false);
             });
 
         // Sekarang Anda dapat mengakses quotes yang baru di dalam quotes.
@@ -226,8 +223,6 @@ export default function FunFactsDetil() {
     useEffect(() => {
         setIsLoading(true);
 
-        console.log("Dijalankan", funfact?.image);
-
         async function fetchData() {
             hideModal();
             if (
@@ -343,48 +338,48 @@ export default function FunFactsDetil() {
                                     <Skeleton className="w-80 h-10 sm:w-[550px] rounded-lg" />
                                     <Skeleton className="w-80 h-10 sm:w-[500px] rounded-lg" />
                                 </div>
-                            </>
-                        ) : (
-                            // <FunFactsCardDetail {...{ funfact, imgUrl }} />
-                            <FunFactsCardDetail {...{ funfact, imgUrl }} />
-                        )}
 
-                        <div className="mb-3">
-                            <p className="text-white text-center font-semibold font-poppins text-xl mb-2">
-                                Reaksi
-                            </p>
-                            {isLoading ? (
                                 <div className="grid grid-cols-4 gap-2 justify-center items-center">
                                     <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
                                     <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
                                     <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
                                     <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-full" />
                                 </div>
-                            ) : (
-                                <div className="flex gap-3">
-                                    <ImageAnimated
-                                        {...{
-                                            image: react1,
-                                        }}
-                                    />
-                                    <ImageAnimated
-                                        {...{
-                                            image: react2,
-                                        }}
-                                    />
-                                    <ImageAnimated
-                                        {...{
-                                            image: react3,
-                                        }}
-                                    />
-                                    <ImageAnimated
-                                        {...{
-                                            image: react4,
-                                        }}
-                                    />
+                            </>
+                        ) : (
+                            // <FunFactsCardDetail {...{ funfact, imgUrl }} />
+                            <>
+                                <FunFactsCardDetail {...{ funfact, imgUrl }} />
+
+                                <div className="mb-3">
+                                    <p className="text-white text-center font-semibold font-poppins text-xl mb-2">
+                                        Reaksi
+                                    </p>
+                                    <div className="flex gap-3">
+                                        <ImageAnimated
+                                            {...{
+                                                image: react1,
+                                            }}
+                                        />
+                                        <ImageAnimated
+                                            {...{
+                                                image: react2,
+                                            }}
+                                        />
+                                        <ImageAnimated
+                                            {...{
+                                                image: react3,
+                                            }}
+                                        />
+                                        <ImageAnimated
+                                            {...{
+                                                image: react4,
+                                            }}
+                                        />
+                                    </div>
                                 </div>
-                            )}
-                        </div>
+                            </>
+                        )}
                     </div>
                     <div className="flex justify-end gap-2 pb-5">
                         <button

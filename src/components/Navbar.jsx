@@ -370,7 +370,7 @@ export default function Navbar({ classAdds = "" }) {
                         show
                             ? "bg-opacity-100 visible"
                             : "bg-opacity-0 invisible h-0"
-                    } transition-all duration-150 absolute z-10 w-full bg-base-100 rounded-b-lg overflow-hidden sm:hidden`}
+                    } transition-all duration-150 absolute z-10 w-full bg-base-100 rounded-b-lg overflow-hidden sm:hidden shadow-lg`}
                     id="mobile-menu"
                 >
                     <div className="space-y-3 px-2 pb-3 pt-2">

@@ -211,9 +211,9 @@ export default function BacaQuranMulai() {
     const checkBookmarked = (ayat) => {
         // if (bacaHistory || bacaHistory?.length > 0) {
         const getData =
-            bacaHistory.find(
+            bacaHistory?.find(
                 (item) => item?.number?.inQuran === ayat?.number?.inQuran
-            ) || {};
+            ) || [];
         if (getData?.number?.inQuran) {
             return true;
             // }
@@ -280,7 +280,7 @@ export default function BacaQuranMulai() {
 
                         let bookmark =
                             JSON.parse(localStorage.getItem("baca-bookmark")) ||
-                            {}; // Ambil data bookmark atau inisialisasi dengan objek kosong
+                            []; // Ambil data bookmark atau inisialisasi dengan objek kosong
                         setBacaHistory(bookmark);
                     })
                     .catch((err) => {
