@@ -360,7 +360,7 @@ export default function BacaQuranMulai() {
                     </div>
                 </section>
 
-                <section className="container mx-auto p-2 max-w-4xl my-3">
+                <section className="container mx-auto max-w-4xl my-3 py-2 sm:p-2">
                     {message || isLoading ? (
                         <div className="flex justify-center items-center">
                             <Skeleton className="w-36 h-8 mb-3" />
@@ -462,67 +462,71 @@ export default function BacaQuranMulai() {
                             </p>
                             <div className="divider my-2"></div>
 
-                            <div className="flex justify-between items-center mb-5">
-                                <div
-                                    className="tooltip py-1 px-2 text-sm flex items-center cursor-pointer"
-                                    onClick={showSurahModal}
-                                >
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        strokeWidth={1.5}
-                                        stroke="currentColor"
-                                        className="w-5 h-5 inline-block me-1"
+                            {!message && (
+                                <div className="flex justify-between items-center mb-5">
+                                    <div
+                                        className="tooltip py-1 px-2 text-sm flex items-center cursor-pointer"
+                                        onClick={showSurahModal}
                                     >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
-                                        />
-                                    </svg>
-                                    Info surah
-                                </div>
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            strokeWidth={1.5}
+                                            stroke="currentColor"
+                                            className="w-5 h-5 inline-block me-1"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
+                                            />
+                                        </svg>
+                                        Info surah
+                                    </div>
 
-                                <button
-                                    className="btn py-1 px-2 text-sm bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:border-gray-400"
-                                    type="button"
-                                    onClick={isPlaying ? stopSound : handlePlay}
-                                >
-                                    {isPlaying ? (
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            strokeWidth={1.5}
-                                            stroke="currentColor"
-                                            className="w-5 h-5 dark:text-gray-300 inline-block me-1"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                d="M15.75 5.25v13.5m-7.5-13.5v13.5"
-                                            />
-                                        </svg>
-                                    ) : (
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            strokeWidth={1.5}
-                                            stroke="currentColor"
-                                            className="w-5 h-5 dark:text-gray-300 inline-block me-1"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"
-                                            />
-                                        </svg>
-                                    )}
-                                    Putar audio
-                                </button>
-                            </div>
+                                    <button
+                                        className="btn py-1 px-2 text-sm bg-primary-ulgreen hover:bg-primary-lgreen text-primary dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:border-gray-400"
+                                        type="button"
+                                        onClick={
+                                            isPlaying ? stopSound : handlePlay
+                                        }
+                                    >
+                                        {isPlaying ? (
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth={1.5}
+                                                stroke="currentColor"
+                                                className="w-5 h-5 dark:text-gray-300 inline-block me-1"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M15.75 5.25v13.5m-7.5-13.5v13.5"
+                                                />
+                                            </svg>
+                                        ) : (
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                strokeWidth={1.5}
+                                                stroke="currentColor"
+                                                className="w-5 h-5 dark:text-gray-300 inline-block me-1"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"
+                                                />
+                                            </svg>
+                                        )}
+                                        Putar audio
+                                    </button>
+                                </div>
+                            )}
                         </>
                     )}
 
