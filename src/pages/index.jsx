@@ -524,7 +524,7 @@ export default function LandingPage() {
                         </div>
                         <div className="text-start">
                             <div className="mb-3">
-                                <h2 className="font-poppins font-bold text-xl mb-3">
+                                <h2 className="font-poppins font-semibold text-xl mb-3">
                                     Bergabung dalam Antrian Penunggu Aplikasi
                                     QuraLearn
                                 </h2>
@@ -656,7 +656,7 @@ export default function LandingPage() {
                             />
                             <div className="flex flex-col justify-between">
                                 <div>
-                                    <p className="font-bold font-poppins text-lg">
+                                    <p className="font-semibold font-poppins text-lg">
                                         Akbar Wira Nugraha
                                     </p>
                                     <p>Website support</p>
@@ -694,7 +694,7 @@ export default function LandingPage() {
                             />
                             <div className="flex flex-col justify-between">
                                 <div>
-                                    <p className="font-bold font-poppins text-lg">
+                                    <p className="font-semibold font-poppins text-lg">
                                         Akwan Cakra
                                     </p>
                                     <p>Front-end developer</p>
@@ -752,7 +752,7 @@ export default function LandingPage() {
                             />
                             <div className="flex flex-col justify-between">
                                 <div>
-                                    <p className="font-bold font-poppins text-lg">
+                                    <p className="font-semibold font-poppins text-lg">
                                         Krisna Santosa
                                     </p>
                                     <p>Back-end developer</p>
