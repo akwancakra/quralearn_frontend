@@ -1,6 +1,6 @@
 <h1 align="center" id="title">QuraLearn</h1>
 
-<p align="center"><img src="https://socialify.git.ci/akwancakra/zona-kuis/image?font=Inter&amp;language=1&amp;name=1&amp;owner=1&amp;pattern=Signal&amp;theme=Dark" alt="project-image"></p>
+<p align="center"><img src="https://socialify.git.ci/akwancakra/quralearn_frontend/image?font=Inter&amp;language=1&amp;name=1&amp;owner=1&amp;pattern=Signal&amp;theme=Dark" alt="project-image"></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Al%20Quran%20App-35CC5D" alt="shields">
