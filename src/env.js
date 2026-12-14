@@ -1,5 +1,11 @@
-// https://48be-182-253-251-176.ngrok-free.app
-// https://quralearn.eastus.cloudapp.azure.com:8000
-// http://localhost:8000
-export const apiBackendUrl = "https://quralearn.eastus.cloudapp.azure.com:8000";
-export const apiQuranAPi = "https://quralearn-quran-api.vercel.app";
+const trimTrailingSlash = (url) => (url ? url.replace(/\/+$/, "") : "");
+
+export const apiBackendUrl = trimTrailingSlash(
+    import.meta.env.VITE_API_BACKEND_URL ||
+        "https://quralearn.eastus.cloudapp.azure.com:8000"
+);
+
+export const apiQuranAPi = trimTrailingSlash(
+    import.meta.env.VITE_API_QURAN_URL ||
+        "https://quralearn-quran-api.vercel.app"
+);
