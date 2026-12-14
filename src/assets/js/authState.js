@@ -1,15 +1,11 @@
-
 import { makeVar } from '@apollo/client';
+import { safeJsonParse } from './storage';
 
-// Inisialisasi nilai awal isLoggedIn
-const initialData = JSON.parse(localStorage.getItem('usrdat'));
-// console.log("Initial Data:", initialData);
+const initialData = safeJsonParse(localStorage.getItem('usrdat'));
 export const checkAuthVar = makeVar(initialData);
 
-// Mendengarkan perubahan pada localStorage
 window.addEventListener('storage', (event) => {
     if (event.key === 'usrdat') {
-        const newData = JSON.parse(event.newValue);
-        checkAuthVar(newData);
+        checkAuthVar(safeJsonParse(event.newValue));
     }
 });

@@ -1,30 +1,34 @@
 import axios from 'axios';
 import { apiBackendUrl } from '../../env';
 import { checkAuthVar } from './authState';
+import { safeJsonParse } from './storage';
 
-// Fungsi untuk mendapatkan access token
-const getAccessToken = async  () =>{
-    const data = JSON.parse(localStorage.getItem("usrdat"))
+/**
+ * Refresh the user's access token using the stored refresh token.
+ */
+const getAccessToken = async () => {
+    const data = safeJsonParse(localStorage.getItem('usrdat'));
+    if (!data?.refresh_token) {
+        throw new Error('Refresh token tidak tersedia');
+    }
 
     try {
-        const response = await axios.post(`${apiBackendUrl}/api/v1/auth/refresh-token`,{refresh_token: data?.refresh_token});
-        
-        console.log(response);
+        const response = await axios.post(`${apiBackendUrl}/api/v1/auth/refresh-token`, {
+            refresh_token: data.refresh_token,
+        });
+
         const newAccessToken = response.data.data.access_token;
         const expired_at = response.data.data.expired_at;
-        
-        // Simpan data yang diperbarui dalam localStorage
-        localStorage.setItem('usrdat', JSON.stringify({ ...data, access_token: newAccessToken, expired_at }));
+        const updatedUser = { ...data, access_token: newAccessToken, expired_at };
 
-        // Update checkAuthVar dengan data yang diperbarui
-        checkAuthVar({ ...data, access_token: newAccessToken, expired_at });
+        localStorage.setItem('usrdat', JSON.stringify(updatedUser));
+        checkAuthVar(updatedUser);
 
         return newAccessToken;
     } catch (error) {
-        // Handle error jika terjadi masalah dalam permintaan token
         console.error('Gagal mendapatkan access token:', error);
-        throw error; // Anda dapat menangani error sesuai kebutuhan aplikasi Anda
+        throw error;
     }
-}
+};
 
 export { getAccessToken };

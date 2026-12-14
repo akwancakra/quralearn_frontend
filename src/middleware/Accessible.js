@@ -1,5 +1,6 @@
 import { useReactiveVar } from '@apollo/client';
-import { useEffect } from 'react'
+import PropTypes from 'prop-types';
+import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { selectedDataVar } from '../assets/js/selectedDataState';
 
@@ -10,15 +11,29 @@ const Accessible = (props) => {
     const receivedData = location.state;
 
     const pageType = props.type;
+    const isAllowed = Boolean(
+        receivedData?.accessible &&
+        selectedData?.data &&
+        selectedData.data.length > 0
+    );
 
     useEffect(() => {
-        if (!receivedData?.accessible ||  !selectedData?.data || selectedData?.data?.length === 0) {
-            localStorage.removeItem("selectedData");
-            navigate(pageType ? "/"+pageType : "/");
+        if (!isAllowed) {
+            localStorage.removeItem('selectedData');
+            navigate(pageType ? `/${pageType}` : '/', { replace: true });
         }
-    }, []);
+    }, [isAllowed, navigate, pageType]);
 
-    return props.render
-}
+    if (!isAllowed) {
+        return null;
+    }
 
-export default Accessible
+    return props.render;
+};
+
+Accessible.propTypes = {
+    type: PropTypes.string,
+    render: PropTypes.node.isRequired,
+};
+
+export default Accessible;

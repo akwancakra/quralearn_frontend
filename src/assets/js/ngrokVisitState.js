@@ -1,19 +1,13 @@
 import { makeVar } from '@apollo/client';
+import { safeJsonParse } from './storage';
 
-// Inisialisasi nilai awal isLoggedIn
-let initialData = JSON.parse(localStorage.getItem('ngrokVisit'));
-if (!initialData) {
-    initialData = {
-        visited: false,
-        url: null,
-    };
-}
+const DEFAULT_NGROK_VISIT = { visited: false, url: null };
+
+const initialData = safeJsonParse(localStorage.getItem('ngrokVisit'), DEFAULT_NGROK_VISIT);
 export const ngrokVisitVar = makeVar(initialData);
 
-// Mendengarkan perubahan pada localStorage
 window.addEventListener('storage', (event) => {
     if (event.key === 'ngrokVisit') {
-        const newData = JSON.parse(event.newValue);
-        ngrokVisitVar(newData);
+        ngrokVisitVar(safeJsonParse(event.newValue, DEFAULT_NGROK_VISIT));
     }
 });

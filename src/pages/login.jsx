@@ -9,6 +9,7 @@ import { toast } from "sonner";
 // ASSETS
 import { apiBackendUrl } from "../env";
 import { checkAuthVar } from "../assets/js/authState";
+import { safeJsonParse } from "../assets/js/storage";
 import backgroundCta from "../assets/images/aesthetic_bg.jpg";
 import CustomOverlay from "../components/CustomOverlay";
 
@@ -55,14 +56,17 @@ export default function Login() {
                     })
                     .then(async (res) => {
                         const usrdat = res?.data?.data;
-                        const historySambung = JSON.parse(
-                            localStorage.getItem("sambung-ayat")
+                        const historySambung = safeJsonParse(
+                            localStorage.getItem("sambung-ayat"),
+                            []
                         );
-                        const historyTebakSurah = JSON.parse(
-                            localStorage.getItem("tebak-surah")
+                        const historyTebakSurah = safeJsonParse(
+                            localStorage.getItem("tebak-surah"),
+                            []
                         );
-                        const historyMenghafal = JSON.parse(
-                            localStorage.getItem("menghafal-quran")
+                        const historyMenghafal = safeJsonParse(
+                            localStorage.getItem("menghafal-quran"),
+                            []
                         );
 
                         localStorage.setItem(
@@ -71,87 +75,66 @@ export default function Login() {
                         );
                         checkAuthVar({ ...usrdat, isLoggedIn: true });
 
-                        if (
-                            historySambung &&
-                            historyMenghafal &&
-                            historyTebakSurah
-                        ) {
-                            // SIMPEN SEMUA DATA HAFALAN QURAN
-                            await Promise.all(
-                                historyMenghafal.map(async (item) => {
-                                    await axios.post(
+                        const authHeaders = {
+                            Authorization: `Bearer ${usrdat?.access_token}`,
+                            "Content-Type": "application/json",
+                            "ngrok-skip-browser-warning": true,
+                        };
+
+                        const syncPromises = [];
+
+                        if (Array.isArray(historyMenghafal) && historyMenghafal.length > 0) {
+                            syncPromises.push(
+                                ...historyMenghafal.map((item) =>
+                                    axios.post(
                                         `${apiBackendUrl}/api/v1/quran/hafalan`,
                                         {
                                             judul: item.title,
                                             durasi: item.duration,
                                             judul_kanan: item.rightTitle,
                                         },
-                                        {
-                                            headers: {
-                                                Authorization: `Bearer ${usrdat?.access_token}`,
-                                                "Content-Type":
-                                                    "application/json",
-                                                "ngrok-skip-browser-warning": true,
-                                            },
-                                        }
-                                    );
-                                })
+                                        { headers: authHeaders }
+                                    )
+                                )
                             );
+                        }
 
-                            // SIMPEN SEMUA DATA TEBAK SURAH DAN SAMBUNG AYAT
-                            const sambungAyatPromises = historySambung.map(
-                                async (item) => {
-                                    return axios.post(
+                        if (Array.isArray(historySambung) && historySambung.length > 0) {
+                            syncPromises.push(
+                                ...historySambung.map((item) =>
+                                    axios.post(
                                         `${apiBackendUrl}/api/v1/quran/kuis`,
                                         {
                                             judul: item.title,
                                             kecepatan: item.allSpeed,
                                             ketepatan: item.description,
-                                            // tanggal: item.date,
                                             tipe: "SAMBUNG_AYAT",
                                         },
-                                        {
-                                            headers: {
-                                                Authorization: `Bearer ${usrdat?.access_token}`,
-                                                "Content-Type":
-                                                    "application/json",
-                                                "ngrok-skip-browser-warning": true,
-                                            },
-                                        }
-                                    );
-                                }
+                                        { headers: authHeaders }
+                                    )
+                                )
                             );
+                        }
 
-                            const tebakSurahPromises = historyTebakSurah.map(
-                                async (item) => {
-                                    return axios.post(
+                        if (Array.isArray(historyTebakSurah) && historyTebakSurah.length > 0) {
+                            syncPromises.push(
+                                ...historyTebakSurah.map((item) =>
+                                    axios.post(
                                         `${apiBackendUrl}/api/v1/quran/kuis`,
                                         {
                                             judul: item.title,
                                             kecepatan: item.allSpeed,
                                             ketepatan: item.description,
-                                            // tanggal: item.date,
                                             tipe: "TEBAK_SURAH",
                                         },
-                                        {
-                                            headers: {
-                                                Authorization: `Bearer ${usrdat?.access_token}`,
-                                                "Content-Type":
-                                                    "application/json",
-                                                "ngrok-skip-browser-warning": true,
-                                            },
-                                        }
-                                    );
-                                }
+                                        { headers: authHeaders }
+                                    )
+                                )
                             );
+                        }
 
-                            // Tunggu semua permintaan HTTP selesai
-                            await Promise.all([
-                                ...sambungAyatPromises,
-                                ...tebakSurahPromises,
-                            ]);
-
-                            // Hapus data dari localStorage
+                        if (syncPromises.length > 0) {
+                            await Promise.all(syncPromises);
                             localStorage.removeItem("sambung-ayat");
                             localStorage.removeItem("tebak-surah");
                             localStorage.removeItem("menghafal-quran");

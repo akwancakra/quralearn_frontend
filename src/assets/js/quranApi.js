@@ -26,8 +26,9 @@
 
 // quranApi.js
 import axios from 'axios';
+import { apiQuranAPi } from '../../env';
 
-const BASE_URL = 'https://quralearn-quran-api.vercel.app/surah';
+const BASE_URL = `${apiQuranAPi}/surah`;
 
 const fetchData = async (surahId, ayatId) => {
   let apiUrl = BASE_URL;
